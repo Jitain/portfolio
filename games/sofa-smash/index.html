@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Sofa Smash — phones are the rackets</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{background:#0b2e1f;color:#fff;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+#wrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px}
+canvas{width:min(98vw,calc(96vh*16/9));aspect-ratio:16/9;border-radius:14px;box-shadow:0 12px 40px #0008;background:#157347}
+.panel{background:#ffffff14;border:1px solid #ffffff33;border-radius:16px;padding:18px 22px;text-align:center;max-width:640px;width:94vw}
+h1{font-size:clamp(28px,6vw,52px);letter-spacing:.5px} h1 span{color:#ffd23f}
+.big{font-size:clamp(44px,11vw,84px);font-weight:900;letter-spacing:8px;color:#ffd23f;line-height:1.1}
+button{background:#ffd23f;color:#17202a;border:0;border-radius:999px;padding:14px 26px;font-size:18px;font-weight:800;cursor:pointer;margin:6px}
+button.alt{background:#fff} button:active{transform:scale(.96)}
+small{opacity:.85;line-height:1.5;display:block}
+#joinUrl{word-break:break-all;background:#0006;border-radius:10px;padding:10px;font-size:15px}
+#players{display:flex;gap:8px;justify-content:center;margin:10px 0;flex-wrap:wrap}
+.chip{padding:8px 14px;border-radius:999px;background:#0007;font-weight:700}
+.chip.on{background:#2ecc71;color:#062b18}
+/* controller */
+#pad{display:none;position:fixed;inset:0;flex-direction:column;padding:14px;gap:12px}
+#pad .top{text-align:center} #slotName{font-size:26px;font-weight:900}
+#swing{flex:1;font-size:clamp(34px,10vw,64px);border-radius:28px;background:linear-gradient(160deg,#ffd23f,#ff8c42);color:#3a1c00}
+#aimRow{display:flex;gap:12px} #aimRow button{flex:1;font-size:26px;padding:20px;margin:0}
+#padMsg{text-align:center;min-height:24px;font-weight:700}
+input{font-size:30px;text-align:center;letter-spacing:6px;text-transform:uppercase;width:200px;padding:10px;border-radius:12px;border:0}
+</style></head><body>
+
+<div id="wrap">
+  <div class="panel" id="menu">
+    <h1>🛋️ SOFA <span>SMASH</span></h1>
+    <small>Doubles tennis on the big screen. <b>Phones are the rackets</b> — swing your phone to hit. No console, no app install.</small>
+    <div class="big" id="roomCode">····</div>
+    <small>On each phone open this address and enter the code:</small>
+    <div id="joinUrl"></div>
+    <div id="players"></div>
+    <button id="startBtn">▶ Start match</button>
+    <button class="alt" id="soloBtn">Solo vs CPU (Space = swing)</button>
+    <small id="menuMsg">Waiting for phones… AI fills any empty spots. First team to 7 points wins.</small>
+  </div>
+  <canvas id="cv" width="1280" height="720" style="display:none"></canvas>
+</div>
+
+<div id="pad">
+  <div class="top"><div id="slotName">Joining…</div><small id="padSub"></small></div>
+  <div id="joinBox" class="panel" style="margin:auto">
+    <h1>🎾 Join game</h1><br>
+    <input id="codeIn" maxlength="6" placeholder="CODE" autocomplete="off"><br><br>
+    <button id="joinBtn">Join as racket</button>
+    <small>Same Wi-Fi / same link as the TV screen.</small>
+  </div>
+  <button id="swing" style="display:none">🏸 SWING!</button>
+  <div id="aimRow" style="display:none">
+    <button id="aimUp">⬆ Aim far</button><button id="aimDown">⬇ Aim near</button>
+  </div>
+  <button id="motionBtn" class="alt" style="display:none">📱 Enable swing-by-swinging-phone</button>
+  <div id="padMsg"></div>
+</div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+const isPad=params.has('c')||params.get('mode')==='pad';
+const NAMES=['You · Orange','Blue','Orange partner','Blue partner'];
+const COLORS=['#ff8c42','#3fa7ff','#ffb25e','#7cc4ff'];
+// slot -> team: 0,2 = left(orange)  1,3 = right(blue) so friends alternate sides
+const teamOf=s=>s%2;
+
+/* ---------- tiny synth SFX (original, no music bed) ---------- */
+let AC=null; const ac=()=>AC||(AC=new (window.AudioContext||window.webkitAudioContext)());
+function tone(f,d=.12,type='sine',g=.18,slide=0){try{const a=ac(),o=a.createOscillator(),v=a.createGain();
+ o.type=type;o.frequency.value=f; if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),a.currentTime+d);
+ v.gain.setValueAtTime(g,a.currentTime);v.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);
+ o.connect(v).connect(a.destination);o.start();o.stop(a.currentTime+d);}catch(e){}}
+const sfx={hit:()=>tone(220,.09,'triangle',.25,-120),perfect:()=>{tone(660,.1,'square',.15);setTimeout(()=>tone(990,.16,'square',.15),70)},
+ miss:()=>tone(160,.25,'sawtooth',.12,-90),point:()=>{[523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,.18,'triangle',.2),i*110))},
+ bounce:()=>tone(140,.06,'sine',.15,-60),click:()=>tone(800,.05,'square',.08)};
+
+/* ================= CONTROLLER (phone) ================= */
+if(isPad){
+  $('wrap').style.display='none'; $('pad').style.display='flex';
+  let room=(params.get('c')||'').toUpperCase(), slot=-1, aim=0, lastSwing=0;
+  if(room) $('codeIn').value=room;
+  const post=(path,data)=>fetch(path+'?room='+room,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)}).catch(()=>{});
+  function sendSwing(power){
+    const now=Date.now(); if(now-lastSwing<350||slot<0)return; lastSwing=now;
+    post('/input',{slot,action:'swing',aim,power:power||1});
+    if(navigator.vibrate)navigator.vibrate(30);
+    $('padMsg').textContent='Swung! 🏸'; sfx.click();
+  }
+  $('joinBtn').onclick=async()=>{
+    room=$('codeIn').value.trim().toUpperCase(); if(room.length<3)return;
+    try{
+      const r=await fetch('/join?room='+room,{method:'POST'}); const d=await r.json(); slot=d.slot;
+    }catch(e){ $('padMsg').textContent='Could not reach the game screen — check the link/code.'; return; }
+    if(slot<0){ $('slotName').textContent='Room full (4 rackets) — spectating 👀'; return; }
+    $('joinBox').style.display='none';
+    $('swing').style.display='block'; $('aimRow').style.display='flex'; $('motionBtn').style.display='block';
+    $('slotName').textContent='🎾 Player '+(slot+1)+' · '+(teamOf(slot)?'Blue team':'Orange team');
+    $('slotName').style.color=COLORS[slot];
+    $('padSub').textContent='Swing your phone (or tap SWING) when the ball reaches you on TV.';
+    const es=new EventSource('/events?room='+room+'&role=pad&slot='+slot);
+    es.onmessage=e=>{const m=JSON.parse(e.data); if(m.type!=='cue')return;
+      if(navigator.vibrate)navigator.vibrate(m.cue==='point'?[80,60,80]:m.cue==='miss'?[120]:40);
+      $('padMsg').textContent={hit:'Nice hit! 💥',perfect:'PERFECT! ⭐',miss:'Missed 😅',point:'Point! 🎉',serve:'Your serve — swing!'}[m.cue]||'';};
+    addEventListener('pagehide',()=>navigator.sendBeacon&&navigator.sendBeacon('/leave?room='+room,JSON.stringify({slot})));
+  };
+  if(room) $('joinBtn').click();
+  $('swing').addEventListener('touchstart',e=>{e.preventDefault();sendSwing(1);},{passive:false});
+  $('swing').onclick=()=>sendSwing(1);
+  $('aimUp').onclick=()=>{aim=-1;$('padMsg').textContent='Aiming far ⬆';};
+  $('aimDown').onclick=()=>{aim=1;$('padMsg').textContent='Aiming near ⬇';};
+  // swipe up = swing too
+  let ty=null; addEventListener('touchstart',e=>ty=e.touches[0].clientY,{passive:true});
+  addEventListener('touchend',e=>{if(ty!==null&&ty-e.changedTouches[0].clientY>70)sendSwing(1.2);ty=null;},{passive:true});
+  $('motionBtn').onclick=async()=>{
+    try{ if(typeof DeviceMotionEvent!=='undefined'&&DeviceMotionEvent.requestPermission)
+      await DeviceMotionEvent.requestPermission(); }catch(e){}
+    let armed=true;
+    addEventListener('devicemotion',e=>{
+      const a=e.accelerationIncludingGravity; if(!a)return;
+      const mag=Math.hypot(a.x||0,a.y||0,a.z||0);
+      if(mag>26&&armed){armed=false;sendSwing(Math.min(1.6,mag/26));setTimeout(()=>armed=true,500);}
+    });
+    $('motionBtn').textContent='📱 Motion swing ON — swing away!';
+    $('padMsg').textContent='Hold tight, swing like a racket 🎾';
+  };
+}
+
+/* ================= HOST (TV / laptop) ================= */
+if(!isPad){
+const cv=$('cv'),ctx=cv.getContext('2d');
+const room=Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random()*23)]).join('');
+$('roomCode').textContent=room;
+$('joinUrl').textContent=location.origin+location.pathname+'?c='+room;
+const humans=new Set(); let solo=false;
+function renderChips(){$('players').innerHTML=[0,1,2,3].map(s=>
+ `<span class="chip ${humans.has(s)?'on':''}">${humans.has(s)?'📱':'🤖'} P${s+1} ${teamOf(s)?'Blue':'Orange'}</span>`).join('');}
+renderChips();
+const post=(path,data)=>fetch(path+'?room='+room,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)}).catch(()=>{});
+try{
+  const es=new EventSource('/events?room='+room+'&role=host');
+  es.onmessage=e=>{const m=JSON.parse(e.data);
+    if(m.type==='joined'&&m.slot>=0){humans.add(m.slot);renderChips();sfx.perfect();
+      $('menuMsg').textContent=humans.size+' phone(s) connected. Start when ready!';}
+    if(m.type==='left'){humans.delete(m.slot);renderChips();}
+    if(m.type==='input')onInput(m.input);};
+}catch(e){ $('menuMsg').textContent='No server connection — Solo mode still works. Run server.mjs for phone controllers.'; }
+
+/* game state */
+const W=1280,H=720,NET=W/2;
+const home=[{x:250,y:270},{x:1030,y:270},{x:250,y:500},{x:1030,y:500}];
+let P,ball,score,rally,state='menu',serveTeam=0,msg='',msgT=0,shake=0,confetti=[];
+function reset(){
+  P=home.map((h,i)=>({...h,homeX:h.x,homeY:h.y,swingT:0,aim:0,human:solo?i===0:humans.has(i)}));
+  score=[0,0]; rally=0; serve();
+}
+function serve(){
+  const s=serveTeam?1:0, server=P[s];
+  ball={x:server.x,y:server.y-60,z:40,vx:0,vy:0,vz:0,target:null,t:0,dur:1,from:server,waiting:true,waitT:0};
+  msg=(P[s].human?'P'+(s+1)+' to serve — SWING!':'Serving…'); msgT=2;
+  if(P[s].human)post('/cue',{slot:s,cue:'serve'});
+  if(!P[s].human)setTimeout(()=>hitBall(s,0,1),900);
+}
+function pickTarget(fromSlot,aim){
+  const opp=teamOf(fromSlot)?[0,2]:[1,3];
+  // aim far/near picks the deep/front opponent; neutral = random
+  if(aim<0)return opp[0]; if(aim>0)return opp[1];
+  return opp[Math.random()<.5?0:1];
+}
+function hitBall(slot,aim,power,quality){
+  const p=P[slot]; p.swingT=.35; rally++;
+  const t=pickTarget(slot,aim||0), tp=P[t];
+  const speed=(quality==='perfect'?1.35:1)*(power||1);
+  ball={x:p.x,y:p.y-60,z:50,from:p,target:t,t:0,dur:Math.max(.55,1.05/speed),
+        sx:p.x,sy:p.y-60,tx:tp.x,ty:tp.y-40,waiting:false,quality:quality||'good'};
+  sfx[quality==='perfect'?'perfect':'hit']();
+  if(p.human)post('/cue',{slot,cue:quality==='perfect'?'perfect':'hit'});
+}
+function point(team,why){
+  score[team]++; sfx.point(); shake=8;
+  msg=(team?'🔵 Blue':'🟠 Orange')+' point! '+why; msgT=2.2;
+  confetti=Array.from({length:70},()=>({x:NET+(Math.random()-.5)*500,y:120,vx:(Math.random()-.5)*6,vy:Math.random()*4+2,c:['#ffd23f','#ff8c42','#3fa7ff','#2ecc71'][Math.floor(Math.random()*4)],r:Math.random()*6+3}));
+  P.forEach((p,i)=>{if(p.human)post('/cue',{slot:i,cue:teamOf(i)===team?'point':'miss'});});
+  serveTeam=1-serveTeam; rally=0;
+  if(score[team]>=7){state='over';msg=(team?'🔵 BLUE':'🟠 ORANGE')+' WINS '+score[0]+'–'+score[1]+' 🏆 Tap / Space for rematch';msgT=99;}
+  else setTimeout(()=>{if(state==='play')serve();},1400);
+  ball.waiting=true; ball.waitT=99;
+}
+function onInput(inp){
+  if(state!=='play'||!inp)return; const p=P[inp.slot]; if(!p)return;
+  if(inp.action==='aim')p.aim=inp.dir||0;
+  if(inp.action==='swing')trySwing(inp.slot,inp.aim,inp.power);
+}
+function trySwing(slot,aim,power){
+  const p=P[slot]; p.swingT=.35;
+  if(ball.waiting){ // serve swing
+    if(P.indexOf(p)===(serveTeam?1:0))hitBall(slot,aim,power,'good');
+    return;
+  }
+  if(ball.target!==slot){return;} // not your ball
+  const remain=1-ball.t; // 0 = ball arrived
+  if(remain<.22){ hitBall(slot,aim,power,remain<.07?'perfect':'good'); }
+  else { msg='Too early! 😅'; msgT=1; sfx.miss(); }
+}
+addEventListener('keydown',e=>{
+  if(e.code==='Space'){e.preventDefault();
+    if(state==='over'){state='play';reset();}
+    else if(state==='play')trySwing(0,P[0].aim,1);}
+  if(e.key==='w'||e.key==='W')P&&(P[0].aim=-1);
+  if(e.key==='s'||e.key==='S')P&&(P[0].aim=1);
+});
+cv.addEventListener('pointerdown',()=>{ if(state==='over'){state='play';reset();}
+  else if(state==='play'&&P[0].human)trySwing(0,P[0].aim,1); });
+
+function start(isSolo){ solo=isSolo; $('menu').style.display='none'; cv.style.display='block';
+  state='play'; reset(); requestAnimationFrame(loop); }
+$('startBtn').onclick=()=>start(false);
+$('soloBtn').onclick=()=>start(true);
+
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(.033,(now-last)/1000); last=now;
+  update(dt); draw();
+  if(state==='play'||state==='over')requestAnimationFrame(loop);
+}
+function update(dt){
+  if(msgT>0&&msgT<90)msgT-=dt; if(shake>0)shake=Math.max(0,shake-dt*30);
+  confetti.forEach(c=>{c.x+=c.vx;c.y+=c.vy;c.vy+=.12;}); confetti=confetti.filter(c=>c.y<H);
+  P.forEach(p=>{if(p.swingT>0)p.swingT-=dt;
+    // shuffle toward incoming ball / drift home
+    const tx=(ball&&!ball.waiting&&P[ball.target]===p)?ball.tx:p.homeX;
+    const ty=(ball&&!ball.waiting&&P[ball.target]===p)?ball.ty+40:p.homeY;
+    p.x+=(tx-p.x)*Math.min(1,dt*3); p.y+=(ty-p.y)*Math.min(1,dt*3);});
+  if(state!=='play'||!ball||ball.waiting)return;
+  ball.t+=dt/ball.dur;
+  ball.x=ball.sx+(ball.tx-ball.sx)*ball.t;
+  ball.y=ball.sy+(ball.ty-ball.sy)*ball.t;
+  ball.z=50+Math.sin(Math.min(1,ball.t)*Math.PI)*130;
+  const tp=P[ball.target];
+  if(!tp.human&&ball.t>.93){ // AI return, sometimes whiffs on perfect shots
+    const whiff=ball.quality==='perfect'?.45:.12;
+    if(Math.random()<whiff){tp.swingT=.35;sfx.miss();point(teamOf(ball.target)^1,'AI whiffed!');}
+    else hitBall(ball.target,Math.random()<.5?-1:1,1,Math.random()<.2?'perfect':'good');
+    return;
+  }
+  if(ball.t>=1.12){ // human let it pass
+    sfx.miss(); point(teamOf(ball.target)^1,'P'+(ball.target+1)+' let it bounce twice!'); }
+}
+function drawPlayer(p,i){
+  const bob=Math.sin(performance.now()/180+i*2)*3;
+  ctx.save();ctx.translate(p.x,p.y+bob);
+  ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(0,58-bob,34,10,0,0,7);ctx.fill();
+  ctx.fillStyle=COLORS[i];ctx.beginPath();ctx.arc(0,10,30,0,7);ctx.fill();           // body
+  ctx.fillStyle='#ffe0bd';ctx.beginPath();ctx.arc(0,-32,20,0,7);ctx.fill();          // head
+  ctx.fillStyle=COLORS[i];ctx.beginPath();ctx.arc(0,-40,20,Math.PI,0);ctx.fill();    // cap
+  const dir=teamOf(i)?-1:1, sw=p.swingT>0?Math.sin((.35-p.swingT)/.35*Math.PI)*1.6:0;
+  ctx.strokeStyle='#8b5a2b';ctx.lineWidth=7;ctx.beginPath();
+  ctx.moveTo(dir*24,8);ctx.lineTo(dir*(52+sw*26),-16-sw*30);ctx.stroke();            // arm+handle
+  ctx.strokeStyle='#eee';ctx.lineWidth=5;ctx.beginPath();
+  ctx.ellipse(dir*(66+sw*30),-30-sw*36,17,23,dir*.5,0,7);ctx.stroke();               // racket
+  ctx.fillStyle='#fff';ctx.font='900 17px system-ui';ctx.textAlign='center';
+  ctx.fillText((p.human?'📱':'🤖')+' P'+(i+1),0,86);
+  ctx.restore();
+}
+function draw(){
+  ctx.save();
+  if(shake)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+  // court
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1d9e63');g.addColorStop(1,'#0f6b3e');
+  ctx.fillStyle=g;ctx.fillRect(-20,-20,W+40,H+40);
+  ctx.fillStyle='#2b6cb0';ctx.fillRect(90,110,W-180,H-220);
+  ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.strokeRect(90,110,W-180,H-220);
+  ctx.beginPath();ctx.moveTo(90,H/2);ctx.lineTo(W-90,H/2);ctx.stroke();
+  ctx.strokeRect(300,110,W-600,H-220);
+  // net
+  ctx.fillStyle='#ffffffcc';ctx.fillRect(NET-4,96,8,H-192);
+  ctx.fillStyle='#222';for(let y=110;y<H-110;y+=22)ctx.fillRect(NET-4,y,8,3);
+  // target ring
+  if(ball&&!ball.waiting){const tp=P[ball.target];
+    ctx.strokeStyle=COLORS[ball.target];ctx.lineWidth=5;
+    ctx.beginPath();ctx.ellipse(tp.x,tp.y+56,52+Math.sin(performance.now()/90)*7,16,0,0,7);
+    ctx.stroke();}
+  [...P].sort((a,b)=>a.y-b.y).forEach(p=>drawPlayer(p,P.indexOf(p)));
+  // ball + shadow
+  if(ball){ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(ball.x,ball.y+ball.z*.55,13,5,0,0,7);ctx.fill();
+    ctx.fillStyle='#d8f34e';ctx.beginPath();ctx.arc(ball.x,ball.y,14,0,7);ctx.fill();
+    ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(ball.x,ball.y,14,.6,2.4);ctx.stroke();}
+  confetti.forEach(c=>{ctx.fillStyle=c.c;ctx.fillRect(c.x,c.y,c.r,c.r*.6);});
+  // HUD
+  ctx.fillStyle='#000a';ctx.beginPath();ctx.roundRect(NET-215,18,430,64,32);ctx.fill();
+  ctx.fillStyle='#ff8c42';ctx.font='900 38px system-ui';ctx.textAlign='right';ctx.fillText(score[0],NET-38,62);
+  ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='800 22px system-ui';ctx.fillText('SOFA SMASH · first to 7',NET,44);
+  ctx.font='700 17px system-ui';ctx.fillText('rally '+rally,NET,68);
+  ctx.fillStyle='#3fa7ff';ctx.font='900 38px system-ui';ctx.textAlign='left';ctx.fillText(score[1],NET+38,62);
+  if(msgT>0){ctx.fillStyle='#000b';const w=ctx.measureText(msg).width;
+    ctx.font='900 34px system-ui';const mw=ctx.measureText(msg).width+56;
+    ctx.beginPath();ctx.roundRect(NET-mw/2,H-92,mw,56,28);ctx.fill();
+    ctx.fillStyle='#ffd23f';ctx.textAlign='center';ctx.fillText(msg,NET,H-55);}
+  ctx.restore();
+}
+}
+</script></body></html>
