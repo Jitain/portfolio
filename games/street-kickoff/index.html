@@ -1,0 +1,176 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Street Kickoff — 1v1 Cartoon Soccer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#07192b;color:#fff;font-family:Arial Black,Arial,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh}
+h1{margin:10px;font-size:clamp(22px,4vw,40px);letter-spacing:1px;text-shadow:3px 3px #e63946}
+#wrap{width:min(1100px,98vw)}canvas{width:100%;aspect-ratio:16/9;display:block;border:5px solid #fff;border-radius:18px;box-shadow:0 18px 50px #0009;background:#37b24d;touch-action:none}
+.bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px}
+button{font:inherit;border:0;border-radius:999px;padding:11px 18px;cursor:pointer;background:#ffd166;color:#14213d;box-shadow:0 4px #b08900}
+button:active{transform:translateY(3px);box-shadow:0 1px #b08900}.blue{background:#4cc9f0}.pink{background:#ff70a6;color:#fff}.green{background:#80ed99}
+input{font:inherit;border-radius:999px;border:0;padding:10px 14px;width:150px;text-transform:uppercase}
+p{font-family:Arial,sans-serif;text-align:center;margin:4px 10px 14px;color:#dbeafe}
+.touch{display:none;justify-content:space-between;width:min(1100px,98vw);padding:0 4px 12px}.touch div{display:flex;gap:8px}.touch button{width:62px;height:62px;border-radius:50%;padding:0}
+@media(pointer:coarse){.touch{display:flex}}
+</style></head><body>
+<h1>⚽ STREET KICKOFF</h1>
+<div id="wrap"><canvas id="c" width="1100" height="620"></canvas></div>
+<div class="bar">
+<button onclick="start('cpu')">▶ QUICK PLAY</button>
+<button class="blue" onclick="start('2p')">👥 LOCAL 2P</button>
+<button class="green" onclick="start('training')">🎯 TRAINING</button>
+<input id="room" placeholder="ROOM CODE" maxlength="6">
+<button class="pink" onclick="online()">🌐 ONLINE</button>
+<button onclick="toggleMute()" id="mute">🔊 SFX</button>
+</div>
+<div class="touch"><div><button data-k="left">◀</button><button data-k="right">▶</button><button data-k="jump">▲</button></div>
+<div><button data-k="kick">KICK</button><button data-k="power">💥</button></div></div>
+<p>P1: A/D move · W jump · S kick · Shift power &nbsp;|&nbsp; P2: ←/→ · ↑ jump · ↓ kick · Enter power &nbsp;|&nbsp; First to 5 or best in 90s. Online needs the light server (see README) — Quick Play works anywhere, even GitHub Pages.</p>
+<script>
+const cv=document.getElementById('c'),x=cv.getContext('2d'),W=1100,H=620,GY=520;
+let mode='menu',t=90,score=[0,0],last=0,shake=0,goalFlash=0,muted=false,particles=[];
+let keys={},touch={};
+const P=(px,col,skin,hair,dir)=>({x:px,y:GY-92,vx:0,vy:0,w:54,h:92,col,skin,hair,dir,face:dir,kick:0,cool:0});
+let p1=P(250,'#ff7b00','#f2c094','#222',1),p2=P(800,'#2563eb','#8d5524','#111',-1);
+let ball={x:550,y:430,vx:0,vy:0,r:24,spin:0};
+let onlineState={on:false,host:false,room:'',es:null,guestInput:{}};
+function beep(f,d=.08,type='square',v=.05){if(muted)return;try{const a=beep.a||(beep.a=new AudioContext()),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+d)}catch(e){}}
+function toggleMute(){muted=!muted;document.getElementById('mute').textContent=muted?'🔇 SFX':'🔊 SFX'}
+function reset(kickoff=0){p1.x=250;p2.x=800;p1.y=p2.y=GY-92;p1.vx=p2.vx=p1.vy=p2.vy=0;ball.x=550;ball.y=430;ball.vx=kickoff*180;ball.vy=-80}
+function start(m){mode=m;score=[0,0];t=m==='training'?999:90;reset();beep(660,.12);beep(880,.15,'square',.04)}
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if([' ','arrowup','arrowdown'].includes(e.key.toLowerCase()))e.preventDefault()});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
+document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;b.onpointerdown=e=>{e.preventDefault();touch[k]=1};b.onpointerup=b.onpointerleave=()=>touch[k]=0});
+function input1(){return{left:keys.a||touch.left,right:keys.d||touch.right,jump:keys.w||touch.jump,kick:keys.s||touch.kick,power:keys.shift||touch.power}}
+function input2(){return{left:keys.arrowleft,right:keys.arrowright,jump:keys.arrowup,kick:keys.arrowdown,power:keys.enter}}
+function cpu(){const d=ball.x-p2.x;return{left:d<-35,right:d>35,jump:ball.y<p2.y-40&&Math.abs(d)<110,kick:Math.abs(d)<85&&ball.y>GY-130,power:Math.abs(d)<70&&Math.random()<.02}}
+function move(p,inp,dt){
+ const sp=360;p.vx=((inp.right?sp:0)-(inp.left?sp:0));
+ if(inp.right)p.face=1;if(inp.left)p.face=-1;
+ if(inp.jump&&p.y>=GY-p.h-1){p.vy=-720;beep(300,.06,'sine',.02)}
+ p.vy+=1750*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+ if(p.y>GY-p.h){p.y=GY-p.h;p.vy=0}p.x=Math.max(55,Math.min(W-55-p.w,p.x));
+ p.cool-=dt;if(p.kick>0)p.kick-=dt*6;
+ if((inp.kick||inp.power)&&p.cool<=0){p.kick=1;p.cool=.32;
+  const fx=p.x+p.w/2+p.face*42,fy=p.y+78,d=Math.hypot(ball.x-fx,ball.y-fy);
+  if(d<78){const pw=inp.power?1.65:1;ball.vx=p.face*620*pw+ p.vx*.25;ball.vy=(inp.power?-520:-360);ball.spin=p.face*8;shake=inp.power?9:3;beep(inp.power?140:220,.12,'sawtooth',.07);burst(ball.x,ball.y,inp.power?'#ffd166':'#fff',inp.power?22:10)}
+  else beep(180,.05,'sine',.015)}
+ // body block
+ const cx=p.x+p.w/2,cy=p.y+45;if(Math.abs(ball.x-cx)<48&&Math.abs(ball.y-cy)<62){ball.vx=(ball.x<cx?-1:1)*260;ball.vy=Math.min(ball.vy,-180)}
+}
+function burst(bx,by,col,n){for(let i=0;i<n;i++)particles.push({x:bx,y:by,vx:(Math.random()-.5)*420,vy:-Math.random()*380,life:.7,col})}
+function goal(side){score[side]++;goalFlash=1.6;shake=14;beep(523,.18);setTimeout(()=>beep(659,.18),120);setTimeout(()=>beep(784,.3),240);
+ burst(side?120:W-120,430,'#ffd166',60);if(score[side]>=5&&mode!=='training'){mode='over'}else reset(side?-1:1)}
+function physics(dt){
+ if(mode==='menu'||mode==='over')return;
+ if(mode!=='training'){t-=dt;if(t<=0){t=0;mode='over';beep(440,.4)}}
+ move(p1,input1(),dt);
+ move(p2,mode==='cpu'||mode==='training'?cpu():mode==='online'&&onlineState.host?onlineState.guestInput:input2(),dt);
+ ball.vy+=1350*dt;ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.vx*=.995;
+ if(ball.y>GY-ball.r){ball.y=GY-ball.r;ball.vy*=-.72;ball.vx*=.92;if(Math.abs(ball.vy)>90)beep(120,.05,'sine',.025)}
+ if(ball.y<ball.r+8){ball.y=ball.r+8;ball.vy*=-.8}
+ // goals: mouth y 400..GY at both ends, posts bounce outside mouth
+ if(ball.x<58){if(ball.y>398)goal(1);else{ball.x=58;ball.vx=Math.abs(ball.vx)*.8}}
+ if(ball.x>W-58){if(ball.y>398)goal(0);else{ball.x=W-58;ball.vx=-Math.abs(ball.vx)*.8}}
+ if(onlineState.on&&onlineState.host)sendState();
+ if(onlineState.on&&!onlineState.host)sendInput();
+}
+function rr(a,b,w,h,r){x.beginPath();x.roundRect(a,b,w,h,r);x.fill()}
+function town(){
+ const g=x.createLinearGradient(0,0,0,GY);g.addColorStop(0,'#7dd3fc');g.addColorStop(.65,'#bae6fd');g.addColorStop(1,'#fef3c7');x.fillStyle=g;x.fillRect(0,0,W,GY);
+ x.fillStyle='#fff7ae';x.beginPath();x.arc(980,82,42,0,7);x.fill();
+ x.fillStyle='#ffffffcc';[[140,80],[360,55],[700,90]].forEach(([cx,cy])=>{x.beginPath();x.ellipse(cx,cy,72,24,0,0,7);x.ellipse(cx+45,cy+8,55,20,0,0,7);x.fill()});
+ const cols=['#fca5a5','#fdba74','#fde68a','#a7f3d0','#bfdbfe','#ddd6fe'];
+ for(let i=0;i<12;i++){const bw=92,bx=i*bw-8,bh=120+((i*53)%110),by=GY-bh;
+  x.fillStyle=cols[i%6];x.fillRect(bx,by,bw-8,bh);
+  x.fillStyle=i%2?'#b45309':'#991b1b';x.beginPath();x.moveTo(bx-4,by);x.lineTo(bx+bw/2,by-42);x.lineTo(bx+bw-4,by);x.fill();
+  x.fillStyle='#fffbeb';for(let r=0;r<3;r++)for(let c=0;c<2;c++)x.fillRect(bx+16+c*38,by+24+r*38,20,24)}
+ // crowd dots
+ for(let i=0;i<160;i++){x.fillStyle=['#fff','#ffd166','#ff70a6','#4cc9f0'][i%4];x.beginPath();x.arc((i*67)%W,GY-8-((i*29)%26),4,0,7);x.fill()}
+}
+function pitch(){
+ for(let i=0;i<10;i++){x.fillStyle=i%2?'#2fb457':'#37c65f';x.fillRect(i*W/10,GY,W/10,H-GY)}
+ x.fillStyle='#22a34a';x.fillRect(0,GY,W,8);
+ x.strokeStyle='#ffffffd9';x.lineWidth=5;x.beginPath();x.moveTo(W/2,GY);x.lineTo(W/2,H);x.stroke();
+ x.beginPath();x.ellipse(W/2,GY+52,105,30,0,0,7);x.stroke();
+ x.strokeRect(0,GY+8,150,84);x.strokeRect(W-150,GY+8,150,84);
+}
+function goalFrame(left){
+ const gx=left?8:W-58;x.fillStyle='#ffffff22';x.fillRect(gx,398,50,GY-398);
+ x.strokeStyle='#fff';x.lineWidth=7;x.strokeRect(gx,398,50,GY-398);
+ x.lineWidth=1;x.strokeStyle='#ffffff88';for(let i=1;i<5;i++){x.beginPath();x.moveTo(gx+i*10,398);x.lineTo(gx+i*10,GY);x.stroke();x.beginPath();x.moveTo(gx,398+i*24);x.lineTo(gx+50,398+i*24);x.stroke()}
+}
+function player(p,label){
+ const cx=p.x+p.w/2,run=Math.abs(p.vx)>10?Math.sin(performance.now()/70)*10:0;
+ x.fillStyle='#0003';x.beginPath();x.ellipse(cx,GY+8,38,9,0,0,7);x.fill();
+ // legs + boots
+ x.strokeStyle=p.skin;x.lineWidth=13;x.lineCap='round';
+ x.beginPath();x.moveTo(cx-8,p.y+66);x.lineTo(cx-14-run*.4,GY-8);x.stroke();
+ const kickExt=p.kick>0?Math.sin(Math.min(1,p.kick)*Math.PI)*34:0;
+ x.beginPath();x.moveTo(cx+8,p.y+66);x.lineTo(cx+14+run*.4+p.face*kickExt,GY-10-kickExt*.55);x.stroke();
+ x.fillStyle='#111';x.beginPath();x.ellipse(cx-16-run*.4,GY-6,15,7,0,0,7);x.fill();
+ x.beginPath();x.ellipse(cx+16+run*.4+p.face*kickExt,GY-8-kickExt*.55,16,7,0,0,7);x.fill();
+ // shorts + shirt
+ x.fillStyle='#172554';rr(cx-24,p.y+52,48,24,8);
+ x.fillStyle=p.col;rr(cx-27,p.y+18,54,42,14);
+ x.fillStyle='#fff';x.font='900 24px Arial';x.textAlign='center';x.fillText(label,cx,p.y+48);
+ // arms
+ x.strokeStyle=p.skin;x.lineWidth=11;x.beginPath();x.moveTo(cx-24,p.y+28);x.lineTo(cx-40,p.y+52+run*.5);x.stroke();
+ x.beginPath();x.moveTo(cx+24,p.y+28);x.lineTo(cx+40,p.y+52-run*.5);x.stroke();
+ // big cartoon head
+ x.fillStyle=p.skin;x.beginPath();x.arc(cx,p.y+2,27,0,7);x.fill();
+ x.fillStyle=p.hair;x.beginPath();x.arc(cx,p.y-8,27,Math.PI,0);x.fill();x.fillRect(cx-27,p.y-10,54,9);
+ x.fillStyle='#111';x.beginPath();x.arc(cx+p.face*10,p.y+1,3.4,0,7);x.fill();
+ x.strokeStyle='#111';x.lineWidth=3;x.beginPath();x.arc(cx+p.face*8,p.y+10,8,.15*Math.PI,.8*Math.PI);x.stroke();
+}
+function drawBall(){
+ x.fillStyle='#0003';x.beginPath();x.ellipse(ball.x,GY+8,24,6,0,0,7);x.fill();
+ x.save();x.translate(ball.x,ball.y);x.rotate(performance.now()/300+ball.spin);
+ x.fillStyle='#fff';x.beginPath();x.arc(0,0,ball.r,0,7);x.fill();x.strokeStyle='#222';x.lineWidth=3;x.stroke();
+ x.fillStyle='#222';x.beginPath();for(let i=0;i<5;i++){const a=i/5*Math.PI*2-Math.PI/2;x[i?'lineTo':'moveTo'](Math.cos(a)*11,Math.sin(a)*11)}x.closePath();x.fill();
+ for(let i=0;i<5;i++){const a=i/5*Math.PI*2;x.beginPath();x.arc(Math.cos(a)*20,Math.sin(a)*20,5,0,7);x.fill()}
+ x.restore();
+}
+function hud(){
+ x.fillStyle='#0f172acc';rr(W/2-190,16,380,66,18);
+ x.fillStyle='#ff7b00';x.font='900 38px Arial';x.textAlign='center';x.fillText(score[0],W/2-118,62);
+ x.fillStyle='#60a5fa';x.fillText(score[1],W/2+118,62);
+ x.fillStyle='#fff';x.font='900 30px Arial';x.fillText(mode==='training'?'TRAIN':Math.ceil(t)+'',W/2,60);
+ x.font='700 15px Arial';x.fillText(mode.toUpperCase(),W/2,78);
+ if(goalFlash>0){x.save();x.translate(W/2,285);x.rotate(-.04);x.font='900 118px Arial Black,Arial';x.lineWidth=16;x.strokeStyle='#e63946';x.strokeText('GOAL!',0,0);x.fillStyle='#ffd166';x.fillText('GOAL!',0,0);x.restore()}
+ if(mode==='menu'){x.fillStyle='#0f172a99';x.fillRect(0,0,W,H);
+  x.fillStyle='#ffd166';x.font='900 76px Arial Black,Arial';x.fillText('STREET KICKOFF',W/2,215);
+  x.fillStyle='#fff';x.font='800 30px Arial';x.fillText('QUICK PLAY · LOCAL 2P · ONLINE · TRAINING',W/2,272);
+  x.font='700 23px Arial';x.fillText('Pick a mode below — first to 5 wins!',W/2,322)}
+ if(mode==='over'){x.fillStyle='#0f172a99';x.fillRect(0,0,W,H);x.fillStyle='#ffd166';x.font='900 72px Arial Black,Arial';
+  x.fillText(score[0]===score[1]?'DRAW!':(score[0]>score[1]?'ORANGE WINS!':'BLUE WINS!'),W/2,275);
+  x.fillStyle='#fff';x.font='800 34px Arial';x.fillText(score[0]+' — '+score[1]+'   ·   play again below',W/2,335)}
+}
+function frame(ts){const dt=Math.min(.033,(ts-last)/1000||.016);last=ts;
+ if(!(onlineState.on&&!onlineState.host))physics(dt);
+ goalFlash-=dt;particles=particles.filter(p=>(p.life-=dt)>0);particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=700*dt});
+ x.save();if(shake>0){x.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.86}
+ town();pitch();goalFrame(true);goalFrame(false);player(p1,'1');player(p2,'2');drawBall();
+ particles.forEach(p=>{x.globalAlpha=Math.max(0,p.life);x.fillStyle=p.col;x.beginPath();x.arc(p.x,p.y,5,0,7);x.fill();x.globalAlpha=1});
+ hud();x.restore();requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+// ---- Light online: host-authoritative, tiny Node server (server.mjs), SSE + POST, no deps ----
+const API=localStorage.getItem('kickoffServer')||'';
+let sendTick=0;
+async function online(){
+ const room=(document.getElementById('room').value||Math.random().toString(36).slice(2,8)).toUpperCase();
+ document.getElementById('room').value=room;
+ if(!API){alert('Online needs the light server URL set once: localStorage.kickoffServer = "https://your-server" (see README). Quick Play / Local 2P work right now.');return}
+ try{
+  const r=await fetch(API+'/join?room='+room,{method:'POST'});const j=await r.json();
+  onlineState={on:true,host:j.host,room,guestInput:{}};
+  const es=new EventSource(API+'/events?room='+room+'&role='+(j.host?'host':'guest'));onlineState.es=es;
+  es.onmessage=e=>{const m=JSON.parse(e.data);
+    if(onlineState.host&&m.type==='input')onlineState.guestInput=m.input;
+    if(!onlineState.host&&m.type==='state'){Object.assign(p1,m.s.p1);Object.assign(p2,m.s.p2);Object.assign(ball,m.s.ball);score=m.s.score;t=m.s.t;mode=m.s.mode}};
+  start('online');alert((j.host?'You host. Share room code: ':'Joined room ')+room);
+ }catch(e){alert('Could not reach light server. Check README deploy step.')}
+}
+function sendState(){if(++sendTick%2)return;fetch(API+'/state?room='+onlineState.room,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({p1:{x:p1.x,y:p1.y,vx:p1.vx,face:p1.face,kick:p1.kick},p2:{x:p2.x,y:p2.y,vx:p2.vx,face:p2.face,kick:p2.kick},ball:{x:ball.x,y:ball.y},score,t,mode})}).catch(()=>{})}
+function sendInput(){if(++sendTick%2)return;fetch(API+'/input?room='+onlineState.room,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(input1())}).catch(()=>{})}
+</script></body></html>
