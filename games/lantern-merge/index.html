@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Lantern Merge</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,sans-serif;background:#141021;color:#fff;display:flex;flex-direction:column;align-items:center;min-height:100dvh;padding:16px}
+h1{margin:4px 0;font-size:28px}.sub{opacity:.75;margin:0 0 12px;text-align:center}
+.bar{display:flex;gap:16px;margin-bottom:12px;font-weight:700}.bar span{background:#241a3d;padding:8px 14px;border-radius:999px}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:min(92vw,420px)}
+.cell{aspect-ratio:1;border-radius:16px;background:#241a3d;display:flex;align-items:center;justify-content:center;font-size:30px;cursor:pointer;border:3px solid transparent;transition:transform .12s}
+.cell.sel{border-color:#ffd166;transform:scale(1.06)}.cell:active{transform:scale(.96)}
+.lantern{width:72%;height:72%;border-radius:50% 50% 46% 46%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#2a1600;box-shadow:0 0 18px currentColor}
+button{background:#ffd166;color:#2a1600;border:0;padding:12px 22px;border-radius:999px;font-weight:800;font-size:16px;margin-top:16px;cursor:pointer}
+#msg{min-height:24px;margin-top:10px;font-weight:700;color:#ffd166;text-align:center}
+</style></head><body>
+<h1>🏮 Lantern Merge</h1><p class="sub">Tap a lantern, then tap a matching neighbour to merge.<br>Chain up to the golden lantern (level 8).</p>
+<div class="bar"><span>Score <b id="score">0</b></span><span>Best <b id="best">0</b></span><span>Top <b id="top">1</b></span></div>
+<div id="grid"></div><div id="msg"></div><button id="restart">Restart</button>
+<script>
+const N=5,COLORS=['#ffe29a','#ffc46b','#ff9e5e','#ff7a59','#f95d6a','#c65df0','#7a5df0','#ffd700'];
+let grid,sel,score,best=+(localStorage.lanternBest||0);
+const $=id=>document.getElementById(id);
+function spawn(){const empty=[];grid.forEach((v,i)=>{if(!v)empty.push(i)});
+ if(!empty.length)return false;grid[empty[Math.random()*empty.length|0]]=Math.random()<.85?1:2;return true}
+function movesLeft(){for(let i=0;i<N*N;i++){if(!grid[i])return true;
+ const r=i/N|0,c=i%N;if(c<N-1&&grid[i]===grid[i+1])return true;if(r<N-1&&grid[i]===grid[i+N])return true}return false}
+function render(){$('score').textContent=score;$('best').textContent=best;
+ $('top').textContent=Math.max(...grid);
+ $('grid').innerHTML=grid.map((v,i)=>`<div class="cell${sel===i?' sel':''}" data-i="${i}">${
+  v?`<div class="lantern" style="background:${COLORS[v-1]};color:${COLORS[v-1]}"><span style="color:#2a1600">${v}</span></div>`:''}</div>`).join('');
+ document.querySelectorAll('.cell').forEach(el=>el.onclick=()=>tap(+el.dataset.i))}
+function tap(i){$('msg').textContent='';
+ if(sel===null){if(grid[i]){sel=i;render()}return}
+ if(sel===i){sel=null;render();return}
+ const a=sel,b=i,adj=Math.abs((a/N|0)-(b/N|0))+Math.abs(a%N-b%N)===1;
+ if(adj&&grid[a]&&grid[a]===grid[b]&&grid[a]<8){grid[b]++;grid[a]=0;score+=grid[b]*grid[b]*10;
+  if(grid[b]===8)$('msg').textContent='✨ Golden lantern! Keep going for score.';
+  sel=null;spawn();
+  if(score>best){best=score;localStorage.lanternBest=best}
+  if(!movesLeft())$('msg').textContent='No merges left — final score '+score+'. Restart?';
+ }else if(grid[b]){sel=b}else{sel=null}
+ render()}
+function start(){grid=Array(N*N).fill(0);sel=null;score=0;$('msg').textContent='';
+ for(let k=0;k<6;k++)spawn();render()}
+$('restart').onclick=start;start();
+</script></body></html>
