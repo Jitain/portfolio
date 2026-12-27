@@ -280,8 +280,7 @@ function draw(){
   // target ring
   if(ball&&!ball.waiting){const tp=P[ball.target];
     ctx.strokeStyle=COLORS[ball.target];ctx.lineWidth=5;
-    ctx.beginPath();ctx.ellipse(tp.x,tp.y+56,52+Math.sin(performance.now()/90)*7,16,0,0,7);
-    ctx.stroke();}
+    ctx.beginPath();ctx.ellipse(tp.x,tp.y+56,52+Math.sin(performance.now()/90)*7,16,0,0,7);ctx.stroke();}
   [...P].sort((a,b)=>a.y-b.y).forEach(p=>drawPlayer(p,P.indexOf(p)));
   // ball + shadow
   if(ball){ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(ball.x,ball.y+ball.z*.55,13,5,0,0,7);ctx.fill();
