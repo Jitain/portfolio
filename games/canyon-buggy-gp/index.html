@@ -39,6 +39,8 @@
   .pad.big{width:88px;height:88px;font-size:15px}
   .pad.nitro{width:64px;height:64px;font-size:12px;border-color:#7fd8ff}
   @media (min-width:900px) and (pointer:fine){.controls{opacity:.55}.pad{width:60px;height:60px}.pad.big{width:72px;height:72px}}
+  .corner{position:fixed;z-index:12;top:calc(112px + env(safe-area-inset-top));width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.65);background:rgba(0,0,0,.42);color:#fff;font-size:18px;font-weight:900;cursor:pointer}
+  #pauseBtn{right:14px} #muteBtn{right:66px}
 </style>
 </head>
 <body>
@@ -64,11 +66,20 @@
   <div class="pad big" id="btnGas">GAS</div>
 </div>
 
+<button class="corner" id="muteBtn" aria-label="Toggle sound">🔊</button>
+<button class="corner" id="pauseBtn" aria-label="Pause or resume">⏸</button>
+<div class="overlay hidden" id="pauseScreen">
+  <h1>⏸ Paused</h1><p>Take a breath — the canyon waits.</p>
+  <button class="btn" id="resumeBtn">RESUME</button>
+  <button class="btn" id="restartBtn">RESTART RACE</button>
+</div>
 <div class="overlay" id="startScreen">
   <h1>🏜️ Canyon Buggy GP</h1>
   <p>Desert canyon sprint vs 5 rivals. <b>2,500 m</b> to the finish.<br>
   Keyboard: <b>← →</b> steer · <b>↑</b> gas · <b>↓</b> brake · <b>Shift/Space</b> nitro<br>
-  Touch: on-screen pads. Dodge rocks &amp; rivals — contact slows you down.</p>
+  Touch: on-screen pads. Dodge rocks &amp; rivals — contact slows you down.<br>
+  <b>P / Esc</b> pause · <b>M</b> mute</p>
+  <p id="bestLine" style="font-size:14px;font-weight:800;color:#ffd54f"></p>
   <button class="btn" id="startBtn">START RACE</button>
   <p style="font-size:13px;opacity:.8">Original prototype · Three.js · Android-ready (Capacitor/PWA)</p>
 </div>
@@ -317,6 +328,8 @@ addEventListener('keydown',e=>{
   if(keyMap[e.code]){keys[keyMap[e.code]]=true; e.preventDefault();}
   if(e.code==='KeyR') resetRace(true);
   if(e.code==='Enter' && state==='menu') startRace();
+  if(e.code==='KeyP'||e.code==='Escape') togglePause();
+  if(e.code==='KeyM') toggleMute();
 });
 addEventListener('keyup',e=>{ if(keyMap[e.code]) keys[keyMap[e.code]]=false; });
 [['btnLeft','left'],['btnRight','right'],['btnGas','gas'],['btnBrake','brake'],['btnNitro','nitro']]
@@ -329,17 +342,44 @@ addEventListener('keyup',e=>{ if(keyMap[e.code]) keys[keyMap[e.code]]=false; });
   el.addEventListener('pointerleave',off); el.addEventListener('contextmenu',e=>e.preventDefault());
 });
 
+/* ============ original WebAudio SFX (synthesised, no assets) + best time ============ */
+let audioCtx=null, muted=localStorage.getItem('canyonBuggyMuted')==='1';
+function beep(freq,dur=.12,type='sine',gain=.12,when=0){
+  if(muted) return;
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    const t=audioCtx.currentTime+when, o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type=type; o.frequency.setValueAtTime(freq,t);
+    g.gain.setValueAtTime(gain,t); g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t+dur+.02);
+  }catch(e){}
+}
+const sfx={
+  count:()=>beep(440,.14,'square',.07),
+  go:()=>{beep(880,.28,'square',.09); beep(1320,.22,'sine',.07,.05);},
+  overtake:()=>{beep(990,.1,'sine',.09); beep(1480,.14,'sine',.09,.08);},
+  crash:()=>beep(90,.25,'sawtooth',.16),
+  finish:()=>[523,659,784,1046].forEach((f,i)=>beep(f,.22,'triangle',.11,i*.13)),
+};
+function best(){ try{return JSON.parse(localStorage.getItem('canyonBuggyBest')||'null');}catch(e){return null;} }
+function showBest(){
+  const b=best(), el=document.getElementById('bestLine');
+  if(el) el.textContent=b?`🏆 Best: P${b.pos}/6 · ${fmt(b.time)}`:'No finish yet — set your first best time!';
+}
+
 /* ============ race state / HUD ============ */
 const $=id=>document.getElementById(id);
-let state='menu', countdown=0, raceTime=0, shake=0, lastPos=6, hitCooldown=0;
+let state='menu', countdown=0, raceTime=0, shake=0, lastPos=6, hitCooldown=0, lastCount=9, pausedFrom=null;
 const fmt=t=>`${(t/60)|0}:${String((t%60)|0).padStart(2,'0')}.${((t%1)*10)|0}`;
 function position(){ return 1+rivals.filter(r=>r.d>player.d).length; }
 
 function resetRace(autostart=false){
   player.d=0; player.x=0; player.vx=0; player.speed=0; player.nitro=1; player.finished=false;
   rivals.forEach((r,i)=>{r.d=14+i*11; r.x=[-4.5,4.5,-2,2.5,0][i]; r.speed=0;});
-  raceTime=0; shake=0; lastPos=6;
-  $('finishScreen').classList.add('hidden');
+  raceTime=0; shake=0; lastPos=6; lastCount=9; pausedFrom=null;
+  $('finishScreen').classList.add('hidden'); $('pauseScreen').classList.add('hidden');
+  showBest();
   if(autostart) startRace(); else {state='menu'; $('startScreen').classList.remove('hidden');}
 }
 function startRace(){
@@ -349,6 +389,17 @@ function startRace(){
 }
 $('startBtn').addEventListener('click',startRace);
 $('againBtn').addEventListener('click',()=>startRace());
+function togglePause(){
+  if(state==='racing'||state==='countdown'){pausedFrom=state; state='paused'; $('pauseScreen').classList.remove('hidden');}
+  else if(state==='paused'){state=pausedFrom||'racing'; pausedFrom=null; $('pauseScreen').classList.add('hidden');}
+}
+function toggleMute(){muted=!muted; localStorage.setItem('canyonBuggyMuted',muted?'1':'0'); $('muteBtn').textContent=muted?'🔇':'🔊'; if(!muted)sfx.overtake();}
+$('pauseBtn').addEventListener('click',togglePause);
+$('resumeBtn').addEventListener('click',togglePause);
+$('restartBtn').addEventListener('click',()=>startRace());
+$('muteBtn').addEventListener('click',toggleMute);
+$('muteBtn').textContent=muted?'🔇':'🔊';
+showBest();
 
 /* ============ simulation ============ */
 const clock=new THREE.Clock();
@@ -357,6 +408,8 @@ function step(dt){
   if(state==='countdown'){
     countdown-=dt;
     const n=Math.ceil(countdown);
+    if(countdown>0.15 && n!==lastCount && n>=1 && n<=3){lastCount=n; sfx.count();}
+    if(countdown<=0.15 && lastCount!==0){lastCount=0; sfx.go();}
     $('msg').textContent = countdown>0.15 ? n : 'GO!';
     $('sub').textContent = countdown>0.15 ? 'Get ready…' : '';
     if(countdown<=0){state='racing'; setTimeout(()=>{$('msg').textContent='';},650);}
@@ -400,7 +453,7 @@ function step(dt){
     hitCooldown=Math.max(0,hitCooldown-dt);
     const hit=(od,ox,r)=>{
       if(hitCooldown<=0 && Math.abs(od-player.d)<r && Math.abs(ox-player.x)<2.1 && player.speed>16){
-        shake=Math.min(1,shake+.6);
+        shake=Math.min(1,shake+.6); sfx.crash();
         player.speed*=.58;
         player.vx+=(player.x<ox?-1:1)*5.5;
         hitCooldown=.8;
@@ -414,7 +467,11 @@ function step(dt){
     player.finished=true; state='finished';
     const p=position();
     $('finishTitle').textContent = p===1?'🏆 You win!':`🏁 Finished ${p}${['st','nd','rd'][p-1]||'th'}`;
-    $('finishText').innerHTML=`Position <b>${p}/6</b> · Time <b>${fmt(raceTime)}</b><br>`+
+    sfx.finish();
+    const prev=best(), isBest=!prev||raceTime<prev.time;
+    if(isBest) localStorage.setItem('canyonBuggyBest',JSON.stringify({pos:p,time:raceTime}));
+    showBest();
+    $('finishText').innerHTML=`Position <b>${p}/6</b> · Time <b>${fmt(raceTime)}</b>${isBest?' · 🏆 New best!':` · Best ${fmt(prev.time)}`}<br>`+
       rivals.map(r=>`${r.name}: ${Math.min(r.d,RACE_M)|0} m`).join(' · ');
     $('finishScreen').classList.remove('hidden');
     $('msg').textContent='';
@@ -475,6 +532,7 @@ function step(dt){
   /* HUD */
   const p=position();
   if(racing && p!==lastPos){
+    if(p<lastPos) sfx.overtake();
     $('sub').textContent = p<lastPos ? `⬆ P${p} — nice overtake!` : `⬇ P${p}`;
     setTimeout(()=>{if(state==='racing')$('sub').textContent='';},1400);
     lastPos=p;
@@ -486,11 +544,12 @@ function step(dt){
   $('nitro').style.width=`${player.nitro*100}%`;
 
   window.__game={state, speed:player.speed, kmh:player.speed*3.6, d:player.d, x:player.x,
-    position:p, nitro:player.nitro, raceTime, rivals:rivals.map(r=>({name:r.name,d:r.d}))};
+    position:p, nitro:player.nitro, raceTime, muted, best:best(), rivals:rivals.map(r=>({name:r.name,d:r.d}))};
 }
 function animate(){
   requestAnimationFrame(animate);
-  step(Math.min(clock.getDelta(),.1));
+  const dt=Math.min(clock.getDelta(),.1);
+  if(state!=='paused') step(dt);
   renderer.render(scene,camera);
 }
 animate();
