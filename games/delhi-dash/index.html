@@ -42,6 +42,9 @@ button:active{transform:translateY(4px);box-shadow:0 4px 0 #9c3a10}
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.min.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
+// Seeded procedural generation (mulberry32): the whole procedural city, textures'
+// speckle, props, pedestrians and birds are reproducible run-to-run.
+{let _s=20261228>>>0;Math.random=()=>{_s|=0;_s=_s+0x6D2B79F5|0;let z=Math.imul(_s^_s>>>15,1|_s);z=z+Math.imul(z^z>>>7,61|z)^z;return((z^z>>>14)>>>0)/4294967296}}
 const $=id=>document.getElementById(id);
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
@@ -95,10 +98,13 @@ const M={
  leaf:new THREE.MeshStandardMaterial({color:0x3e7d3a,roughness:1}),
  trunk:new THREE.MeshStandardMaterial({color:0x6b4a2f,roughness:1}),
 };
-const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.88});
-function box(w,h,d,m,x=0,y=0,z=0,parent=scene,shadow=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=true;parent.add(o);return o}
-function cyl(rt,rb,h,m,x=0,y=0,z=0,parent=scene,seg=14){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
-function sph(r,m,x=0,y=0,z=0,parent=scene){const o=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
+const _matCache=new Map();
+const mat=c=>{if(!_matCache.has(c))_matCache.set(c,new THREE.MeshStandardMaterial({color:c,roughness:.88}));return _matCache.get(c)};
+const _geoCache=new Map();
+function _geo(key,mk){if(!_geoCache.has(key))_geoCache.set(key,mk());return _geoCache.get(key)}
+function box(w,h,d,m,x=0,y=0,z=0,parent=scene,shadow=true){const o=new THREE.Mesh(_geo(`b${w},${h},${d}`,()=>new THREE.BoxGeometry(w,h,d)),m);o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=true;parent.add(o);return o}
+function cyl(rt,rb,h,m,x=0,y=0,z=0,parent=scene,seg=14){const o=new THREE.Mesh(_geo(`c${rt},${rb},${h},${seg}`,()=>new THREE.CylinderGeometry(rt,rb,h,seg)),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function sph(r,m,x=0,y=0,z=0,parent=scene){const o=new THREE.Mesh(_geo(`s${r}`,()=>new THREE.SphereGeometry(r,16,12)),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
 
 // colliders: {x,z,hw,hd,top} platforms you can stand on; solids block sides
 const plats=[],solids=[];
@@ -205,7 +211,7 @@ stall(-4.8,-52,.08,'#274f9e',0xffd23c);stall(4.6,-78,-.06,'#8a2c6b',0x7ac74f);st
 function crate(x,y,z,s=1,ry=0){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;scene.add(g);
 box(1.15*s,1.15*s,1.15*s,M.wood,0,.58*s,0,g);
 for(const a of[0,Math.PI/2]){const f=box(1.2*s,.16*s,.06,M.darkWood,0,.58*s,.6*s,g);f.rotation.z=.7;const f2=box(1.2*s,.16*s,.06,M.darkWood,0,.58*s,.6*s,g);f2.rotation.z=-.7;
-const holder=new THREE.Group();}plat(x,y+1.15*s,z,.58*s,.58*s);solid(x,z,.58*s,.58*s,y+1.15*s);return g}
+}plat(x,y+1.15*s,z,.58*s,.58*s);solid(x,z,.58*s,.58*s,y+1.15*s);return g}
 function lowWall(x,z,len,ry=0){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);
 box(len,1.05,.5,M.brick,0,.52,0,g);box(len+.15,.14,.66,mat(0xcbb99e),0,1.1,0,g);
 const c=Math.cos(ry),s=Math.sin(ry);plat(x,1.17,z,Math.abs(len/2*c)+.3,Math.abs(len/2*s)+.3);solid(x,z,Math.abs(len/2*c)+.25,Math.abs(len/2*s)+.25,1.17)}
@@ -334,9 +340,7 @@ const joyVec={x:0,y:0};
 function fmt(t){const m=(t/60)|0,s=t-m*60;return m+':'+s.toFixed(1).padStart(4,'0')}
 $('bestLine').textContent=best?'🏆 Best time: '+fmt(best):'First run — set the lane record!';
 function showMsg(t){const m=$('msg');m.textContent=t;m.style.opacity=1;clearTimeout(showMsg._t);showMsg._t=setTimeout(()=>m.style.opacity=0,1500)}
-function respawn(){const s=CPS[Math.max(0,cpIndex- (cpIndex>0?0:0))].spawn;
-const sp=cpIndex===0?[0,0,16]:CPS[cpIndex-1].spawn.length?CPS[cpIndex].spawn:CPS[cpIndex].spawn;
-P.pos.set(...CPS[cpIndex].spawn);P.vel.set(0,0,0);P.yaw=Math.PI;camYaw=0}
+function respawn(){P.pos.set(...CPS[cpIndex].spawn);P.vel.set(0,0,0);P.yaw=Math.PI;camYaw=0}
 function start(){state='run';cpIndex=0;time=0;falls=0;P.flow=0;P.mult=1;
 P.pos.set(0,0,16);P.vel.set(0,0,0);P.yaw=Math.PI;camYaw=0;camPitch=.34;
 rings.forEach((r,i)=>r.visible=i===0);$('overlay').style.display='none';
@@ -372,8 +376,135 @@ for(const p of plats){if(Math.abs(x-p.x)<=p.hw&&Math.abs(z-p.z)<=p.hd&&p.top<=y+
 return g}
 function blocked(x,z,y){for(const s of solids){if(Math.abs(x-s.x)<s.hw+.32&&Math.abs(z-s.z)<s.hd+.32&&y<s.top-.55)return s}return null}
 
+
+// ================= OPTIMISATION PACK =================
+// 1 frustum culling 2 occlusion/distance culling 3 instanced batching
+// 4 LOD 5 billboard impostors 6 baked contact shadows + throttled shadow map
+// 7 object pooling (dust, temp vectors) 8 mesh quantization 9 trim-sheet atlas
+// 10 dead-code removal (above; no bundler, so no module tree-shaking to apply)
+// 11 synth audio (existing tone/noiseHit) 12 seeded procedural (top of module)
+const opt={batchedMeshes:0,instancedGroups:0,quantizedGeos:0,bytesSaved:0,frozen:0,culled:0,impostors:0,blobs:0};
+const _desired=new THREE.Vector3(),_camDir=new THREE.Vector3(),_toObj=new THREE.Vector3();
+// --- 9 trim-sheet atlas: one 512x256 sheet, tiles sampled by offset/repeat ---
+const atlasCv=document.createElement('canvas');atlasCv.width=512;atlasCv.height=256;
+{const g=atlasCv.getContext('2d');const tile=(i,fn)=>{g.save();g.translate((i%4)*128,((i/4)|0)*128);g.beginPath();g.rect(0,0,128,128);g.clip();fn();g.restore()};
+tile(0,()=>{g.fillStyle='#b8a58c';g.fillRect(0,0,128,128);for(let y=0;y<7;y++)for(let x=0;x<3;x++){g.fillStyle=`hsl(${14+((x*7+y*13)%12)},45%,${36+((x+y)%4)*4}%)`;g.fillRect(x*44+(y%2)*22-20,y*19+2,40,15)}}); // brick
+tile(1,()=>{g.fillStyle='#e6d3ae';g.fillRect(0,0,128,128);for(let i=0;i<500;i++){g.fillStyle=`rgba(90,65,35,${Math.random()*.14})`;g.fillRect(Math.random()*128,Math.random()*128,2,2)}}); // plaster
+tile(2,()=>{g.fillStyle='#9b8d7c';g.fillRect(0,0,128,128);g.strokeStyle='rgba(70,58,44,.6)';g.lineWidth=3;for(let i=0;i<=2;i++){g.beginPath();g.moveTo(i*64,0);g.lineTo(i*64,128);g.stroke();g.beginPath();g.moveTo(0,i*64);g.lineTo(128,i*64);g.stroke()}}); // roof
+tile(3,()=>{g.fillStyle='#8a5a33';g.fillRect(0,0,128,128);g.strokeStyle='rgba(60,35,15,.55)';for(let i=0;i<9;i++){g.beginPath();g.moveTo(0,i*16);g.lineTo(128,i*16+4);g.stroke()}}); // wood
+tile(4,()=>{g.fillStyle='#d9c39c';g.fillRect(0,0,128,128);for(let y=0;y<4;y++)for(let x=0;x<3;x++){g.fillStyle='#2c4a5e';g.fillRect(12+x*40,10+y*30,24,20);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(12+x*40,10+y*30,24,5)}}); // facade windows
+tile(5,()=>{g.clearRect(0,0,128,128);g.fillStyle='#6b4a2f';g.fillRect(60,74,8,54);for(let i=0;i<9;i++){g.fillStyle=['#2f7d3a','#3e9e4a','#256b30'][i%3];g.beginPath();g.arc(64+Math.cos(i*2.4)*30,48+Math.sin(i*2.4)*24,24,0,7);g.fill()}}); // tree impostor
+tile(6,()=>{g.fillStyle='#7d8894';g.fillRect(0,0,128,128);for(let i=0;i<26;i++){g.fillStyle=`rgba(255,255,255,${.05+Math.random()*.1})`;g.fillRect(0,Math.random()*128,128,2)}}); // metal
+tile(7,()=>{const gr=g.createRadialGradient(64,64,4,64,64,62);gr.addColorStop(0,'rgba(0,0,0,.5)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,128,128)});} // baked blob shadow
+const _atlasTexCache={};
+function atlasTex(tile){if(_atlasTexCache[tile])return _atlasTexCache[tile];
+const tx=new THREE.CanvasTexture(atlasCv);tx.colorSpace=THREE.SRGBColorSpace;
+tx.repeat.set(.25,.5);tx.offset.set((tile%4)*.25,1-(((tile/4)|0)+1)*.5);tx.anisotropy=4;
+return _atlasTexCache[tile]=tx}
+const atlasMats=[0xffffff,0xf2d8b8,0xd8e4ee,0xe8c8c0].map(c=>new THREE.MeshStandardMaterial({map:atlasTex(4),color:c,roughness:.95}));
+// skyline: replace 42 one-off plaster canvas textures with shared atlas materials
+const skyline=[];
+for(const o of[...scene.children]){if(o.isMesh&&Math.abs(o.position.x)>26&&o.geometry.type==='BoxGeometry'){
+o.material=atlasMats[skyline.length%atlasMats.length];o.userData.skyline=true;skyline.push(o)}}
+// --- 8 mesh quantization: positions Int16 / normals Int8 / uv Uint16, all normalized ---
+function quantize(geo){const pos=geo.attributes.position;if(!pos)return 0;
+let mx=0;for(let i=0;i<pos.array.length;i++)mx=Math.max(mx,Math.abs(pos.array[i]));
+if(mx>1||mx===0)return 0; // only unit-scale geos: normalized storage needs no dequant scale
+geo.computeBoundingSphere();geo.computeBoundingBox();
+const bs=geo.boundingSphere.clone(),bb=geo.boundingBox.clone();let saved=0;
+const q=(attr,Arr,scale)=>{const a=new Arr(attr.array.length);
+for(let i=0;i<attr.array.length;i++)a[i]=Math.round(Math.max(-1,Math.min(1,attr.array[i]/scale))*(Arr===Int8Array?127:Arr===Uint16Array?65535:32767));
+saved+=attr.array.byteLength-a.byteLength;return new THREE.BufferAttribute(a,attr.itemSize,true)};
+geo.setAttribute('position',q(pos,Int16Array,1));
+if(geo.attributes.normal)geo.setAttribute('normal',q(geo.attributes.normal,Int8Array,1));
+const uv=geo.attributes.uv;
+if(uv){let ok=true;for(let i=0;i<uv.array.length;i++)if(uv.array[i]<0||uv.array[i]>1)ok=false;
+if(ok)geo.setAttribute('uv',q(uv,Uint16Array,1))}
+geo.boundingSphere=bs;geo.boundingBox=bb;return saved}
+for(const geo of _geoCache.values()){const s=quantize(geo);if(s>0){opt.quantizedGeos++;opt.bytesSaved+=s}}
+// --- animated roots excluded from static batching/freezing/culling ---
+const animated=new Set();
+for(const root of[hero.g,...peds.map(d=>d.p.g),...birds.map(b=>b.g),...rings,...swayers.map(s=>s.o)])
+root.traverse(o=>animated.add(o));
+// --- 3 batching: top-level static meshes sharing geometry+material -> InstancedMesh ---
+{const groups=new Map();
+for(const o of[...scene.children]){if(!o.isMesh||animated.has(o)||o.userData.skyline)continue;
+if(o.material.transparent)continue;
+const k=o.geometry.uuid+'|'+o.material.uuid;
+if(!groups.has(k))groups.set(k,[]);groups.get(k).push(o)}
+const dummy=new THREE.Object3D();
+for(const list of groups.values()){if(list.length<4)continue;
+const im=new THREE.InstancedMesh(list[0].geometry,list[0].material,list.length);
+list.forEach((o,i)=>{o.updateMatrix();im.setMatrixAt(i,o.matrix);scene.remove(o)});
+im.castShadow=list.some(o=>o.castShadow);im.receiveShadow=true;
+im.instanceMatrix.needsUpdate=true;im.computeBoundingSphere();
+im.frustumCulled=true;im.matrixAutoUpdate=false;scene.add(im);
+opt.batchedMeshes+=list.length;opt.instancedGroups++}}
+// --- 5 billboard impostors: skyline + trees swap to atlas sprites when far ---
+const impostorUnits=[];
+for(const o of skyline){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:atlasTex(4),color:o.material.color,fog:true}));
+const sz=new THREE.Vector3();o.geometry.computeBoundingBox();o.geometry.boundingBox.getSize(sz);
+sp.scale.set(sz.x*1.4,sz.y,1);sp.position.copy(o.position);sp.visible=false;scene.add(sp);
+impostorUnits.push({detail:[o],sprite:sp,x:o.position.x,z:o.position.z,dist:155});opt.impostors++}
+{const trunks=[...scene.children].filter(o=>o.isMesh&&o.material===M.trunk);
+const leaves=[...scene.children].filter(o=>o.isMesh&&o.material===M.leaf);
+for(const tr of trunks){const mine=leaves.filter(l=>Math.hypot(l.position.x-tr.position.x,l.position.z-tr.position.z)<3);
+const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:atlasTex(5),transparent:true,fog:true}));
+sp.scale.set(5.4,6.4,1);sp.position.set(tr.position.x,3.6,tr.position.z);sp.visible=false;scene.add(sp);
+impostorUnits.push({detail:[tr,...mine],sprite:sp,x:tr.position.x,z:tr.position.z,dist:72});opt.impostors++}}
+const impostorDetail=new Set(impostorUnits.flatMap(u=>u.detail));
+// --- 6 baked contact shadows under low solids (supplements throttled dynamic shadow) ---
+{const blobMat=new THREE.MeshBasicMaterial({map:atlasTex(7),transparent:true,depthWrite:false});
+const blobGeo=new THREE.PlaneGeometry(1,1);
+for(const s of solids){if(s.top>1.35)continue;
+const b=new THREE.Mesh(blobGeo,blobMat);b.rotation.x=-Math.PI/2;
+b.scale.set(s.hw*2.7,s.hd*2.7,1);b.position.set(s.x,.025,s.z);
+b.matrixAutoUpdate=false;b.updateMatrix();scene.add(b);opt.blobs++}}
+renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
+// --- 1+2 frustum/occlusion/distance culling registry + 4 LOD ---
+const cullRegistry=[];
+for(const o of[...scene.children]){if(animated.has(o)||impostorDetail.has(o)||o.isSprite||o.isInstancedMesh)continue;
+if(o.isMesh&&o.geometry.type==='PlaneGeometry'&&o.position.y===0)continue; // ground
+if(o.isMesh&&o.geometry.parameters&&o.geometry.parameters.radius>100)continue; // sky dome
+const bb=new THREE.Box3().setFromObject(o);if(bb.isEmpty())continue;
+const c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());
+cullRegistry.push({o,x:c.x,z:c.z,r:Math.max(sz.x,sz.y,sz.z)/2})}
+// --- 1 frustum culling + static matrix freeze for everything not animated ---
+scene.traverse(o=>{if(animated.has(o))return;
+if(o.isMesh||o.isSprite||o.isGroup){o.frustumCulled=!(o.geometry&&o.geometry.parameters&&o.geometry.parameters.radius>100);
+if(o!==scene){o.updateMatrix();o.matrixAutoUpdate=false;opt.frozen++}}});
+// --- 7 object pooling: dust burst sprites + pooled temp vectors (above) ---
+const dustPool=[];
+{const dustTex=atlasTex(7);
+for(let i=0;i<36;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:dustTex,color:0xe8dcc4,transparent:true,opacity:0,depthWrite:false}));
+s.visible=false;scene.add(s);dustPool.push({s,vel:new THREE.Vector3(),life:0})}}
+let dustIdx=0;
+function spawnDust(x,y,z,n=8){for(let i=0;i<n;i++){const d=dustPool[dustIdx++%dustPool.length];
+d.life=.55;d.s.visible=true;d.s.position.set(x,y,z);d.s.scale.setScalar(.5);
+d.vel.set((Math.random()-.5)*2.4,Math.random()*1.6+.6,(Math.random()-.5)*2.4)}}
+let _optT=0,_shadowT=0;
+function updateOpt(dt){_optT+=dt;_shadowT+=dt;
+for(const d of dustPool){if(d.life<=0)continue;d.life-=dt;
+if(d.life<=0){d.s.visible=false;continue}
+d.s.position.addScaledVector(d.vel,dt);d.vel.y-=dt*1.2;
+d.s.scale.addScalar(dt*2.2);d.s.material.opacity=d.life*.5}
+if(_shadowT>.12){_shadowT=0;renderer.shadowMap.needsUpdate=true} // baked/throttled shadow refresh
+if(_optT<.25)return;_optT=0;
+camera.getWorldDirection(_camDir);let culled=0;
+for(const e of cullRegistry){const dx=e.x-camera.position.x,dz=e.z-camera.position.z;
+const d=Math.hypot(dx,dz);let vis=true;
+if(e.r<2.6&&d>100)vis=false;                    // distance LOD: small props
+else if(e.r<6&&d>155)vis=false;                 // distance LOD: medium props
+else if(e.r<8&&d>30&&d>0&&(dx*_camDir.x+dz*_camDir.z)/d<-.15)vis=false; // behind camera (occlusion sector)
+if(e.o.visible!==vis)e.o.visible=vis;if(!vis)culled++}
+for(const u of impostorUnits){const far=Math.hypot(u.x-camera.position.x,u.z-camera.position.z)>u.dist;
+for(const o of u.detail)o.visible=!far;u.sprite.visible=far}
+for(const pd of peds)pd.p.g.visible=Math.hypot(pd.x-camera.position.x,pd.z-camera.position.z)<92; // ped LOD
+opt.culled=culled}
+window.__delhiOpt={opt,updateOpt,spawnDust,cullRegistry,impostorUnits,skyline};
+
 const clock=new THREE.Clock();let elapsed=0,stepT=0;
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.033);elapsed+=dt;
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.033);elapsed+=dt;updateOpt(dt);
  // ambient life always
  for(const s of swayers){s.o.rotation.x=Math.sin(elapsed*1.7+s.ph)*s.amp;s.o.rotation.y=Math.sin(elapsed*1.1+s.ph)*.18}
  for(const b of birds){const a=elapsed*b.sp+b.ph;b.g.position.set(b.cx+Math.cos(a)*b.r,b.cy+Math.sin(elapsed*2+b.ph)*.7,b.cz+Math.sin(a)*b.r);
@@ -402,7 +533,6 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
   if(mag>.08){const ang=Math.atan2(ix,-iz)+camYaw;mx=Math.sin(ang)*mag;mz=-Math.cos(ang)*mag;
    const targetYaw=Math.atan2(mx,mz);let dy=targetYaw-P.yaw;
    while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;P.yaw+=dy*Math.min(1,dt*13)}
-  const accel=P.grounded?42:15;
   P.vel.x+= (mx*speed-P.vel.x)*Math.min(1,dt*(P.grounded?9:2.2));
   P.vel.z+= (mz*speed-P.vel.z)*Math.min(1,dt*(P.grounded?9:2.2));
   // gravity / jump / vault / climb
@@ -413,7 +543,7 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
    P.jbuf=0;
    if(wallAhead&&wallAhead.top-P.pos.y<1.45){ // VAULT
     P.vault=.34;P.vel.y=5.6;P.vel.x=Math.sin(P.yaw)*8.6;P.vel.z=Math.cos(P.yaw)*8.6;
-    noiseHit(.14,.16,1400);addFlow(14);showMsg('VAULT! 💨');
+    noiseHit(.14,.16,1400);addFlow(14);spawnDust(P.pos.x,P.pos.y+.3,P.pos.z,7);showMsg('VAULT! 💨');
    }else if(wallAhead&&wallAhead.top-P.pos.y<4.6){ // CLIMB / mantle
     P.climb=.42;P.vel.y=8.8;P.vel.x=Math.sin(P.yaw)*3.4;P.vel.z=Math.cos(P.yaw)*3.4;
     noiseHit(.18,.14,700);addFlow(18);showMsg('CLIMB! 🧗');
@@ -431,7 +561,7 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
   P.pos.y+=P.vel.y*dt;
   const g=groundAt(P.pos.x,P.pos.z,Math.max(prevY,P.pos.y));
   const wasAir=!P.grounded,fallV=P.vel.y;
-  if(P.pos.y<=g){P.pos.y=g;if(wasAir&&fallV<-7){P.roll=.38;noiseHit(.16,.2,420);addFlow(8)}
+  if(P.pos.y<=g){P.pos.y=g;if(wasAir&&fallV<-7){P.roll=.38;noiseHit(.16,.2,420);addFlow(8);spawnDust(P.pos.x,P.pos.y+.2,P.pos.z,11)}
    else if(wasAir)noiseHit(.07,.08,600);P.vel.y=0;P.grounded=true}
   else P.grounded=false;
   // fell to street from rooftops = fall penalty, respawn at checkpoint
@@ -476,7 +606,7 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
   hero.armL.rotation.x=Math.sin(elapsed*2)*.07;hero.armR.rotation.x=-Math.sin(elapsed*2)*.07}
  // fluid camera
  const camDist=8.6+Math.min(2.2,hSpeed*.16),camH=3.1+camPitch*4.2;
- const desired=new THREE.Vector3(
+ const desired=_desired.set(
   P.pos.x-Math.sin(camYaw)*Math.cos(camPitch)*camDist,
   P.pos.y+camH,
   P.pos.z+Math.cos(camYaw)*Math.cos(camPitch)*camDist);
