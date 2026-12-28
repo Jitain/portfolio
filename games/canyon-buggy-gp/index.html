@@ -98,6 +98,12 @@ import * as THREE from 'three';
 const RACE_M = 2500, ROAD_HALF = 8, MAX_SPEED = 52; // m/s ≈187km/h
 const params = new URLSearchParams(location.search);
 
+/* Procedural generation: seeded RNG -> same canyon layout every load.
+   Mesh quantization: coordinates snapped to a fixed grid (q). */
+let _seed = 0x9e3779b9;
+const srand = () => { _seed = (_seed*1664525 + 1013904223) >>> 0; return _seed/4294967296; };
+const q = (v, grid=64) => Math.round(v*grid)/grid;
+
 /* ============ renderer / scene (ACES tone mapping, soft shadows, fog) ============ */
 const renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
@@ -125,19 +131,17 @@ sun.shadow.camera.far=220; sun.shadow.bias=-0.0004;
 scene.add(sun, sun.target);
 scene.add(new THREE.HemisphereLight(0xffd2a1, 0x8a4b2a, .85));
 
-/* sun disc + glow */
-const sunSprite = new THREE.Mesh(new THREE.CircleGeometry(26,32),
-  new THREE.MeshBasicMaterial({color:0xfff3c4, fog:false}));
-scene.add(sunSprite);
+/* sun: billboard impostor sprite (always faces camera, baked radial glow) */
+let sunSprite; // created after the trim sheet, below
 
 /* ============ procedural textures (noise sand / dirt track) ============ */
 function noiseTexture(base, speckles, track=false){
   const c=document.createElement('canvas'); c.width=c.height=256;
   const g=c.getContext('2d'); g.fillStyle=base; g.fillRect(0,0,256,256);
   for(let i=0;i<9000;i++){
-    g.fillStyle=speckles[(Math.random()*speckles.length)|0];
-    g.globalAlpha=.25+Math.random()*.5;
-    g.fillRect(Math.random()*256, Math.random()*256, 1+Math.random()*2.5, 1+Math.random()*2.5);
+    g.fillStyle=speckles[(srand()*speckles.length)|0];
+    g.globalAlpha=.25+srand()*.5;
+    g.fillRect(srand()*256, srand()*256, 1+srand()*2.5, 1+srand()*2.5);
   }
   g.globalAlpha=1;
   if(track){ // tyre lines + edge lines, drawn along V
@@ -155,66 +159,145 @@ const sandTex = noiseTexture('#d9904f', ['#b96f35','#eda862','#c67c3e','#f4bc7d'
 sandTex.repeat.set(40,40);
 const sand = new THREE.Mesh(new THREE.PlaneGeometry(700,700),
   new THREE.MeshStandardMaterial({map:sandTex, roughness:1}));
-sand.rotation.x=-Math.PI/2; sand.receiveShadow=true; scene.add(sand);
+sand.rotation.x=-Math.PI/2; sand.receiveShadow=true; sand.frustumCulled=false; scene.add(sand);
 
 const roadTex = noiseTexture('#a9662f', ['#8a4f24','#c07c3c','#7a421e','#d1914f'], true);
 roadTex.repeat.set(1,60);
 const road = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_HALF*2+2, 660),
   new THREE.MeshStandardMaterial({map:roadTex, roughness:.95}));
-road.rotation.x=-Math.PI/2; road.position.y=.02; road.receiveShadow=true; scene.add(road);
+road.rotation.x=-Math.PI/2; road.position.y=.02; road.receiveShadow=true; road.frustumCulled=false; scene.add(road);
+
+/* ============ trim sheet atlas + light baking ============
+   One 512x512 atlas, four baked tiles: radial glow (sun + blob shadows),
+   mesa silhouette (distant billboard impostors), finish checker, and a warm
+   vertical gradient (nitro flames). Shading is baked into the texture, so
+   these need no per-frame lighting. */
+function makeTrimSheet(){
+  const c=document.createElement('canvas'); c.width=c.height=512;
+  const g=c.getContext('2d');
+  let grad=g.createRadialGradient(128,128,8,128,128,128);       // TL: glow
+  grad.addColorStop(0,'rgba(255,255,255,1)');
+  grad.addColorStop(.35,'rgba(255,244,214,.85)');
+  grad.addColorStop(1,'rgba(255,244,214,0)');
+  g.fillStyle=grad; g.fillRect(0,0,256,256);
+  grad=g.createLinearGradient(0,30,0,256);                       // TR: mesa silhouette
+  grad.addColorStop(0,'#c47a44'); grad.addColorStop(.55,'#a55f31'); grad.addColorStop(1,'#7e4522');
+  g.fillStyle=grad; g.beginPath();
+  g.moveTo(256,256); g.lineTo(292,84); g.lineTo(330,58); g.lineTo(430,58);
+  g.lineTo(468,92); g.lineTo(512,256); g.closePath(); g.fill();
+  g.fillStyle='rgba(70,35,15,.35)';                              // baked strata bands
+  [110,150,195].forEach(y=>g.fillRect(268,y,232,9));
+  g.fillStyle='rgba(255,220,180,.28)'; g.fillRect(330,58,100,10); // baked rim light
+  for(let r2=0;r2<2;r2++) for(let c2=0;c2<8;c2++){               // BL: checker
+    g.fillStyle=(r2+c2)%2?'#151515':'#f5f5f5';
+    g.fillRect(c2*32,256+r2*128,32,128);
+  }
+  grad=g.createLinearGradient(0,256,0,512);                      // BR: warm gradient
+  grad.addColorStop(0,'#ffffff'); grad.addColorStop(.45,'#9be7ff'); grad.addColorStop(1,'#2563eb');
+  g.fillStyle=grad; g.fillRect(256,256,256,256);
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4;
+  return t;
+}
+const trimTex=makeTrimSheet();
+function trimRegion(ox,oy){ // sample one quadrant of the atlas
+  const t=trimTex.clone(); t.repeat.set(.5,.5); t.offset.set(ox,oy); t.needsUpdate=true; return t;
+}
+sunSprite=new THREE.Sprite(new THREE.SpriteMaterial({
+  map:trimRegion(0,.5), color:0xfff3c4, fog:false, depthWrite:false, transparent:true}));
+sunSprite.scale.set(150,150,1); sunSprite.frustumCulled=false; scene.add(sunSprite);
+/* distant mesas as billboard impostors (flat sprites, no geometry) */
+const mesaBillboards=[];
+for(let i=0;i<16;i++){
+  const m=new THREE.SpriteMaterial({map:trimRegion(.5,.5), transparent:true, depthWrite:false,
+    color:new THREE.Color().setHSL(.07,.45,.42+srand()*.2)});
+  const sp=new THREE.Sprite(m);
+  const side=srand()<.5?-1:1;
+  sp.userData={d:q(srand()*700), x:q(side*(120+srand()*110))};
+  sp.scale.set(q(110+srand()*90), q(34+srand()*30), 1);
+  sp.position.set(sp.userData.x, sp.scale.y*.32, -sp.userData.d);
+  scene.add(sp); mesaBillboards.push(sp);
+}
+/* baked blob shadow shared by all buggies (grounds them without extra lights) */
+const blobShadowMat=new THREE.MeshBasicMaterial({map:trimRegion(0,.5), color:0x000000,
+  transparent:true, opacity:.34, depthWrite:false});
+const blobShadowGeo=new THREE.PlaneGeometry(3.6,5.2);
+
+/* Mesh quantization + geometry/material sharing across the 6 buggies:
+   vertex positions snapped to a 1/256 m grid, identical parts share one
+   geometry and one material instead of 6 copies. */
+const _geoCache=new Map(), _paintCache=new Map();
+function quantizeGeo(geo,grid=256){
+  const pos=geo.attributes.position;
+  for(let i=0;i<pos.count;i++)
+    pos.setXYZ(i, q(pos.getX(i),grid), q(pos.getY(i),grid), q(pos.getZ(i),grid));
+  pos.needsUpdate=true; geo.computeBoundingSphere(); return geo;
+}
+function cachedGeo(key,make){
+  if(!_geoCache.has(key)) _geoCache.set(key, quantizeGeo(make()));
+  return _geoCache.get(key);
+}
+const sharedDark=new THREE.MeshStandardMaterial({color:0x222222, roughness:.9});
+const sharedSteel=new THREE.MeshStandardMaterial({color:0x9aa3ab, roughness:.35, metalness:.8});
+const sharedHelmet=new THREE.MeshStandardMaterial({color:0xf5f5f5, roughness:.3});
+const sharedVisor=new THREE.MeshStandardMaterial({color:0x111820, roughness:.2, metalness:.6});
+const sharedLamp=new THREE.MeshStandardMaterial({color:0xfff6cc, emissive:0xffdf80, emissiveIntensity:2.2});
+const sharedFlame=new THREE.MeshBasicMaterial({map:trimRegion(.5,0), transparent:true, opacity:.92});
 
 /* ============ buggy builder (original, boxes/cylinders) ============ */
 function makeBuggy(color, flagColor){
   const b = new THREE.Group();
-  const paint = new THREE.MeshStandardMaterial({color, roughness:.45, metalness:.25});
-  const dark  = new THREE.MeshStandardMaterial({color:0x222222, roughness:.9});
-  const steel = new THREE.MeshStandardMaterial({color:0x9aa3ab, roughness:.35, metalness:.8});
+  if(!_paintCache.has(color))
+    _paintCache.set(color, new THREE.MeshStandardMaterial({color, roughness:.45, metalness:.25}));
+  const paint=_paintCache.get(color), dark=sharedDark, steel=sharedSteel;
+  const detail=[]; // small parts hidden by distance LOD on far rivals
   const add=(geo,mat,x,y,z,rx=0,ry=0,rz=0)=>{const m=new THREE.Mesh(geo,mat);
     m.position.set(x,y,z); m.rotation.set(rx,ry,rz); m.castShadow=true; b.add(m); return m;};
-  add(new THREE.BoxGeometry(1.9,.55,3.6), paint, 0,.62,0);                 // hull
-  add(new THREE.BoxGeometry(1.7,.4,1.1), paint, 0,.55,-1.95, -.18);        // nose
-  add(new THREE.BoxGeometry(1.5,.5,1.4), dark, 0,.95,.35);                 // cockpit tub
-  add(new THREE.SphereGeometry(.34,20,16),
-      new THREE.MeshStandardMaterial({color:0xf5f5f5,roughness:.3}), 0,1.32,.45); // helmet
-  add(new THREE.BoxGeometry(.55,.22,.1),
-      new THREE.MeshStandardMaterial({color:0x111820,roughness:.2,metalness:.6}), 0,1.34,.14); // visor
+  add(cachedGeo('hull',()=>new THREE.BoxGeometry(1.9,.55,3.6)), paint, 0,.62,0);
+  add(cachedGeo('nose',()=>new THREE.BoxGeometry(1.7,.4,1.1)), paint, 0,.55,-1.95, -.18);
+  add(cachedGeo('tub',()=>new THREE.BoxGeometry(1.5,.5,1.4)), dark, 0,.95,.35);
+  add(cachedGeo('helmet',()=>new THREE.SphereGeometry(.34,20,16)), sharedHelmet, 0,1.32,.45);
+  detail.push(add(cachedGeo('visor',()=>new THREE.BoxGeometry(.55,.22,.1)), sharedVisor, 0,1.34,.14));
   // roll cage
   const cage=(x1,y1,z1,x2,y2,z2)=>{const d=new THREE.Vector3(x2-x1,y2-y1,z2-z1);
-    const m=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,d.length(),8), steel);
+    const m=new THREE.Mesh(cachedGeo('cage'+[x1,y1,z1,x2,y2,z2].join(','),
+      ()=>new THREE.CylinderGeometry(.055,.055,d.length(),8)), steel);
     m.position.set((x1+x2)/2,(y1+y2)/2,(z1+z2)/2);
     m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), d.clone().normalize());
-    m.castShadow=true; b.add(m);};
+    m.castShadow=true; b.add(m); detail.push(m);};
   cage(-.75,.8,-.5,-.7,1.75,.2); cage(.75,.8,-.5,.7,1.75,.2);
   cage(-.7,1.75,.2,-.75,.85,1.15); cage(.7,1.75,.2,.75,.85,1.15);
   cage(-.7,1.75,.2,.7,1.75,.2);
-  add(new THREE.BoxGeometry(2.0,.1,.55), paint, 0,1.28,1.95, .22);         // spoiler
+  add(cachedGeo('spoiler',()=>new THREE.BoxGeometry(2.0,.1,.55)), paint, 0,1.28,1.95, .22);
   cage(-.7,.8,1.7,-.7,1.25,1.95); cage(.7,.8,1.7,.7,1.25,1.95);
-  add(new THREE.CylinderGeometry(.11,.13,.7,10), steel, -.45,.5,2.05, Math.PI/2); // exhausts
-  add(new THREE.CylinderGeometry(.11,.13,.7,10), steel,  .45,.5,2.05, Math.PI/2);
-  // headlights (emissive)
-  const lamp=new THREE.MeshStandardMaterial({color:0xfff6cc, emissive:0xffdf80, emissiveIntensity:2.2});
-  add(new THREE.CylinderGeometry(.14,.14,.08,12), lamp, -.55,.72,-2.42, Math.PI/2);
-  add(new THREE.CylinderGeometry(.14,.14,.08,12), lamp,  .55,.72,-2.42, Math.PI/2);
+  const exhaustGeo=cachedGeo('exhaust',()=>new THREE.CylinderGeometry(.11,.13,.7,10));
+  detail.push(add(exhaustGeo, steel, -.45,.5,2.05, Math.PI/2));
+  detail.push(add(exhaustGeo, steel,  .45,.5,2.05, Math.PI/2));
+  const lampGeo=cachedGeo('lamp',()=>new THREE.CylinderGeometry(.14,.14,.08,12));
+  detail.push(add(lampGeo, sharedLamp, -.55,.72,-2.42, Math.PI/2));
+  detail.push(add(lampGeo, sharedLamp,  .55,.72,-2.42, Math.PI/2));
   // flag
   cage(.8,.8,1.6,.8,2.5,1.6);
-  const flag=add(new THREE.PlaneGeometry(.85,.5,8,1),
+  const flag=add(new THREE.PlaneGeometry(.85,.5,8,1), // per-buggy: vertices wave
     new THREE.MeshStandardMaterial({color:flagColor, side:THREE.DoubleSide, roughness:.8}), 1.24,2.28,1.6);
   // wheels
-  const wheelGeo=new THREE.CylinderGeometry(.52,.52,.42,18);
-  const hubGeo=new THREE.CylinderGeometry(.24,.24,.44,12);
+  const wheelGeo=cachedGeo('wheel',()=>new THREE.CylinderGeometry(.52,.52,.42,18));
+  const hubGeo=cachedGeo('hub',()=>new THREE.CylinderGeometry(.24,.24,.44,12));
   const wheels=[];
-  [[-1.02,-1.35],[1.02,-1.35],[-1.05,1.35],[1.05,1.35]].forEach(([x,z],i)=>{
+  [[-1.02,-1.35],[1.02,-1.35],[-1.05,1.35],[1.05,1.35]].forEach(([x,z])=>{
     const w=new THREE.Group(); w.position.set(x,.52,z);
     const tyre=new THREE.Mesh(wheelGeo,dark); tyre.rotation.z=Math.PI/2; tyre.castShadow=true;
     const hub=new THREE.Mesh(hubGeo,paint); hub.rotation.z=Math.PI/2;
     w.add(tyre,hub); b.add(w); wheels.push(w);
   });
   // nitro flames (emissive cones, hidden unless boosting)
-  const flameMat=new THREE.MeshBasicMaterial({color:0x66d9ff, transparent:true, opacity:.9});
+  const flameGeo=cachedGeo('flame',()=>new THREE.ConeGeometry(.17,1.6,10));
   const flames=[-.45,.45].map(x=>{
-    const f=new THREE.Mesh(new THREE.ConeGeometry(.17,1.6,10), flameMat);
+    const f=new THREE.Mesh(flameGeo, sharedFlame);
     f.position.set(x,.5,3.1); f.rotation.x=Math.PI/2; f.visible=false; b.add(f); return f;});
-  b.userData={wheels, flag, flames};
+  const blob=new THREE.Mesh(blobShadowGeo, blobShadowMat); // baked contact shadow
+  blob.rotation.x=-Math.PI/2; blob.position.y=.04; blob.renderOrder=1; b.add(blob);
+  detail.push(flag);
+  b.userData={wheels, flag, flames, detail, detailOn:true};
   return b;
 }
 
@@ -229,7 +312,7 @@ const RIVALS=[
 const player={mesh:makeBuggy(0x00acc1,0xff1744), d:0, x:0, vx:0, speed:0, nitro:1, finished:false};
 scene.add(player.mesh);
 const rivals=RIVALS.map((r,i)=>({...r, mesh:makeBuggy(r.color,r.flag),
-  d:14+i*11, x:[-4.5,4.5,-2,2.5,0][i], speed:0, phase:Math.random()*9}));
+  d:14+i*11, x:[-4.5,4.5,-2,2.5,0][i], speed:0, phase:srand()*9}));
 rivals.forEach(r=>scene.add(r.mesh));
 
 /* ============ scenery pool (mesas, rocks, cacti, posts) ============ */
@@ -237,52 +320,85 @@ const rockMat=new THREE.MeshStandardMaterial({color:0x9c5a33, roughness:1, flatS
 const mesaMat=new THREE.MeshStandardMaterial({color:0xb06a3b, roughness:1, flatShading:true});
 const mesaMat2=new THREE.MeshStandardMaterial({color:0x8f4f2c, roughness:1, flatShading:true});
 const cactusMat=new THREE.MeshStandardMaterial({color:0x2e7d4f, roughness:.9});
-const scenery=[];
-function scatter(obj, minD, maxD, sideOnly=true){
-  obj.userData.d=minD+Math.random()*(maxD-minD);
-  const side=Math.random()<.5?-1:1;
-  obj.userData.x=sideOnly? side*(14+Math.random()*55) : (Math.random()*2-1)*6.5;
-  obj.position.set(obj.userData.x, obj.userData.y||0, -obj.userData.d);
-  obj.rotation.y=Math.random()*Math.PI*2;
+/* Draw-call batching: mesas, side rocks, cacti and track posts are each a
+   single InstancedMesh (was ~350 individual meshes). Instances are recycled
+   in a window around the player; per-instance transforms are quantized. */
+const _m4=new THREE.Matrix4(), _qt=new THREE.Quaternion(), _eu=new THREE.Euler(),
+      _pv=new THREE.Vector3(), _sv=new THREE.Vector3();
+const instSets=[];
+function makeInstanced(geo,mat,items,span=560,behind=40){
+  const mesh=new THREE.InstancedMesh(geo,mat,items.length);
+  mesh.frustumCulled=false; // instances span the track; window recycling is the cull
+  mesh.matrixAutoUpdate=false; mesh.castShadow=true;
+  const set={mesh,items,span,behind,
+    update(i){const it=items[i];
+      _eu.set(it.rx||0,it.ry||0,it.rz||0); _qt.setFromEuler(_eu);
+      _pv.set(it.x,it.y,-it.d+(it.zoff||0)); _sv.set(it.sx,it.sy,it.sz);
+      _m4.compose(_pv,_qt,_sv); mesh.setMatrixAt(i,_m4);}};
+  items.forEach((_,i)=>set.update(i));
+  mesh.instanceMatrix.needsUpdate=true;
+  scene.add(mesh); instSets.push(set); return set;
 }
-for(let i=0;i<46;i++){ // mesas / buttes
-  const h=10+Math.random()*26, r=9+Math.random()*20;
-  const m=new THREE.Mesh(new THREE.CylinderGeometry(r*.55,r,h,7), Math.random()<.5?mesaMat:mesaMat2);
-  m.userData.y=h/2-1; m.castShadow=true; scatter(m,0,520); m.position.x*=2.4; scene.add(m); scenery.push(m);
+function scatterItem(minD,maxD,sideOnly=true){
+  const side=srand()<.5?-1:1;
+  return {d:q(minD+srand()*(maxD-minD)),
+          x:q(sideOnly? side*(14+srand()*55) : (srand()*2-1)*6.5)};
 }
-for(let i=0;i<70;i++){ // side rocks
-  const s=.5+Math.random()*2.2;
-  const m=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0), rockMat);
-  m.userData.y=s*.5; m.castShadow=true; scatter(m,0,520); scene.add(m); scenery.push(m);
+const mesaGeo=quantizeGeo(new THREE.CylinderGeometry(.55,1,1,7));
+[mesaMat,mesaMat2].forEach(mat=>{ // unit mesa scaled per instance, split by material
+  const items=[];
+  for(let i=0;i<23;i++){
+    const h=q(10+srand()*26), r=q(9+srand()*20), it=scatterItem(0,520);
+    it.x=q(it.x*2.4); it.y=q(h/2-1); it.ry=q(srand()*Math.PI*2);
+    it.sx=it.sz=r; it.sy=h; items.push(it);
+  }
+  makeInstanced(mesaGeo,mat,items);
+});
+{ // side rocks
+  const items=[];
+  for(let i=0;i<70;i++){
+    const sc=q(.5+srand()*2.2), it=scatterItem(0,520);
+    it.y=q(sc*.5); it.ry=q(srand()*6.28); it.rx=q(srand()*3);
+    it.sx=it.sy=it.sz=sc; items.push(it);
+  }
+  makeInstanced(quantizeGeo(new THREE.DodecahedronGeometry(1,0)),rockMat,items);
 }
-for(let i=0;i<44;i++){ // cacti
-  const g=new THREE.Group();
-  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.28,2.6,8),cactusMat);
-  trunk.position.y=1.3; trunk.castShadow=true; g.add(trunk);
-  [-1,1].forEach(s=>{const arm=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,1.1,8),cactusMat);
-    arm.position.set(s*.5,1.7,0); arm.castShadow=true; g.add(arm);
-    const join=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.55,8),cactusMat);
-    join.rotation.z=Math.PI/2; join.position.set(s*.28,1.25,0); g.add(join);});
-  scatter(g,0,520); scene.add(g); scenery.push(g);
+{ // cacti: trunk/arm/join instanced separately (was 44 groups x 5 meshes)
+  const trunks=[],arms=[],joins=[];
+  for(let i=0;i<44;i++){
+    const base=scatterItem(0,520), ry=q(srand()*6.28), cos=Math.cos(ry), sin=Math.sin(ry);
+    const place=(arr,lx,ly,lz,rz=0)=>arr.push({d:base.d,
+      x:q(base.x+lx*cos+lz*sin), zoff:q(-lx*sin+lz*cos), y:ly, ry, rz, sx:1,sy:1,sz:1});
+    place(trunks,0,1.3,0);
+    [-1,1].forEach(sd=>{place(arms,sd*.5,1.7,0); place(joins,sd*.28,1.25,0,Math.PI/2);});
+  }
+  makeInstanced(cachedGeo('cactusTrunk',()=>new THREE.CylinderGeometry(.22,.28,2.6,8)),cactusMat,trunks);
+  makeInstanced(cachedGeo('cactusArm',()=>new THREE.CylinderGeometry(.15,.15,1.1,8)),cactusMat,arms);
+  makeInstanced(cachedGeo('cactusJoin',()=>new THREE.CylinderGeometry(.14,.14,.55,8)),cactusMat,joins);
 }
-const posts=[];
-const postGeo=new THREE.BoxGeometry(.18,1.1,.18);
+const postGeo=cachedGeo('post',()=>new THREE.BoxGeometry(.18,1.1,.18));
 const postMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.6});
-const postMatR=new THREE.MeshStandardMaterial({color:0xd32f2f,roughness:.6});
-for(let i=0;i<60;i++){
-  [-1,1].forEach(side=>{
-    const p=new THREE.Mesh(postGeo, i%2?postMat:postMatR);
-    p.userData={d:i*12, x:side*(ROAD_HALF+1.1), y:.55};
-    p.position.set(p.userData.x,.55,-p.userData.d); scene.add(p); posts.push(p);
-  });
+{ // track posts: one instanced mesh, per-instance colour (white/red)
+  const items=[];
+  for(let i=0;i<60;i++) [-1,1].forEach(side=>
+    items.push({d:i*12, x:side*(ROAD_HALF+1.1), y:.55, sx:1,sy:1,sz:1, ry:0, red:i%2===0}));
+  const set=makeInstanced(postGeo,postMat,items,720,24);
+  set.mesh.castShadow=false;
+  const cRed=new THREE.Color(0xd32f2f), cWhite=new THREE.Color(0xffffff);
+  items.forEach((it,i)=>set.mesh.setColorAt(i,it.red?cRed:cWhite));
+  if(set.mesh.instanceColor) set.mesh.instanceColor.needsUpdate=true;
 }
 /* rocks ON the track = obstacles */
 const obstacles=[];
 for(let i=0;i<26;i++){
-  const s=.55+Math.random()*.7;
-  const m=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0), rockMat);
-  m.castShadow=true; m.userData.y=s*.55;
-  scatter(m, 160, RACE_M-80, false); m.position.y=m.userData.y;
+  const sc=q(.55+srand()*.7);
+  const m=new THREE.Mesh(cachedGeo('trackRock',()=>new THREE.DodecahedronGeometry(1,0)), rockMat);
+  m.scale.setScalar(sc); m.castShadow=true;
+  const it=scatterItem(160, RACE_M-80, false);
+  m.userData={d:it.d, x:it.x, y:q(sc*.55)};
+  m.position.set(it.x, m.userData.y, -it.d);
+  m.rotation.y=q(srand()*6.28);
+  m.frustumCulled=true; m.updateMatrix(); m.matrixAutoUpdate=false; // static: no per-frame matrix work
   scene.add(m); obstacles.push(m);
 }
 /* start / finish gantries */
@@ -299,23 +415,36 @@ function gantry(d, label, color){
   const banner=new THREE.Mesh(new THREE.PlaneGeometry((ROAD_HALF+1.4)*2,2.1),
     new THREE.MeshBasicMaterial({map:tex, side:THREE.DoubleSide}));
   banner.position.y=6.2; g.add(banner);
-  g.position.z=-d; scene.add(g); return g;
+  g.position.z=-d;
+  g.traverse(o=>{o.frustumCulled=true; o.updateMatrix(); o.matrixAutoUpdate=false;});
+  g.updateMatrix(); g.matrixAutoUpdate=false;
+  scene.add(g); return g;
 }
 gantry(0,'🏜 CANYON BUGGY GP',0x6d4c2f);
 gantry(RACE_M,'🏁 FINISH',0x212121);
+{ // finish-line checker strip, sampled from the trim sheet
+  const strip=new THREE.Mesh(new THREE.PlaneGeometry(ROAD_HALF*2+2,3),
+    new THREE.MeshBasicMaterial({map:trimRegion(0,0)}));
+  strip.rotation.x=-Math.PI/2; strip.position.set(0,.05,-RACE_M);
+  strip.frustumCulled=true; strip.updateMatrix(); strip.matrixAutoUpdate=false;
+  scene.add(strip);
+}
 
-/* dust particles */
+/* dust particles: fixed-size object pool (ring buffer, zero allocation) */
 const DUST=420, dustPos=new Float32Array(DUST*3), dustVel=[];
 for(let i=0;i<DUST;i++){dustPos.set([0,-10,0],i*3); dustVel.push(new THREE.Vector3());}
 const dustGeo=new THREE.BufferGeometry();
 dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos,3));
 const dust=new THREE.Points(dustGeo, new THREE.PointsMaterial({
-  color:0xe8b078, size:.55, transparent:true, opacity:.55, depthWrite:false}));
+  color:0xe8b078, size:.9, map:trimRegion(0,.5), transparent:true, opacity:.5,
+  depthWrite:false, sizeAttenuation:true}));
+dust.frustumCulled=false; // pooled points span the track
 scene.add(dust);
 let dustIdx=0;
 function puff(x,y,z,spread=1){
   const i=dustIdx=(dustIdx+1)%DUST;
-  dustPos.set([x+(Math.random()-.5)*spread, y+Math.random()*.4, z+(Math.random()-.5)*spread], i*3);
+  dustPos.set([q(x+(Math.random()-.5)*spread,32), q(y+Math.random()*.4,32),
+               q(z+(Math.random()-.5)*spread,32)], i*3);
   dustVel[i].set((Math.random()-.5)*2.4, 1+Math.random()*2, 3+Math.random()*4);
 }
 
@@ -372,7 +501,7 @@ function showBest(){
 const $=id=>document.getElementById(id);
 let state='menu', countdown=0, raceTime=0, shake=0, lastPos=6, hitCooldown=0, lastCount=9, pausedFrom=null;
 const fmt=t=>`${(t/60)|0}:${String((t%60)|0).padStart(2,'0')}.${((t%1)*10)|0}`;
-function position(){ return 1+rivals.filter(r=>r.d>player.d).length; }
+function position(){ let n=1; for(const r of rivals) if(r.d>player.d) n++; return n; }
 
 function resetRace(autostart=false){
   player.d=0; player.x=0; player.vx=0; player.speed=0; player.nitro=1; player.finished=false;
@@ -403,6 +532,8 @@ showBest();
 
 /* ============ simulation ============ */
 const clock=new THREE.Clock();
+const _hud={};
+window.__game={rivals:rivals.map(r=>({name:r.name,d:r.d}))};
 function step(dt){
   const racing = state==='racing';
   if(state==='countdown'){
@@ -442,6 +573,15 @@ function step(dt){
       r.d+=r.speed*dt;
       r.x=THREE.MathUtils.clamp(r.x+Math.sin(raceTime*.55+r.phase)*dt*2.6,-6.4,6.4);
     }
+    /* occlusion/fog culling + LOD: rivals beyond the fog or far behind are
+       not drawn; small detail parts drop out past 150 m */
+    const gap=r.d-player.d;
+    r.mesh.visible = gap>-35 && gap<310;
+    const detailOn = gap<150;
+    if(r.mesh.userData.detailOn!==detailOn){
+      r.mesh.userData.detailOn=detailOn;
+      r.mesh.userData.detail.forEach(o=>o.visible=detailOn);
+    }
     r.mesh.position.set(r.x, Math.abs(Math.sin(r.d*.55))*.07, -r.d);
     r.mesh.rotation.z=Math.sin(raceTime*.55+r.phase)*-.05;
     r.mesh.userData.wheels.forEach(w=>w.rotation.x-=r.speed*dt/.52);
@@ -476,6 +616,10 @@ function step(dt){
     $('finishScreen').classList.remove('hidden');
     $('msg').textContent='';
   }
+
+  /* obstacle culling window (also when not racing, e.g. menu) */
+  for(const o of obstacles)
+    o.visible = o.userData.d>player.d-30 && o.userData.d<player.d+320;
 
   /* player mesh + camera */
   const bounce=Math.abs(Math.sin(player.d*.6))*.08*(player.speed/MAX_SPEED);
@@ -512,13 +656,18 @@ function step(dt){
   roadTex.offset.y=(player.d/11)%1;
   sun.position.set(player.x-40,55,-player.d+30);
   sun.target.position.set(player.x,0,-player.d-20);
-  sunSprite.position.set(-95,52,-player.d-330);
-  scenery.forEach(o=>{
-    if(o.userData.d<player.d-40){ o.userData.d+=560; o.position.z=-o.userData.d; }
-  });
-  posts.forEach(p=>{
-    if(p.userData.d<player.d-24){ p.userData.d+=720; p.position.z=-p.userData.d; }
-  });
+  sunSprite.position.set(-150,86,-player.d-420);
+  for(const set of instSets){ // recycle instanced scenery window
+    let dirty=false;
+    set.items.forEach((it,i)=>{
+      if(it.d<player.d-set.behind){ it.d+=set.span; set.update(i); dirty=true; }
+    });
+    if(dirty) set.mesh.instanceMatrix.needsUpdate=true;
+  }
+  for(const sp of mesaBillboards){
+    if(sp.userData.d<player.d-80) sp.userData.d+=700;
+    sp.position.z=-sp.userData.d;
+  }
 
   /* dust */
   for(let i=0;i<DUST;i++){
@@ -537,20 +686,40 @@ function step(dt){
     setTimeout(()=>{if(state==='racing')$('sub').textContent='';},1400);
     lastPos=p;
   }
-  $('pos').innerHTML=`${p}<small>/6</small>`;
-  $('speed').innerHTML=`${Math.round(player.speed*3.6)}<small> km/h</small>`;
-  $('timer').textContent=fmt(raceTime);
-  $('progress').style.width=`${Math.min(100,player.d/RACE_M*100)}%`;
-  $('nitro').style.width=`${player.nitro*100}%`;
+  /* HUD batching: DOM writes only when the displayed value changes,
+     bar widths quantized to 0.5% steps */
+  const kmh=Math.round(player.speed*3.6);
+  if(_hud.p!==p){_hud.p=p; $('pos').innerHTML=`${p}<small>/6</small>`;}
+  if(_hud.kmh!==kmh){_hud.kmh=kmh; $('speed').innerHTML=`${kmh}<small> km/h</small>`;}
+  const tStr=fmt(raceTime);
+  if(_hud.t!==tStr){_hud.t=tStr; $('timer').textContent=tStr;}
+  const prog=Math.round(Math.min(100,player.d/RACE_M*100)*2)/2;
+  if(_hud.prog!==prog){_hud.prog=prog; $('progress').style.width=prog+'%';}
+  const nit=Math.round(player.nitro*200)/2;
+  if(_hud.nit!==nit){_hud.nit=nit; $('nitro').style.width=nit+'%';}
 
-  window.__game={state, speed:player.speed, kmh:player.speed*3.6, d:player.d, x:player.x,
-    position:p, nitro:player.nitro, raceTime, muted, best:best(), rivals:rivals.map(r=>({name:r.name,d:r.d}))};
+  const G=window.__game; // reused object, no per-frame allocation
+  G.state=state; G.speed=player.speed; G.kmh=player.speed*3.6; G.d=player.d;
+  G.x=player.x; G.position=p; G.nitro=player.nitro; G.raceTime=raceTime;
+  G.muted=muted; G.best=best(); G.drawCalls=renderer.info.render.calls;
+  G.instancedSets=instSets.length;
+  rivals.forEach((r,i)=>{G.rivals[i].d=r.d;});
 }
+/* LOD governor: adaptive pixel ratio under sustained slow frames */
+let _emaMs=16, _frameN=0, _pr=Math.min(devicePixelRatio,1.75);
+const _prMax=_pr;
+document.addEventListener('visibilitychange',()=>clock.getDelta()); // no dt jump on return
 function animate(){
   requestAnimationFrame(animate);
+  if(document.hidden) return; // occlusion culling: no sim/render while tab hidden
   const dt=Math.min(clock.getDelta(),.1);
   if(state!=='paused') step(dt);
   renderer.render(scene,camera);
+  _emaMs=_emaMs*.95+dt*1000*.05;
+  if(++_frameN%90===0){
+    if(_emaMs>24 && _pr>1){_pr=Math.max(1,_pr-.25); renderer.setPixelRatio(_pr);}
+    else if(_emaMs<12 && _pr<_prMax){_pr=Math.min(_prMax,_pr+.25); renderer.setPixelRatio(_pr);}
+  }
 }
 animate();
 window.__gameStep=dt=>step(dt); // test/debug hook
