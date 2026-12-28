@@ -183,6 +183,9 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+// Seeded procedural generation (mulberry32): city layout, props, traffic and
+// events are reproducible run-to-run instead of reshuffling every load.
+{let _s=20261228>>>0;Math.random=()=>{_s|=0;_s=_s+0x6D2B79F5|0;let z=Math.imul(_s^_s>>>15,1|_s);z=z+Math.imul(z^z>>>7,61|z)^z;return((z^z>>>14)>>>0)/4294967296}}
 
 /* ================================================================
    RANG NAGAR — CITY ROAM
@@ -1460,7 +1463,6 @@ scene.traverse(o=>{if(o.userData&&o.userData.parkedSpot)parkedVehicles.push({mes
 }
 
 // ---------------- dynamic collision (no passing through) ----------------
-function circleHitsStatic(x,z,r){return collides(x,z,r);}
 function vehiclePoints(pos,heading,len=4.7){const fx=Math.sin(heading),fz=Math.cos(heading);
  return [[pos.x+fx*len*.34,pos.z+fz*len*.34],[pos.x,pos.z],[pos.x-fx*len*.34,pos.z-fz*len*.34]];}
 function vehicleHitsStatic(pos,heading,radius=.95,len=4.7){
@@ -2083,7 +2085,6 @@ function nearestVehicle(){
  for(const c of traffic){const d=player.position.distanceTo(c.mesh.position);if(d<bd){bd=d;best={mesh:c.mesh,heading:c.heading,traffic:c,parked:false};}}
  return best;
 }
-function nearCar(){return !!nearestVehicle();}
 function toggleCar(forceExit=false){
  if(!started||paused)return;
  if(mode==='foot'&&!forceExit){
@@ -6043,6 +6044,125 @@ function updateGfx(dt,t){
 }
 function renderFrame(dt,t){updateGfx(dt||0.016,t||0);if(gfx.composer&&enh.quality>0)gfx.composer.render();else renderer.render(scene,camera);}
 window.__rangGfx=gfx;
+
+
+// ================= OPTIMISATION PACK =================
+// Already present (verified, not re-added): InstancedMesh dashes/kerbs/trees/lamps/
+// garlands/flags/bollards/crates/barrels, PBR canvas maps, UnrealBloom composer,
+// fxPool particle pool, fixed traffic/NPC pools, synth tone/noise audio, shared
+// GEO geometry + mat() material cache, quality tiers.
+// Added here: 1 frustum culling + static matrix freeze 2 occlusion/distance
+// culling 3 instanced batching of remaining static city meshes 4 distance LOD
+// 5 billboard impostors (skyline) 6 baked blob AO + throttled shadow map
+// 7 pooled temps 8 mesh quantization (shared GEO) 9 trim-sheet atlas
+// 10 dead code removed above 11 synth audio verified 12 seeded RNG at module top.
+const opt={batchedMeshes:0,instancedGroups:0,quantizedGeos:0,bytesSaved:0,frozen:0,culled:0,impostors:0,blobs:0};
+const _camDir=new THREE.Vector3();
+// --- 9 trim-sheet atlas (one sheet; tiles sampled by offset/repeat, cached textures) ---
+const atlasCv=document.createElement('canvas');atlasCv.width=512;atlasCv.height=256;
+{const g=atlasCv.getContext('2d');const tile=(i,fn)=>{g.save();g.translate((i%4)*128,((i/4)|0)*128);g.beginPath();g.rect(0,0,128,128);g.clip();fn();g.restore()};
+tile(0,()=>{g.fillStyle='#c8b490';g.fillRect(0,0,128,128);for(let y=0;y<5;y++)for(let x=0;x<4;x++){g.fillStyle=y%3?'#2c4a5e':'#ffd98a';g.fillRect(8+x*31,8+y*24,20,15)}}); // facade
+tile(1,()=>{g.fillStyle='#b8a58c';g.fillRect(0,0,128,128);for(let y=0;y<7;y++)for(let x=0;x<3;x++){g.fillStyle=`hsl(${14+((x*7+y*13)%12)},45%,${36+((x+y)%4)*4}%)`;g.fillRect(x*44+(y%2)*22-20,y*19+2,40,15)}}); // brick
+tile(2,()=>{g.fillStyle='#9a8d7a';g.fillRect(0,0,128,128);for(let i=0;i<700;i++){g.fillStyle=`rgba(60,50,35,${Math.random()*.18})`;g.fillRect(Math.random()*128,Math.random()*128,2,2)}}); // stone
+tile(3,()=>{g.fillStyle='#7a5230';g.fillRect(0,0,128,128);g.strokeStyle='rgba(45,28,12,.55)';for(let i=0;i<9;i++){g.beginPath();g.moveTo(0,i*16);g.lineTo(128,i*16+4);g.stroke()}}); // wood
+tile(4,()=>{g.clearRect(0,0,128,128);g.fillStyle='#5a4632';g.fillRect(60,76,8,52);for(let i=0;i<9;i++){g.fillStyle=['#2f7d3a','#3e9e4a','#256b30'][i%3];g.beginPath();g.arc(64+Math.cos(i*2.4)*30,48+Math.sin(i*2.4)*24,24,0,7);g.fill()}}); // tree
+tile(5,()=>{g.fillStyle='#4b5563';g.fillRect(0,0,128,128);for(let i=0;i<26;i++){g.fillStyle=`rgba(255,255,255,${.05+Math.random()*.1})`;g.fillRect(0,Math.random()*128,128,2)}}); // metal
+tile(6,()=>{g.fillStyle='#8a6a4a';g.fillRect(0,0,128,128);g.strokeStyle='rgba(60,40,20,.5)';for(let i=0;i<=2;i++){g.beginPath();g.moveTo(i*64,0);g.lineTo(i*64,128);g.stroke();g.beginPath();g.moveTo(0,i*64);g.lineTo(128,i*64);g.stroke()}}); // roof
+tile(7,()=>{const gr=g.createRadialGradient(64,64,4,64,64,62);gr.addColorStop(0,'rgba(0,0,0,.45)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,128,128)});} // baked blob
+const _atlasTexCache={};
+function atlasTex(tile){if(_atlasTexCache[tile])return _atlasTexCache[tile];
+const tx=new THREE.CanvasTexture(atlasCv);tx.colorSpace=THREE.SRGBColorSpace;
+tx.repeat.set(.25,.5);tx.offset.set((tile%4)*.25,1-(((tile/4)|0)+1)*.5);tx.anisotropy=4;
+return _atlasTexCache[tile]=tx}
+// --- 8 mesh quantization: shared unit GEO -> Int16 pos / Int8 normal / Uint16 uv (normalized) ---
+function quantize(geo){const pos=geo.attributes.position;if(!pos)return 0;
+let mx=0;for(let i=0;i<pos.array.length;i++)mx=Math.max(mx,Math.abs(pos.array[i]));
+if(mx>1||mx===0)return 0;
+geo.computeBoundingSphere();geo.computeBoundingBox();
+const bs=geo.boundingSphere.clone(),bb=geo.boundingBox.clone();let saved=0;
+const q=(attr,Arr)=>{const a=new Arr(attr.array.length);
+const lim=Arr===Int8Array?127:Arr===Uint16Array?65535:32767;
+for(let i=0;i<attr.array.length;i++)a[i]=Math.round(Math.max(-1,Math.min(1,attr.array[i]))*lim);
+saved+=attr.array.byteLength-a.byteLength;return new THREE.BufferAttribute(a,attr.itemSize,true)};
+geo.setAttribute('position',q(pos,Int16Array));
+if(geo.attributes.normal)geo.setAttribute('normal',q(geo.attributes.normal,Int8Array));
+const uv=geo.attributes.uv;
+if(uv){let ok=true;for(let i=0;i<uv.array.length;i++)if(uv.array[i]<0||uv.array[i]>1)ok=false;
+if(ok)geo.setAttribute('uv',q(uv,Uint16Array))}
+geo.boundingSphere=bs;geo.boundingBox=bb;return saved}
+for(const geo of Object.values(GEO)){const s=quantize(geo);if(s>0){opt.quantizedGeos++;opt.bytesSaved+=s}}
+// animated detail objects excluded from freezing (their parents/leaves still freeze safely)
+const animated=new Set();
+for(const o of[...detail.fans,...detail.laundry.map(l=>l.pivot),...detail.curtains.map(c=>c.pivot),
+...detail.clockHands.flatMap(c=>[c.hour,c.min]),...detail.steam.map(s=>s.m),fountainSpray])
+if(o)animated.add(o);
+const flickerMats=new Set(detail.flicker);
+// distant skyline ring: atlas facade material + billboard impostor swap
+const skyline=[...city.children].filter(o=>o.isMesh&&Math.hypot(o.position.x,o.position.z)>180);
+const atlasMats=[0xffffff,0xe8d8c8,0xd8e0ee,0xead0d8].map(c=>new THREE.MeshStandardMaterial({map:atlasTex(0),color:c,roughness:.95}));
+skyline.forEach((o,i)=>o.material=atlasMats[i%atlasMats.length]);
+const impostorUnits=[];
+for(const o of skyline){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:atlasTex(0),color:o.material.color,fog:true}));
+sp.scale.set(Math.abs(o.scale.x)*1.5,Math.abs(o.scale.y),1);sp.position.copy(o.position);
+sp.visible=false;scene.add(sp);
+impostorUnits.push({detail:o,sprite:sp,x:o.position.x,z:o.position.z,dist:185});opt.impostors++}
+const skylineSet=new Set(skyline);
+// --- 3 batching: direct static city meshes sharing geometry+material -> InstancedMesh ---
+{const groups=new Map();
+for(const o of[...city.children]){if(!o.isMesh||skylineSet.has(o)||animated.has(o))continue;
+if(o.material.transparent||flickerMats.has(o.material))continue;
+if(o.userData&&Object.keys(o.userData).length)continue;
+const k=o.geometry.uuid+'|'+o.material.uuid;
+if(!groups.has(k))groups.set(k,[]);groups.get(k).push(o)}
+for(const list of groups.values()){if(list.length<5)continue;
+const im=new THREE.InstancedMesh(list[0].geometry,list[0].material,list.length);
+list.forEach((o,i)=>{o.updateMatrix();im.setMatrixAt(i,o.matrix);city.remove(o)});
+im.castShadow=list.some(o=>o.castShadow);im.receiveShadow=true;
+im.instanceMatrix.needsUpdate=true;im.computeBoundingSphere();
+im.frustumCulled=true;im.matrixAutoUpdate=false;city.add(im);
+opt.batchedMeshes+=list.length;opt.instancedGroups++}}
+// --- 6 baked blob AO under buildings + throttled dynamic shadow refresh ---
+{const blobMat=new THREE.MeshBasicMaterial({map:atlasTex(7),transparent:true,depthWrite:false});
+const blobGeo=new THREE.PlaneGeometry(1,1);
+const blobs=new THREE.InstancedMesh(blobGeo,blobMat,BUILDINGS.length);
+const dummy=new THREE.Object3D();
+BUILDINGS.forEach((b,i)=>{dummy.position.set(b.x,.24,b.z);dummy.rotation.set(-Math.PI/2,0,0);
+dummy.scale.set((b.w||14)*1.18,(b.d||14)*1.18,1);dummy.updateMatrix();blobs.setMatrixAt(i,dummy.matrix)});
+blobs.instanceMatrix.needsUpdate=true;blobs.computeBoundingSphere();
+blobs.frustumCulled=true;blobs.matrixAutoUpdate=false;city.add(blobs);opt.blobs=BUILDINGS.length}
+renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
+// --- 1 frustum culling + static freeze (city subtree only; actors stay dynamic) ---
+city.traverse(o=>{if(animated.has(o))return;
+if(o.isMesh||o.isSprite||o.isGroup||o.isPoints){
+o.frustumCulled=o!==fountainSpray;
+if(o!==city){o.updateMatrix();o.matrixAutoUpdate=false;opt.frozen++}}});
+// sky dome / stars never frustum-culled away
+skyDome.frustumCulled=false;skyDome.matrixAutoUpdate=false;skyDome.updateMatrix();
+// --- 2+4 occlusion/distance culling + LOD registry (direct city children) ---
+const cullRegistry=[];
+for(const o of[...city.children]){if(o.isInstancedMesh||skylineSet.has(o)||animated.has(o))continue;
+const bb=new THREE.Box3().setFromObject(o);if(bb.isEmpty())continue;
+const c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());
+const r=Math.max(sz.x,sz.y,sz.z)/2;if(r>16)continue; // ground/roads/landmarks always draw
+cullRegistry.push({o,x:c.x,z:c.z,r})}
+let _optT=0,_shadowT=0;
+function updateOpt(dt){_optT+=dt;_shadowT+=dt;
+if(_shadowT>.06){_shadowT=0;if(enh.quality>0)renderer.shadowMap.needsUpdate=true}
+if(_optT<.3)return;_optT=0;
+camera.getWorldDirection(_camDir);let culled=0;
+for(const e of cullRegistry){const dx=e.x-camera.position.x,dz=e.z-camera.position.z;
+const d=Math.hypot(dx,dz);let vis=true;
+if(e.r<2.2&&d>105)vis=false;                       // small props: distance LOD
+else if(e.r<5&&d>165)vis=false;                    // medium props: distance LOD
+else if(e.r<9&&d>34&&d>0&&(dx*_camDir.x+dz*_camDir.z)/d<-.18)vis=false; // behind camera sector
+if(e.o.visible!==vis)e.o.visible=vis;if(!vis)culled++}
+for(const u of impostorUnits){const far=Math.hypot(u.x-camera.position.x,u.z-camera.position.z)>u.dist;
+u.detail.visible=!far;u.sprite.visible=far}
+clouds.visible=enh.quality>0&&camera.position.y<70; // cloud LOD when flying high
+opt.culled=culled}
+const _renderFrame=renderFrame;
+renderFrame=function(dt,t){updateOpt(dt||0.016);_renderFrame(dt,t)};
+window.__rangOpt={opt,updateOpt,cullRegistry,impostorUnits,skyline};
 
 // ---------------- main loop ----------------
 let perfNow=performance.now(), lastT=performance.now(), mapTick=0;
