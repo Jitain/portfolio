@@ -75,9 +75,8 @@
     background:rgba(255,255,255,.10);border:2px solid rgba(255,255,255,.35);pointer-events:auto;touch-action:none}
   #joyKnob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;
     background:rgba(255,255,255,.85);transform:translate(-50%,-50%);box-shadow:0 4px 14px rgba(0,0,0,.4)}
-  #touchBtns{position:fixed;z-index:12;right:calc(16px + env(safe-area-inset-right));
-    bottom:calc(22px + env(safe-area-inset-bottom));display:grid;grid-template-columns:64px 64px;gap:12px;pointer-events:auto}
-  .tbtn{width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.4);
+  #touchBtns{position:fixed;z-index:12;right:calc(12px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));display:grid;grid-template-columns:58px 58px 58px;gap:9px;pointer-events:auto}
+  .tbtn{width:58px;height:58px;border-radius:50%;border:2px solid rgba(255,255,255,.4);
     background:rgba(10,14,28,.6);color:#fff;font-weight:800;font-size:12px;cursor:pointer;touch-action:none}
   .tbtn.on{background:#ffd94d;color:#231a00}
   .tbtn:active{transform:scale(.93)}
@@ -126,7 +125,7 @@
   <div id="missionMeta"><span id="navArrow">➤</span> <span id="missionDist"></span></div>
 </div>
 
-<div class="hud" id="mapWrap"><div id="mapHead"><span>🗺️ RANG NAGAR</span><span class="live">● LIVE · M MAP</span></div><canvas id="minimap" width="296" height="296"></canvas><div id="mapLegend">▲ you · 🟡 route/mission · 🟠 shops · ⚪ people · 🚗 traffic (green→red = jam) · 🔵🔴 police</div></div>
+<div class="hud" id="mapWrap"><div id="mapHead"><span>🗺️ RANG NAGAR</span><span class="live">● LIVE · M MAP</span></div><canvas id="minimap" width="296" height="296"></canvas><div id="mapLegend">▲ you · 🟡 route/mission · 🟠 shops · ⚪ people · 🚗 traffic (green→red = jam) · 🟠 Bajrang Dal patrol</div></div>
 <div id="fullMap"><canvas id="fullMapCanvas" width="760" height="760"></canvas><div class="cap">RANG NAGAR CITY MAP · yellow = navigation route · M / tap to close</div></div>
 <div class="hud" id="cornerBtns">
   <button class="cbtn" id="btnMute" title="Mute (N)">🔊</button>
@@ -143,7 +142,7 @@
   <div id="touchBtns">
     <button class="tbtn" id="btnRun">RUN</button>
     <button class="tbtn" id="btnJump">JUMP</button>
-    <button class="tbtn" id="btnAct">USE</button><button class="tbtn" id="btnHit">HIT</button>
+    <button class="tbtn" id="btnAct">USE</button><button class="tbtn" id="btnHit">HIT</button><button class="tbtn" id="btnCam">CAM</button><button class="tbtn" id="btnWeapon">WEAPON</button><button class="tbtn" id="btnMap">MAP</button><button class="tbtn" id="btnShop">SHOP</button>
   </div>
 </div>
 
@@ -153,7 +152,7 @@
     <h2>CITY ROAM</h2>
     <p>Roam a colourful Indian city — burger joints, pizza, coffee, mega mart,
        cinema, gym and a bat & blaster shop. Walk, steal cars/bikes, fly the helicopter,
-       dodge police wanted stars, and follow the live navigation map. Follow the golden
+       dodge Bajrang Dal patrol wanted stars, and follow the live navigation map. Follow the golden
        marker, grab coins, finish missions, level up — and watch the day roll
        into a neon night.</p>
     <div class="keys">
@@ -274,10 +273,10 @@ function cyl(parent,material,r,h,x,y,z,shadow=true){
 }
 
 // ---------------- city layout constants ----------------
-const WORLD=96;                       // playable half-extent
-const ROADS=[-60,-20,20,60];          // road centre lines (both axes)
+const WORLD=138;                       // playable half-extent
+const ROADS=[-100,-60,-20,20,60,100];          // road centre lines (both axes)
 const ROAD_W=14;
-const BLOCK_C=[-81,-40,0,40,81];      // block centres (both axes)
+const BLOCK_C=[-121,-81,-40,0,40,81,121];      // block centres (both axes)
 const colliders=[];                   // {minX,maxX,minZ,maxZ}
 function addCollider(cx,cz,hw,hd){
   colliders.push({minX:cx-hw,maxX:cx+hw,minZ:cz-hd,maxZ:cz+hd});
@@ -967,10 +966,10 @@ const lightMats={
     else if(kind<.72){cyl(city,mat(0xc2410c,.55,.35),.34,1.05,x,.74,z);addCollider(x,z,.42,.42);}
     else if(kind<.88){cyl(city,mat(0x2470c9,.7),.46,1.0,x,.72,z);addCollider(x,z,.52,.52);}
     else{const bush=new THREE.Mesh(GEO.ico,mat(pick([0x2f9e44,0xe8590c,0xff5e8a]),.9));bush.scale.set(1,.8,1);bush.position.set(x,.75,z);bush.castShadow=true;city.add(bush);}}
-  // police booth + ATM kiosk + small shrine (original civic props)
+  // patrol chowki + ATM kiosk + small shrine (original civic props)
   const booth=new THREE.Group();booth.position.set(14.8,.22,14.8);city.add(booth);
   box(booth,mat(0x1d4ed8,.75),2.6,2.5,2.2,0,1.25,0);box(booth,mat(0xffffff,.7),3,.22,2.6,0,2.62,0);
-  const pb=new THREE.Mesh(GEO.plane,new THREE.MeshBasicMaterial({map:signTexture('पुलिस · POLICE','#1d4ed8','#ffffff')}));pb.scale.set(2.5,.55,1);pb.position.set(0,2.15,1.13);booth.add(pb);addCollider(14.8,14.8,1.45,1.25);
+  const pb=new THREE.Mesh(GEO.plane,new THREE.MeshBasicMaterial({map:signTexture('🚩 BAJRANG DAL PATROL','#1d4ed8','#ffffff')}));pb.scale.set(2.5,.55,1);pb.position.set(0,2.15,1.13);booth.add(pb);addCollider(14.8,14.8,1.45,1.25);
   const shrine=new THREE.Group();shrine.position.set(-14.8,.22,14.8);city.add(shrine);
   box(shrine,mat(0xfff3e0,.9),2,2.3,1.6,0,1.15,0);const dome=new THREE.Mesh(GEO.cone,mat(0xf28c1e,.8));dome.scale.set(2.6,1.6,2.2);dome.position.y=3;shrine.add(dome);
   const bell=new THREE.Mesh(GEO.sphere,mat(0xffd94d,.3,.8));bell.scale.setScalar(.42);bell.position.set(0,1.55,.95);shrine.add(bell);addCollider(-14.8,14.8,1.15,1);
@@ -1094,7 +1093,7 @@ function makeCar(color,opts={}){
   const g=new THREE.Group();
   const bodyM=new THREE.MeshPhysicalMaterial({color,roughness:.28,metalness:.45,clearcoat:.85,clearcoatRoughness:.18});
   const darkM=mat(0x1c1f24,0.6,0.3);
-  const glassM=new THREE.MeshPhysicalMaterial({color:0x22384d,roughness:.06,metalness:.55,clearcoat:1});
+  const glassM=new THREE.MeshPhysicalMaterial({color:0x9fd4e8,roughness:.06,metalness:.25,clearcoat:1,transparent:true,opacity:.48});
   const body=box(g,bodyM,1.86,0.62,4.3,0,0.62,0);
   box(g,bodyM,1.9,0.3,0.9,0,0.48,1.95);                      // nose
   box(g,bodyM,1.9,0.34,0.7,0,0.52,-1.95);                    // tail
@@ -1261,7 +1260,7 @@ function makeBike(color,motor=true){
 function makeHelicopter(){
  const g=new THREE.Group(),bodyM=new THREE.MeshPhysicalMaterial({color:0xf97316,roughness:.28,metalness:.45,clearcoat:.9}),darkM=mat(0x1c1f24,.6,.3);
  const body=new THREE.Mesh(GEO.sphere,bodyM);body.scale.set(2.5,2.25,4.6);body.position.y=1.65;body.castShadow=true;g.add(body);
- const glass=new THREE.Mesh(GEO.sphere,new THREE.MeshPhysicalMaterial({color:0x18344d,roughness:.05,metalness:.5,clearcoat:1}));
+ const glass=new THREE.Mesh(GEO.sphere,new THREE.MeshPhysicalMaterial({color:0x9fd4e8,roughness:.05,metalness:.25,clearcoat:1,transparent:true,opacity:.42}));
  glass.scale.set(2.05,1.75,2.1);glass.position.set(0,1.9,1.25);g.add(glass);
  box(g,mat(0xffffff,.55),2.15,.42,2.6,0,1.05,-.25,false);
  const tail=cyl(g,bodyM,.34,4.8,0,1.85,-4.15);tail.rotation.x=Math.PI/2;
@@ -1282,7 +1281,7 @@ function makeHelicopter(){
 function makePoliceCar(){
  const g=makeCar(0xf8f4e8);g.userData.kind='police';
  box(g,mat(0x1d4ed8,.45),1.92,.5,4.32,0,.72,0,false);
- const sign=new THREE.Mesh(GEO.plane,new THREE.MeshBasicMaterial({map:signTexture('पुलिस · POLICE','#1d4ed8','#ffffff'),side:THREE.DoubleSide}));
+ const sign=new THREE.Mesh(GEO.plane,new THREE.MeshBasicMaterial({map:signTexture('🚩 BAJRANG DAL PATROL','#1d4ed8','#ffffff'),side:THREE.DoubleSide}));
  sign.scale.set(2.7,.55,1);sign.position.set(0,1.05,0);sign.rotation.y=Math.PI/2;g.add(sign);
  const redM=new THREE.MeshStandardMaterial({color:0x7a1414,emissive:0xff2222,emissiveIntensity:2});
  const blueM=new THREE.MeshStandardMaterial({color:0x142a7a,emissive:0x2266ff,emissiveIntensity:.2});
@@ -1312,7 +1311,7 @@ const npcs=[];
     if(bx===0&&bz===0){ loops.push({cx:0,cz:0,half:11.6}); continue; }
     loops.push({cx:bx,cz:bz,half:12.3});
   }
-  for(let i=0;i<22;i++){
+  for(let i=0;i<38;i++){
     const h=makeHuman({});
     const s=rand(0.92,1.05); h.scale.setScalar(s);
     scene.add(h);
@@ -1326,7 +1325,7 @@ const npcs=[];
 
 // pedestrians who cross at zebra crossings, waiting for their green
 const crossers=[];
-for(let i=0;i<10;i++){
+for(let i=0;i<16;i++){
  const h=makeHuman({});h.scale.setScalar(rand(.92,1.05));scene.add(h);
  const rx=pick(ROADS),rz=pick(ROADS),acrossX=Math.random()<.5;
  crossers.push({mesh:h,rx,rz,acrossX,t:rand(0,1),dir:Math.random()<.5?1:-1,speed:rand(.035,.055),phase:rand(0,6),state:'wait',wait:rand(0,5),hp:3,down:0,flee:0});
@@ -1375,7 +1374,7 @@ function placeTraffic(car){
   car.heading=targetHeading;
   car.mesh.rotation.y=car.heading;
 }
-for(let i=0;i<18;i++) traffic.push(spawnTrafficCar());
+for(let i=0;i<27;i++) traffic.push(spawnTrafficCar());
 // parked autos, cars and scooters along the kerbs
 {
   const parked=[
@@ -1530,13 +1529,13 @@ function updatePolice(dt){
   if(wanted&&dist<4.2&&focusSpeed<3)bustTimer+=dt;
  }
  if(wanted>0){
-  if(nearest>62){escapeTimer+=dt;if(escapeTimer>7){wantedHeat=Math.max(0,wantedHeat-1);wanted=Math.ceil(wantedHeat);escapeTimer=0;toast(wanted?'⭐ Wanted down to '+wanted:'✅ You lost the police!');updateVitals();}}
+  if(nearest>62){escapeTimer+=dt;if(escapeTimer>7){wantedHeat=Math.max(0,wantedHeat-1);wanted=Math.ceil(wantedHeat);escapeTimer=0;toast(wanted?'⭐ Wanted down to '+wanted:'✅ You lost the patrol!');updateVitals();}}
   else escapeTimer=0;
   if(Math.random()<dt*.22)sfx.siren();
  }
  if(bustTimer>2.2){
   bustTimer=0;const fine=Math.min(money,40+wanted*25);money-=fine;wanted=0;wantedHeat=0;
-  banner('🚔 BUSTED!','Fine -$'+fine+' · wanted cleared.');sfx.alarm();updateHUD();updateVitals();
+  banner('🚩 CAUGHT BY PATROL!','Fine -$'+fine+' · wanted cleared.');sfx.alarm();updateHUD();updateVitals();
  }else if(bustTimer>0)bustTimer=Math.max(0,bustTimer-dt*.7);
 }
 
@@ -2047,20 +2046,18 @@ function toggleCar(forceExit=false){
   const pi=parkedVehicles.findIndex(x=>x.mesh===v.mesh);if(pi>=0)parkedVehicles.splice(pi,1);
   playerCar=v.mesh;carHeading=v.heading??playerCar.rotation.y;carSpeed=0;carHealth=stolen?rand(62,96):carHealth;
   mode=playerCar.userData.kind==='helicopter'?'fly':'drive';
-  player.visible=false;camDist=Math.max(camDist,mode==='fly'?20:15);
+  attachPlayerToVehicle(playerCar);camDist=Math.max(camDist,mode==='fly'?20:15);
   sfx.door();if(mode==='drive')engineStart();
   $('speedo').style.display='block';
   $('btnJump').textContent=mode==='fly'?'UP':'BRAKE';$('btnRun').textContent=mode==='fly'?'DOWN':'BOOST';
-  if(stolen){sfx.alarm();addWanted(1,'vehicle theft');toast('🚨 Stolen '+playerCar.userData.kind+'! Police alerted.');}
+  if(stolen){sfx.alarm();addWanted(1,'vehicle theft');toast('🚨 Stolen '+playerCar.userData.kind+'! Bajrang Dal patrol alerted.');}
   else toast(mode==='fly'?'🚁 Helicopter: W/S fly · A/D turn · Space up · Shift down · E land/exit':'🚗 Driving '+playerCar.userData.kind+' · E exit · H horn');
   updateVitals();
   if(mission&&mission.type==='enterCar')completeMission();
  }else{
   if(mode==='fly'&&playerCar.position.y>1.2&&!forceExit){toast('🚁 Land first — Shift to descend');return;}
-  const side=new THREE.Vector3(Math.cos(carHeading),0,-Math.sin(carHeading));
-  player.position.copy(playerCar.position).addScaledVector(side,2.4);player.position.y=.22;
-  if(collides(player.position.x,player.position.z,.45))player.position.copy(playerCar.position).addScaledVector(side,-2.4);
   parkedVehicles.push({mesh:playerCar,heading:carHeading,own:playerCar===ownCar});
+  detachPlayerFromVehicle(playerCar);
   mode='foot';player.visible=true;playerHeading=carHeading;carSpeed=0;heliVelY=0;
   sfx.door();engineStop();$('speedo').style.display='none';
   $('btnJump').textContent='JUMP';$('btnRun').textContent='RUN';
@@ -2187,10 +2184,12 @@ function updateCar(dt){
   }
   if(!blocked){playerCar.position.x=clamp(testPos.x,-WORLD,WORLD);playerCar.position.z=clamp(testPos.z,-WORLD,WORLD);}
   else{
+   const impactSpeed=carSpeed;
    crashImpact(carSpeed);
+   registerCrash(hitVehicle,hitNPC,impactSpeed,testPos);
    if(hitNPC){hitNPC.down=5;hitNPC.hp=0;hitNPC.mesh.rotation.x=-Math.PI/2;hitNPC.mesh.position.y=.55;showStars(hitNPC.mesh);addWanted(1.2,'hit pedestrian');}
    if(hitVehicle&&hitVehicle.mesh.userData.brakeMat)hitVehicle.mesh.userData.brakeMat.emissiveIntensity=3;
-   carSpeed*=-.16;
+   carSpeed*=-.28; // visible bounce-back
   }
   // NPCs dive away from a fast approaching vehicle
   if(Math.abs(carSpeed)>7)for(const n of [...npcs,...crossers]){
@@ -2333,7 +2332,7 @@ function drawMap(g,S,full=false){
   g.strokeStyle='#ffd94d';g.lineWidth=3;g.beginPath();g.arc(toMap(t.x),toMap(t.z),pulse,0,7);g.stroke();
   g.fillStyle='#ffd94d';g.beginPath();g.arc(toMap(t.x),toMap(t.z),full?6:3.6,0,7);g.fill();
  }
- // police flashing
+ // patrol flashing
  for(const cop of police){g.fillStyle=Math.floor(perfNow/180)%2?'#2266ff':'#ff2222';g.strokeStyle='#fff';
   g.beginPath();g.arc(toMap(cop.mesh.position.x),toMap(cop.mesh.position.z),full?8:5,0,7);g.fill();g.stroke();}
  // player direction arrow + view cone
@@ -2346,7 +2345,7 @@ function drawMap(g,S,full=false){
  g.fillStyle='#fff';g.font='900 '+(full?22:15)+'px Arial';g.fillText('N',10,full?28:18);
  if(full){g.fillStyle='rgba(8,12,28,.82)';g.fillRect(14,S-92,330,78);g.fillStyle='#fff';g.font='700 15px Arial';
   g.fillText('▲ you + direction    🟡 route / mission',24,S-62);
-  g.fillText('🟠 shops   ⚪ people   🚗 traffic   🔵🔴 police',24,S-38);
+  g.fillText('🟠 shops   ⚪ people   🚗 traffic   🟠 Bajrang Dal patrol',24,S-38);
   g.fillText('Traffic: green flowing · yellow slow · red jam',24,S-16);}
 }
 function drawMinimap(){drawMap(mapCtx,296,false);}
@@ -2472,6 +2471,550 @@ addEventListener('resize',()=>{
   renderer.setSize(innerWidth,innerHeight);
 });
 
+// ================= MAJOR IMPROVEMENT PASS =================
+// Seated player, crash FX/sound, guns, Bajrang Dal patrols, GF passenger/date,
+// bigger districts, interiors, phone menu, jobs/races/properties, adaptive quality.
+const enh={t:0,fps:60,quality:2,combo:0,comboT:0,aim:false,ammo:{pistol:12,rifle:30},reserve:{pistol:48,rifle:90},reload:0,romance:35,dateMode:false,hideT:0,spottedCd:0,race:null,job:null,properties:0,clothes:0,garage:[],settings:{quality:'auto',music:true},bust:0,roadblockCd:0};
+function enhEl(id,html,css){let e=document.getElementById(id);if(!e){e=document.createElement('div');e.id=id;e.innerHTML=html;e.style.cssText=css;document.body.appendChild(e);}return e;}
+const crosshair=enhEl('crosshair','＋','position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;font-size:30px;color:#ffd94d;text-shadow:0 2px 8px #000;display:none;pointer-events:none');
+const bustHud=enhEl('bustHud','🚩 PATROL CATCHING YOU<div style="height:10px;background:#ffffff33;border-radius:99px;overflow:hidden"><i id="bustBar" style="display:block;height:100%;width:0;background:#f97316"></i></div>','position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:21;width:min(360px,80vw);text-align:center;font-weight:900;text-shadow:0 2px 8px #000;display:none;pointer-events:none');
+const romanceHud=enhEl('romanceHud','💖 Romance <span id="romanceVal">35</span>%','position:fixed;left:12px;bottom:12px;z-index:11;background:rgba(10,14,28,.62);border:1px solid #ff8fb3;border-radius:99px;padding:7px 12px;font-weight:900;pointer-events:none');
+const phone=enhEl('phoneMenu',`<div style="background:#10172e;border:2px solid #ffffff33;border-radius:24px;padding:18px;width:min(520px,94vw);max-height:88vh;overflow:auto">
+<h2 style="margin:0 0 4px">📱 Rang Nagar Phone</h2><p style="color:#cfe0ff;margin:4px 0 12px">Garage · clothes · food · dating · jobs · races · properties · settings</p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+${[['garage','🚗 Garage / repair $30'],['clothes','👕 New outfit $40'],['food','🍔 Order food $20'],['date','💖 Date with GF'],['job','💼 Delivery job'],['race','🏁 Street race'],['property','🏠 Buy property $500'],['settings','⚙️ Quality: Auto'],['interior','🍽️ Enter nearest venue'],['close','✖ Close']].map(x=>`<button data-phone="${x[0]}" style="padding:13px;border-radius:14px;border:1px solid #ffffff33;background:#1c2747;color:white;font-weight:800">${x[1]}</button>`).join('')}
+</div><p style="color:#9fd8ff;font-size:13px">Keys: Tab phone · G aim · Click/F shoot · T reload · 5 pistol shop · 6 rifle shop · V camera</p></div>`,
+'position:fixed;inset:0;z-index:35;display:none;align-items:center;justify-content:center;background:rgba(4,8,20,.72);padding:14px');
+function togglePhone(force){phone.style.display=(force??phone.style.display!=='flex')?'flex':'none';}
+phone.addEventListener('click',e=>{const a=e.target.dataset?.phone;if(!a)return;
+ if(a==='close')togglePhone(false);
+ if(a==='garage'){if(money>=30){money-=30;carHealth=100;toast('🚗 Garage: repaired + stored '+playerCar.userData.kind);}else toast('Need $30');}
+ if(a==='clothes'){if(money>=40){money-=40;enh.clothes++;player.traverse(o=>{if(o.isMesh&&o.material?.color&&Math.random()<.25)o.material=mat(pick(CLOTH),.85);});toast('👕 New outfit! GF noticed 💖');enh.romance=clamp(enh.romance+5,0,100);}else toast('Need $40');}
+ if(a==='food'){if(money>=20){money-=20;health=clamp(health+45,0,100);toast('🍔 Food delivered. Health +45');}else toast('Need $20');}
+ if(a==='date'){enh.dateMode=true;banner('💖 DATE TIME','Take your girlfriend to Café / Cinema / Restaurant. Sit together, order food.');toast('GF: “Aaj toh full filmy date chahiye!”');}
+ if(a==='job'){enh.job={x:pick(ROADS),z:pick(ROADS),reward:90};banner('💼 DELIVERY JOB','Deliver parcel to the orange phone marker.');}
+ if(a==='race'){enh.race={points:[{x:100,z:60},{x:60,z:-100},{x:-100,z:-60},{x:-60,z:100}],i:0,start:perfNow};banner('🏁 STREET RACE','4 checkpoints. Drive fast, avoid patrol.');}
+ if(a==='property'){if(money>=500){money-=500;enh.properties++;toast('🏠 Property bought! Rent income started.');}else toast('Need $500 for property');}
+ if(a==='settings'){enh.settings.quality=enh.settings.quality==='auto'?'high':enh.settings.quality==='high'?'low':'auto';applyQuality(enh.settings.quality==='low'?0:2);toast('⚙️ Quality '+enh.settings.quality);}
+ if(a==='interior')enterNearestInterior();
+ updateHUD();updateVitals();});
+function applyQuality(q){enh.quality=q;renderer.setPixelRatio(Math.min(devicePixelRatio||1,q===2?2:q===1?1.35:.85));sun.castShadow=q>0;clouds.visible=q>0;scene.fog.far=q===2?330:q===1?260:190;}
+
+// ---- seated player + GF passenger (never replaced by vehicle) ----
+let seatTransition=null;
+function seatFor(kind){
+ if(kind==='motorbike'||kind==='bicycle')return{pos:[0,.52,-.34],leg:-.62,arm:-1.02,spread:.34};
+ if(kind==='auto')return{pos:[0,.42,.24],leg:-1.05,arm:-.95,spread:.3};
+ if(kind==='helicopter')return{pos:[-.48,.72,.55],leg:-1.15,arm:-.82,spread:.22};
+ return{pos:[-.42,.18,.02],leg:-1.28,arm:-.92,spread:.25}; // car/taxi/police/van
+}
+function poseSeated(h,kind,steer=0){
+ const s=seatFor(kind),u=h.userData;
+ u.legL.rotation.x=s.leg;u.legR.rotation.x=s.leg+.08;u.legL.rotation.z=.16;u.legR.rotation.z=-.16;
+ u.armL.rotation.x=s.arm;u.armR.rotation.x=s.arm;u.armL.rotation.z=s.spread+steer*.25;u.armR.rotation.z=-s.spread+steer*.25;
+ u.hips.position.y=.98;u.hips.rotation.y=steer*.12;u.headG.rotation.y=steer*.45;
+}
+function poseStanding(h){const u=h.userData;u.legL.rotation.set(0,0,0);u.legR.rotation.set(0,0,0);u.armL.rotation.set(0,0,.08);u.armR.rotation.set(0,0,-.08);u.hips.rotation.y=0;u.headG.rotation.y=0;}
+function attachPlayerToVehicle(vehicle){
+ const kind=vehicle.userData.kind||'car',s=seatFor(kind);
+ vehicle.add(player);player.visible=true;heldWeapon.visible=false;
+ player.rotation.set(0,0,0);player.scale.setScalar(1);
+ seatTransition={t:0,dur:.55,from:new THREE.Vector3(-2.3,.22,s.pos[2]),to:new THREE.Vector3(...s.pos),kind};
+ player.position.copy(seatTransition.from);poseSeated(player,kind);
+ attachGFToVehicle(vehicle);
+}
+function detachPlayerFromVehicle(vehicle){
+ const side=new THREE.Vector3(Math.cos(carHeading),0,-Math.sin(carHeading));
+ scene.add(player);player.visible=true;poseStanding(player);refreshHeldWeapon();
+ player.position.copy(vehicle.position).addScaledVector(side,2.5);player.position.y=.22;player.rotation.set(0,carHeading,0);
+ if(collides(player.position.x,player.position.z,.45)){player.position.copy(vehicle.position).addScaledVector(side,-2.5);player.position.y=.22;}
+ detachGF(vehicle);
+}
+// Girlfriend: visible companion/passenger
+const girlfriend=makeHuman({shirt:0xff5e8a,pants:0x7c3aed,accent:0xffd94d,cover:'scarf',style:'kurta',detailed:true,shoes:0xffffff});
+girlfriend.position.set(2.2,.22,11);scene.add(girlfriend);
+let gfPhase=0,gfDialogueCd=0;
+function passengerSeat(kind){
+ if(kind==='motorbike'||kind==='bicycle')return[0,.58,-1.05];
+ if(kind==='auto')return[.0,.45,-.95];
+ if(kind==='helicopter')return[.48,.72,.55];
+ return[.42,.18,.02];
+}
+function attachGFToVehicle(vehicle){
+ const kind=vehicle.userData.kind||'car';vehicle.add(girlfriend);girlfriend.visible=true;girlfriend.rotation.set(0,0,0);
+ girlfriend.position.set(...passengerSeat(kind));poseSeated(girlfriend,kind);
+ // arms around driver on bike
+ if(kind==='motorbike'||kind==='bicycle'){girlfriend.userData.armL.rotation.x=-1.25;girlfriend.userData.armR.rotation.x=-1.25;}
+}
+function detachGF(vehicle){
+ const side=new THREE.Vector3(Math.cos(carHeading),0,-Math.sin(carHeading));
+ scene.add(girlfriend);girlfriend.visible=true;poseStanding(girlfriend);
+ girlfriend.position.copy(vehicle.position).addScaledVector(side,3.4);girlfriend.position.y=.22;girlfriend.rotation.set(0,carHeading,0);
+}
+
+// ---- crash FX: sparks, glass, smoke, debris, deformation ----
+const fxPool=[];
+for(let i=0;i<260;i++){
+ const m=new THREE.Mesh(GEO.box,new THREE.MeshBasicMaterial({color:0xffc93d,transparent:true,opacity:0}));
+ m.visible=false;scene.add(m);fxPool.push({m,v:new THREE.Vector3(),life:0,max:1,grav:9,spin:rand(-8,8),grow:0});
+}
+function spawnFX(pos,color,n,speed,life,size,grav=9,grow=0,up=3){
+ let made=0;
+ for(const f of fxPool){if(f.life>0)continue;
+  f.life=f.max=life*rand(.55,1.15);f.grav=grav;f.grow=grow;f.m.visible=true;f.m.material.color.set(color);f.m.material.opacity=.95;
+  f.m.position.copy(pos);f.m.scale.setScalar(size*rand(.6,1.5));
+  const a=rand(0,Math.PI*2),r=rand(.25,1)*speed;
+  f.v.set(Math.cos(a)*r,rand(.4,1)*up,Math.sin(a)*r);f.m.rotation.set(rand(0,3),rand(0,3),rand(0,3));
+  if(++made>=n)break;}
+}
+function crashSounds(sev){
+ // metal crunch + glass shatter + horn + alarm + tyre screech, layered
+ noiseBurst(.42,.55*sev,260);noiseBurst(.28,.42*sev,900);tone(58,.45,'sawtooth',.3*sev,34);
+ for(let i=0;i<7;i++)tone(rand(2400,5200),.09,'square',.055*sev,rand(900,1800),i*.035);
+ tone(392,.5,'square',.11);tone(494,.5,'square',.11,null,.03);
+ [880,880,880].forEach((f,i)=>tone(f,.13,'square',.09,null,i*.17));
+ tone(1450,.55,'sawtooth',.055*sev,720);
+}
+function deformVehicle(mesh,sev){
+ mesh.userData.damage=clamp((mesh.userData.damage||0)+sev*22,0,100);
+ mesh.scale.z=clamp(1-mesh.userData.damage/650,.86,1);
+ mesh.rotation.z+=(Math.random()<.5?-1:1)*sev*.025;
+ if(mesh.userData.body)mesh.userData.body.position.z-=sev*.08;
+ if(mesh.userData.cabin){mesh.userData.cabin.rotation.z+=sev*.035;mesh.userData.cabin.scale.y=clamp(1-mesh.userData.damage/900,.9,1);}
+}
+function registerCrash(hitVehicle,hitNPC,speed,testPos){
+ const sev=clamp(Math.abs(speed)/22,.25,1.5);
+ const fx=new THREE.Vector3(testPos?.x??playerCar.position.x,1,testPos?.z??playerCar.position.z);
+ spawnFX(fx,0xffc93d,Math.round(34*sev),7*sev,.75,.09,12,0,5);       // sparks
+ spawnFX(fx,0xbfe8f5,Math.round(24*sev),5*sev,1.0,.13,14,0,4);       // glass shards
+ spawnFX(fx,0x555b66,Math.round(20*sev),2.2*sev,2.4,.34,-1.2,1.8,2); // smoke
+ spawnFX(fx,0x2b2b33,Math.round(16*sev),6*sev,1.3,.16,13,0,5);       // debris
+ crashSounds(sev);camShake=Math.max(camShake,.65*sev);
+ deformVehicle(playerCar,sev);
+ // bounce away from impact + heading kick
+ playerCar.position.x-=Math.sin(carHeading)*sev*.7;playerCar.position.z-=Math.cos(carHeading)*sev*.7;
+ carHeading+=(Math.random()<.5?-1:1)*sev*.08;
+ if(hitVehicle){
+  deformVehicle(hitVehicle.mesh,sev);
+  hitVehicle.mesh.position.x+=Math.sin(carHeading)*sev*1.1;hitVehicle.mesh.position.z+=Math.cos(carHeading)*sev*1.1;
+  hitVehicle.mesh.rotation.y+=(Math.random()<.5?-1:1)*sev*.35;
+  const tr=traffic.find(c=>c.mesh===hitVehicle.mesh);
+  if(tr){tr.speed=0;tr.cruise=Math.max(2,tr.cruise-sev*4);tr.health=(tr.health??100)-sev*35;}
+  const cop=police.find(c=>c.mesh===hitVehicle.mesh);if(cop)cop.speed*=.2;
+  toast('💥 CRASH! Both vehicles damaged · smoke + glass everywhere');
+ }else toast('💥 CRASH! Metal crunch · glass shattered');
+ // witnesses flee / react, nearby traffic brakes + honks
+ for(const n of [...npcs,...crossers]){const d=n.mesh.position.distanceTo(playerCar.position);
+  if(d<16&&!n.down){n.flee=4;n.fleeFrom={x:playerCar.position.x,z:playerCar.position.z};}}
+ for(const c of traffic)if(c.mesh.position.distanceTo(playerCar.position)<18){c.speed*=.25;if(Math.random()<.5)sfx.horn();}
+ if(girlfriend.parent===playerCar){toast('GF: “Arre! Dheere chalao!” 💔');enh.romance=clamp(enh.romance-3*sev,0,100);}
+}
+
+// ---- guns: pistol/rifle, aim, tracer, muzzle, ammo/reload ----
+WEAPONS.pistol={name:'🔫 Pistol',dmg:2,range:34,cool:.32,gun:true,mag:12};
+WEAPONS.rifle={name:'🎯 Rifle',dmg:3,range:55,cool:.13,gun:true,mag:30};
+for(const [kind,x,z] of [['pistol',-8,16],['rifle',46,-14],['pistol',-46,34]]){
+ const m=makeWeaponMesh('blaster');m.position.set(x,.25,z);scene.add(m);weaponPickups.push({kind,mesh:m,active:true});
+}
+const tracerMat=new THREE.LineBasicMaterial({color:0xffe27a,transparent:true,opacity:0});
+const tracer=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),tracerMat);scene.add(tracer);
+let tracerT=0;const muzzle=new THREE.PointLight(0xffc93d,0,12);scene.add(muzzle);
+function gunSound(kind){noiseBurst(.16,kind==='rifle'?.5:.38,2600);tone(kind==='rifle'?120:160,.14,'sawtooth',.28,45);tone(3200,.05,'square',.08,900,.01);}
+function reloadGun(){const k=inventory[weaponIdx];if(!WEAPONS[k]?.gun||enh.reload>0)return;
+ const need=WEAPONS[k].mag-enh.ammo[k],take=Math.min(need,enh.reserve[k]);
+ if(take<=0){toast('No reserve ammo — buy at Bat & Blaster (5/6)');return;}
+ enh.reload=1.15;toast('🔄 Reloading…');setTimeout(()=>{enh.ammo[k]+=take;enh.reserve[k]-=take;enh.reload=0;updateGunHud();},1150);}
+function updateGunHud(){const k=inventory[weaponIdx];if(WEAPONS[k]?.gun)$('weaponHud').textContent=`${WEAPONS[k].name} · ${enh.ammo[k]}/${enh.reserve[k]} · G aim · F/click shoot · T reload`;}
+function shootGun(){
+ const kind=inventory[weaponIdx],w=WEAPONS[kind];if(!w?.gun||mode!=='foot'||attackCooldown>0||enh.reload>0)return false;
+ if(enh.ammo[kind]<=0){toast('Click! Empty — T reload');tone(900,.06,'square',.08);reloadGun();return true;}
+ enh.ammo[kind]--;attackCooldown=w.cool;attackTimer=.22;gunSound(kind);camShake=Math.max(camShake,kind==='rifle'?.22:.13);
+ const fx=Math.sin(playerHeading),fz=Math.cos(playerHeading);
+ const start=new THREE.Vector3(player.position.x+fx*.7,1.45,player.position.z+fz*.7);
+ let end=start.clone().add(new THREE.Vector3(fx*w.range,rand(-.2,.2),fz*w.range)),best=null,bd=1e9;
+ for(const o of [...npcs,...crossers,...footPatrol]){if(o.down>0)continue;
+  const dx=o.mesh.position.x-player.position.x,dz=o.mesh.position.z-player.position.z,d=Math.hypot(dx,dz),dot=d?(dx*fx+dz*fz)/d:0;
+  if(d<w.range&&dot>.965&&d<bd){bd=d;best=o;end=new THREE.Vector3(o.mesh.position.x,1.25,o.mesh.position.z);}}
+ tracer.geometry.setFromPoints([start,end]);tracerMat.opacity=.95;tracerT=.09;
+ muzzle.position.copy(start);muzzle.intensity=55;spawnFX(start,0xffd94d,10,2.5,.22,.1,2,0,1);
+ if(best){best.hp=(best.hp??3)-w.dmg;best.flee=7;best.fleeFrom={x:player.position.x,z:player.position.z};showStars(best.mesh);
+  spawnFX(end,0xffd94d,14,3,.6,.12,8,0,3);
+  if(best.hp<=0){best.down=6;best.mesh.rotation.x=-Math.PI/2;best.mesh.position.y=.55;addWanted(1.1,'shooting');toast('💫 Cartoon knockdown — stars, no gore. Patrol coming!');}
+  else addWanted(.65,'firing '+kind);
+ }else addWanted(.35,'firing in public');
+ for(const n of [...npcs,...crossers])if(n.mesh.position.distanceTo(player.position)<24&&!n.down){n.flee=6;n.fleeFrom={x:player.position.x,z:player.position.z};}
+ updateGunHud();return true;
+}
+const _origTry=tryPickupOrAttack;
+tryPickupOrAttack=function(){
+ for(const pk of weaponPickups){if(pk.active&&mode==='foot'&&player.position.distanceTo(pk.mesh.position)<2.1){
+  pk.active=false;pk.mesh.visible=false;if(!inventory.includes(pk.kind))inventory.push(pk.kind);
+  weaponIdx=inventory.indexOf(pk.kind);sfx.pickup();toast(WEAPONS[pk.kind].name+' picked up!');updateVitals();updateGunHud();return;}}
+ if(shootGun())return;_origTry();
+};
+addEventListener('keydown',e=>{
+ if(e.code==='Tab'){e.preventDefault();if(started)togglePhone();}
+ if(e.code==='KeyG')enh.aim=true;
+ if(e.code==='KeyT')reloadGun();
+ if(e.code==='KeyV'){camDist=camDist>10?7:camDist>6?16:10;toast('📷 Camera distance '+Math.round(camDist));}
+ if(e.code==='Digit5'||e.code==='Digit6'){const k=e.code==='Digit5'?'pistol':'rifle',price=k==='pistol'?180:420;
+  const {shop,dist}=nearestShop('weapons');if(shop&&dist<6){if(money>=price){money-=price;if(!inventory.includes(k))inventory.push(k);weaponIdx=inventory.indexOf(k);enh.reserve[k]+=WEAPONS[k].mag*2;toast(WEAPONS[k].name+' bought + ammo');}else toast('Need $'+price);}else toast('Go to Bat & Blaster shop, press 5 pistol / 6 rifle');updateHUD();updateVitals();updateGunHud();}
+});
+addEventListener('keyup',e=>{if(e.code==='KeyG')enh.aim=false;});
+renderer.domElement.addEventListener('pointerdown',e=>{if(e.button===2)enh.aim=true;if(e.button===0&&enh.aim)shootGun();});
+addEventListener('pointerup',e=>{if(e.button===2)enh.aim=false;});
+renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
+for(const [id,fn] of [['btnCam',()=>{camDist=camDist>10?7:16;}],['btnWeapon',()=>{switchWeapon();updateGunHud();}],['btnMap',()=>toggleFullMap()],['btnShop',()=>togglePhone()]]){
+ const el=$(id);if(el)el.addEventListener('pointerdown',e=>{e.preventDefault();fn();});}
+
+// ---- Bajrang Dal patrols replace police: foot + bikes/vans, roadblocks, bust/jail ----
+const footPatrol=[],roadblocks=[];
+function patrolHuman(){
+ const h=makeHuman({shirt:0xfff3e0,pants:0x33415c,accent:0xf97316,cover:'scarf',style:'kurta',detailed:true});
+ // orange scarf + flag pole (respectful, no mockery)
+ box(h,mat(0xf97316,.85),.62,.16,.42,0,1.62,.02,false);
+ const pole=cyl(h,mat(0x8a5a36,.8),.035,2.1,.48,1.65,-.15,false);
+ const flag=box(h,mat(0xf97316,.85),.72,.45,.04,.86,2.35,-.15,false);
+ return h;
+}
+function patrolVehicle(){
+ const van=Math.random()<.55;
+ const mesh=van?makeCar(0xfff3e0):makeBike(0xf97316,true);
+ mesh.userData.kind=van?'patrol van':'patrol bike';
+ box(mesh,mat(0xf97316,.6),van?1.94:.5,van?.42:.3,van?4.34:1.2,0,van?.78:.92,0,false);
+ const sign=new THREE.Mesh(GEO.plane,new THREE.MeshBasicMaterial({map:signTexture('🚩 BAJRANG DAL PATROL','#f97316','#ffffff'),side:THREE.DoubleSide}));
+ sign.scale.set(van?3.2:1.5,.5,1);sign.position.set(0,van?1.15:1.25,0);sign.rotation.y=Math.PI/2;mesh.add(sign);
+ const flag=box(mesh,mat(0xf97316,.85),.75,.48,.04,.55,van?2.15:1.85,-.7,false);
+ cyl(mesh,mat(0x8a5a36,.8),.035,1.5,.2,van?1.75:1.45,-.7,false);
+ // visible rider/driver seated
+ const rider=patrolHuman();mesh.add(rider);rider.position.set(...seatFor(mesh.userData.kind).pos);poseSeated(rider,mesh.userData.kind);
+ return mesh;
+}
+// override police spawner with patrol vehicles
+spawnPolice=function(){
+ const focus=mode==='foot'?player.position:playerCar.position;
+ const ang=rand(0,Math.PI*2),dist=rand(42,62),mesh=patrolVehicle();
+ mesh.position.set(clamp(focus.x+Math.cos(ang)*dist,-WORLD,WORLD),0,clamp(focus.z+Math.sin(ang)*dist,-WORLD,WORLD));
+ scene.add(mesh);police.push({mesh,heading:rand(0,6),speed:0,wheelSpin:0,stuck:0,health:100});
+};
+function spawnFootPatrol(){
+ const focus=mode==='foot'?player.position:playerCar.position,a=rand(0,6.28),mesh=patrolHuman();
+ mesh.position.set(clamp(focus.x+Math.cos(a)*rand(18,30),-WORLD,WORLD),.22,clamp(focus.z+Math.sin(a)*rand(18,30),-WORLD,WORLD));
+ scene.add(mesh);footPatrol.push({mesh,phase:rand(0,6),hp:4,down:0,speed:rand(4.8,6.2)});
+}
+function spawnRoadblock(){
+ const focus=mode==='drive'?playerCar.position:player.position;
+ const ahead=mode==='drive'?34:24,x=clamp(focus.x+Math.sin(carHeading)*ahead,-WORLD,WORLD),z=clamp(focus.z+Math.cos(carHeading)*ahead,-WORLD,WORLD);
+ const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=carHeading;scene.add(g);
+ for(let i=-3;i<=3;i++){const cone=new THREE.Mesh(GEO.cone,mat(0xf97316,.7));cone.scale.set(.75,1.15,.75);cone.position.set(i*1.7,.58,0);cone.castShadow=true;g.add(cone);
+  box(g,mat(0xffffff,.7),.62,.14,.62,i*1.7,.55,0,false);}
+ const van=patrolVehicle();van.position.set(-5.5,0,2.5);van.rotation.y=Math.PI/2;g.add(van);
+ const sign=new THREE.Mesh(GEO.plane,new THREE.MeshBasicMaterial({map:signTexture('🚩 PATROL CHECK','#f97316','#ffffff'),side:THREE.DoubleSide}));
+ sign.scale.set(4.4,.8,1);sign.position.set(0,2.2,0);g.add(sign);
+ addCollider(x,z,6,.8);roadblocks.push({g,t:35,x,z});toast('🚩 Bajrang Dal roadblock ahead!');
+}
+function caughtByPatrol(){
+ const fine=Math.min(money,60+wanted*35);money-=fine;wanted=0;wantedHeat=0;enh.bust=0;bustTimer=0;
+ if(mode!=='foot')toggleCar(true);
+ player.position.set(16.5,.22,16.5);girlfriend.position.set(18,.22,16.5);
+ banner('🚩 CAUGHT BY BAJRANG DAL PATROL','Fine -$'+fine+' · taken to patrol chowki · wanted cleared');
+ sfx.alarm();updateHUD();updateVitals();
+}
+
+// ---- enterable interiors: restaurant/cafe/cinema/shops, seating + ordering ----
+const interiors=[];
+function buildInterior(x,z,rot,name,icon,color){
+ const g=new THREE.Group();g.position.set(x,.22,z);g.rotation.y=rot;scene.add(g);
+ box(g,mat(0xf3e2c7,.95),10,.18,8,0,.09,0,false); // floor
+ box(g,mat(color,.9),10,3.6,.35,0,1.8,-4);box(g,mat(color,.9),.35,3.6,8,-5,1.8,0);box(g,mat(color,.9),.35,3.6,8,5,1.8,0);
+ box(g,mat(0x5c3a28,.9),10.4,.3,8.4,0,3.75,0); // roof
+ const sign=new THREE.Mesh(GEO.plane,new THREE.MeshBasicMaterial({map:signTexture(icon+' '+name,'#7c2d12','#ffe9b0'),side:THREE.DoubleSide}));
+ sign.scale.set(7,1.05,1);sign.position.set(0,3.15,4.05);g.add(sign);
+ // counter + shelves + menu
+ box(g,mat(0x8a5a36,.85),6,1.05,.8,0,.55,-3.1);box(g,mat(0xffffff,.6),6.2,.12,.95,0,1.12,-3.1,false);
+ for(let i=0;i<12;i++)box(g,mat(pick(CLOTH),.8),.42,.55,.35,-2.7+i*.5,1.65,-3.65,false);
+ const menu=new THREE.Mesh(GEO.plane,new THREE.MeshBasicMaterial({map:signTexture('MENU · chai ₹20 · thali ₹120 · popcorn ₹80','#14532d','#ffffff')}));
+ menu.scale.set(5.4,.75,1);menu.position.set(0,2.65,-3.78);g.add(menu);
+ // tables + chairs (date seating)
+ const seats=[];
+ for(const [tx,tz] of [[-3,0],[0,.6],[3,0],[-1.8,2.4],[1.8,2.4]]){
+  cyl(g,mat(0xffffff,.55),.72,.09,tx,.78,tz,false);cyl(g,mat(0x3a2e28,.8),.08,.75,tx,.4,tz,false);
+  for(const sd of[-1,1]){box(g,mat(0xe63946,.85),.52,.12,.52,tx+sd*1.05,.48,tz,false);box(g,mat(0xe63946,.85),.12,.72,.52,tx+sd*1.3,.82,tz,false);}
+  seats.push({x,z,tx,tz,rot});
+ }
+ if(name.includes('Cinema')){const screen=box(g,mat(0x111827,.4),6.5,2.4,.15,0,1.9,-3.7,false);
+  const glow=new THREE.Mesh(GEO.plane,new THREE.MeshBasicMaterial({map:signTexture('🎬 RANG NAGAR PREMIERE','#1e1b4b','#ffd94d')}));glow.scale.set(6,2,1);glow.position.set(0,1.9,-3.6);g.add(glow);}
+ const keeper=patrolHuman();keeper.position.set(0,.18,-2.2);g.add(keeper); // staff (orange scarf)
+ const lamp=new THREE.PointLight(0xffd9a0,18,16);lamp.position.set(0,3.1,0);g.add(lamp);
+ interiors.push({g,x,z,rot,name,icon,seats,keeper});
+ return g;
+}
+buildInterior(11,0,-Math.PI/2,'Café Rang','☕',0x0ea5a5);
+buildInterior(-11,0,Math.PI/2,'Restaurant Shaan','🍽️',0xe63946);
+buildInterior(0,11,Math.PI,'Cinema City','🎬',0x7c3aed);
+buildInterior(40,14,0,'Mega Mart Interior','🛒',0x2470c9);
+let seatedInterior=null;
+function enterNearestInterior(){
+ let best=null,bd=1e9;for(const it of interiors){const d=Math.hypot(it.x-player.position.x,it.z-player.position.z);if(d<bd){bd=d;best=it;}}
+ if(!best||bd>16){toast('🍽️ Go near Café/Restaurant/Cinema, then phone → Enter venue');return;}
+ if(mode!=='foot'){toast('Exit vehicle first to enter '+best.name);return;}
+ const seat=best.seats[1];
+ const cos=Math.cos(best.rot),sin=Math.sin(best.rot);
+ const wx=best.x+seat.tx*cos+seat.tz*sin,wz=best.z-seat.tx*sin+seat.tz*cos;
+ player.position.set(wx-1.05,.4,wz);player.rotation.y=best.rot+Math.PI/2;poseSeated(player,'car');
+ girlfriend.position.set(wx+1.05,.4,wz);girlfriend.rotation.y=best.rot-Math.PI/2;poseSeated(girlfriend,'car');
+ seatedInterior=best;enh.dateMode=true;enh.romance=clamp(enh.romance+8,0,100);
+ banner(best.icon+' '+best.name,'Seated inside with GF. Press B to order food · move to stand up.');
+ toast('GF: “Yahi wali seat best hai!” 💖 Romance +8');
+}
+
+// ---- outer districts / landmarks / density (bigger map) ----
+{
+ const districtSigns=[['🏙️ OLD CITY',-121,-81],['🌳 LAKE DISTRICT',121,-81],['🏭 INDUSTRIAL',-121,81],['🎓 UNIVERSITY',121,81],['🛍️ MALL DISTRICT',0,-121],['🚉 STATION DISTRICT',0,121]];
+ for(const [txt,x,z] of districtSigns){
+  const arch=new THREE.Group();arch.position.set(x,0,z);scene.add(arch);
+  for(const sd of[-1,1])box(arch,mat(0xf97316,.8),.8,7,.8,sd*6,3.5,0);
+  const sign=new THREE.Mesh(GEO.plane,new THREE.MeshBasicMaterial({map:signTexture(txt,'#123a5c','#ffd94d'),side:THREE.DoubleSide}));
+  sign.scale.set(12,1.7,1);sign.position.y=7.2;arch.add(sign);
+ }
+ // landmark tower + mall dome + station clock (simple, tall, readable)
+ const tower=new THREE.Group();tower.position.set(121,0,-40);scene.add(tower);
+ cyl(tower,mat(0x8a5a36,.9),2.2,34,0,17,0);const dome=new THREE.Mesh(GEO.cone,mat(0xe63946,.8));dome.scale.set(6,8,6);dome.position.y=38;tower.add(dome);
+ const mall=new THREE.Mesh(GEO.sphere,mat(0x37b6ff,.35,.4));mall.scale.set(16,7,16);mall.position.set(0,4,-121);scene.add(mall);
+ // dense street props along new roads
+ for(let i=0;i<180;i++){
+  const road=pick(ROADS),along=rand(-132,132),side=Math.random()<.5?-8.6:8.6,horiz=Math.random()<.5;
+  const x=horiz?along:road+side,z=horiz?road+side:along;
+  if(collides(x,z,.7))continue;
+  const kind=Math.random();
+  if(kind<.35){const bush=new THREE.Mesh(GEO.ico,mat(pick([0x2f9e44,0xe8590c,0xff5e8a]),.9));bush.scale.set(1.2,.9,1.2);bush.position.set(x,.65,z);bush.castShadow=true;city.add(bush);}
+  else if(kind<.6){cyl(city,mat(0x3c4249,.6,.5),.14,5.2,x,2.6,z);const bulb=new THREE.Mesh(GEO.sphere,lampBulbMat);bulb.scale.setScalar(.42);bulb.position.set(x,5.3,z);city.add(bulb);addCollider(x,z,.3,.3);}
+  else if(kind<.82){box(city,mat(pick(CLOTH),.85),1.1,1.5,.7,x,.95,z);addCollider(x,z,.65,.5);}
+  else{const cone=new THREE.Mesh(GEO.cone,mat(0xff6a1f,.7));cone.scale.set(.65,.95,.65);cone.position.set(x,.48,z);city.add(cone);}
+ }
+}
+// performance culling registry
+const cullables=[];city.traverse(o=>{if(o.isMesh&&o.geometry!==GEO.plane)cullables.push(o);});
+
+// ---- missions extras: phone job/race markers handled in update ----
+// ---- main enhancement update ----
+let enhMapTick=0;
+function updateEnhancements(dt,t){
+ enh.t+=dt;gfDialogueCd-=dt;enh.spottedCd-=dt;enh.roadblockCd-=dt;
+ // adaptive quality / performance
+ enh.fps=lerp(enh.fps,1/Math.max(dt,.001),.04);
+ if(enh.settings.quality==='auto'&&Math.floor(t*2)!==Math.floor((t-dt)*2)){
+  if(enh.fps<38&&enh.quality>0)applyQuality(enh.quality-1);
+  else if(enh.fps>57&&enh.quality<2)applyQuality(enh.quality+1);
+ }
+ // distance culling (bigger map performance)
+ if(Math.floor(t*2)!==Math.floor((t-dt)*2)){
+  const focus=mode==='foot'?player.position:playerCar.position;
+  for(const o of cullables){const p=o.getWorldPosition(new THREE.Vector3());o.visible=Math.hypot(p.x-focus.x,p.z-focus.z)<185;}
+ }
+ // seated transition + pose (player + GF visible riding)
+ if(seatTransition){
+  seatTransition.t+=dt;const k=clamp(seatTransition.t/seatTransition.dur,0,1),e=1-Math.pow(1-k,3);
+  player.position.lerpVectors(seatTransition.from,seatTransition.to,e);
+  player.position.y+=Math.sin(k*Math.PI)*.35; // hop into seat
+  if(k>=1)seatTransition=null;
+ }
+ if(mode==='drive'||mode==='fly'){
+  const kind=playerCar.userData.kind||'car';
+  if(player.parent!==playerCar)attachPlayerToVehicle(playerCar);
+  if(!seatTransition)player.position.set(...seatFor(kind).pos);
+  poseSeated(player,kind,carSteer||0);
+  if(girlfriend.parent!==playerCar)attachGFToVehicle(playerCar);
+  girlfriend.position.set(...passengerSeat(kind));poseSeated(girlfriend,kind,carSteer||0);
+  if(kind==='motorbike'||kind==='bicycle'){girlfriend.userData.armL.rotation.x=-1.3;girlfriend.userData.armR.rotation.x=-1.3;}
+  // speed FOV + vehicle lean/pitch handling feel
+  camera.fov=lerp(camera.fov,58+clamp(Math.abs(carSpeed)/36,0,1)*10,.06);camera.updateProjectionMatrix();
+  if(mode==='drive')playerCar.rotation.x=lerp(playerCar.rotation.x,clamp(-carSpeed/900,-.04,.04),.08);
+  // GF + Bajrang Dal comic chase scenario
+  if(enh.spottedCd<=0&&Math.random()<dt*.055){
+   enh.spottedCd=28;addWanted(1,'spotted riding with girlfriend');
+   banner('🚩 BAJRANG DAL PATROL SPOTTED YOU!','GF: “Bhaago! Patrol peeche hai!” · Escape or hide at Café/Park');
+   toast('Patrol: “Ruko! Checking hogi!” · GF: “Left lo, left!”');
+   sfx.horn();sfx.alarm();
+  }
+  if(Math.abs(carSpeed)>12&&Math.random()<dt*.25){enh.romance=clamp(enh.romance+dt*2,0,100);
+   if(gfDialogueCd<=0){gfDialogueCd=9;toast(pick(['GF: “Wah, hero wali driving!” 💖','GF: “Patrol gaya? Pakka?”','GF: “Chai pilao, phir maaf karungi.”']));}}
+ }else{
+  camera.fov=lerp(camera.fov,enh.aim?46:58,.1);camera.updateProjectionMatrix();
+  // GF follows on foot / date seating
+  if(!seatedInterior){
+   const dx=player.position.x-girlfriend.position.x,dz=player.position.z-girlfriend.position.z,d=Math.hypot(dx,dz);
+   if(d>2.1){const sp=d>7?7.5:4.2;moveWithCollision(girlfriend.position,dx/d*sp*dt,dz/d*sp*dt,.42);
+    girlfriend.rotation.y=angleLerp(girlfriend.rotation.y,Math.atan2(dx,dz),1-Math.exp(-9*dt));
+    gfPhase+=dt*9;animateHuman(girlfriend,gfPhase,.62,false);}
+   else animateHuman(girlfriend,gfPhase,0,false);
+  }else if(inputVector().x||inputVector().y){seatedInterior=null;poseStanding(player);poseStanding(girlfriend);player.position.y=.22;girlfriend.position.y=.22;}
+ }
+ $('romanceVal').textContent=Math.round(enh.romance);
+ // aim mode
+ crosshair.style.display=enh.aim&&mode==='foot'?'block':'none';
+ if(enh.aim&&mode==='foot'){playerHeading=angleLerp(playerHeading,camYaw+Math.PI,1-Math.exp(-14*dt));player.rotation.y=playerHeading;
+  player.userData.armR.rotation.x=-1.45;player.userData.armL.rotation.x=-1.3;}
+ // combo combat feedback
+ enh.comboT-=dt;if(enh.comboT<=0)enh.combo=0;
+ // crash FX particles + smoke from damaged vehicles
+ for(const f of fxPool){if(f.life<=0)continue;f.life-=dt;
+  f.v.y-=f.grav*dt;f.m.position.addScaledVector(f.v,dt);f.m.rotation.x+=f.spin*dt;f.m.rotation.y+=f.spin*.7*dt;
+  if(f.grow)f.m.scale.addScalar(f.grow*dt);
+  f.m.material.opacity=clamp(f.life/f.max,0,1)*.95;if(f.life<=0)f.m.visible=false;}
+ if(mode==='drive'&&carHealth<58&&Math.random()<dt*(carHealth<28?22:9)){
+  const p=playerCar.position.clone();p.y=1.15;spawnFX(p,carHealth<28?0xff6a1f:0x555b66,2,1.2,2.2,.38,-1.4,1.7,2.4);}
+ for(const c of traffic)if((c.health??100)<55&&Math.random()<dt*7){
+  const p=c.mesh.position.clone();p.y=1.1;spawnFX(p,0x555b66,1,1,2,.34,-1.2,1.5,2);}
+ tracerT-=dt;if(tracerT<=0)tracerMat.opacity=0;muzzle.intensity=Math.max(0,muzzle.intensity-dt*420);
+ // traffic AI polish: body roll, indicator-like brake flash, honk if blocked
+ for(const c of traffic){
+  c.mesh.rotation.z=lerp(c.mesh.rotation.z,clamp((c.cruise-c.speed)*.004,-.05,.05),.05);
+  if(c.speed<.4&&wanted>0&&Math.random()<dt*.08)sfx.distantHorn();
+ }
+ // Bajrang Dal foot patrol chase + bust meter + roadblocks
+ const focus=mode==='foot'?player.position:playerCar.position;
+ const focusSpeed=mode==='foot'?(inputVector().x||inputVector().y?6:0):Math.abs(carSpeed);
+ const desiredFoot=wanted===0?0:Math.min(1+wanted,5);
+ while(footPatrol.length<desiredFoot)spawnFootPatrol();
+ let nearestPatrol=1e9;
+ for(let i=footPatrol.length-1;i>=0;i--){const o=footPatrol[i];
+  if(wanted===0&&o.mesh.position.distanceTo(focus)>50){scene.remove(o.mesh);footPatrol.splice(i,1);continue;}
+  if(o.down>0){o.down-=dt;if(o.down<=0){o.hp=4;o.mesh.rotation.x=0;o.mesh.position.y=.22;}continue;}
+  const dx=focus.x-o.mesh.position.x,dz=focus.z-o.mesh.position.z,d=Math.hypot(dx,dz);nearestPatrol=Math.min(nearestPatrol,d);
+  if(d>1.6&&wanted>0){moveWithCollision(o.mesh.position,dx/d*o.speed*dt,dz/d*o.speed*dt,.42);
+   o.mesh.rotation.y=angleLerp(o.mesh.rotation.y,Math.atan2(dx,dz),1-Math.exp(-10*dt));
+   o.phase+=dt*12;animateHuman(o.mesh,o.phase,.95,false);}
+  else animateHuman(o.mesh,o.phase,0,false);
+ }
+ for(const cop of police)nearestPatrol=Math.min(nearestPatrol,cop.mesh.position.distanceTo(focus));
+ if(wanted>=3&&enh.roadblockCd<=0&&mode==='drive'){spawnRoadblock();enh.roadblockCd=26;}
+ for(let i=roadblocks.length-1;i>=0;i--){roadblocks[i].t-=dt;if(roadblocks[i].t<=0){scene.remove(roadblocks[i].g);roadblocks.splice(i,1);}}
+ // hide / escape: park or interior breaks line of sight
+ const hiding=(Math.hypot(focus.x,focus.z)<13)||!!seatedInterior;
+ if(wanted>0&&hiding&&nearestPatrol>18){enh.hideT+=dt;
+  if(enh.hideT>4){enh.hideT=0;wantedHeat=Math.max(0,wantedHeat-1);wanted=Math.ceil(wantedHeat);
+   toast(wanted?'🤫 Hidden… wanted down to '+wanted:'✅ Escaped! GF: “Bach gaye!” 💖');enh.romance=clamp(enh.romance+4,0,100);updateVitals();}
+ }else enh.hideT=0;
+ if(wanted>0&&nearestPatrol<4.6&&focusSpeed<3.2)enh.bust+=dt;else enh.bust=Math.max(0,enh.bust-dt*.65);
+ bustHud.style.display=enh.bust>.08?'block':'none';
+ const bb=document.getElementById('bustBar');if(bb)bb.style.width=clamp(enh.bust/2.4*100,0,100)+'%';
+ if(enh.bust>2.4)caughtByPatrol();
+ // phone job / race / property income
+ if(enh.job){const d=Math.hypot(enh.job.x-focus.x,enh.job.z-focus.z);
+  if(Math.floor(t)!==Math.floor(t-dt))toast('💼 Delivery: '+Math.round(d)+'m');
+  if(d<5){gainMoney(enh.job.reward,'💼 Delivered +$'+enh.job.reward);gainXP(35);enh.job=null;}}
+ if(enh.race){const pt=enh.race.points[enh.race.i],d=Math.hypot(pt.x-focus.x,pt.z-focus.z);
+  if(d<8){enh.race.i++;sfx.coin();toast('🏁 Checkpoint '+enh.race.i+'/4');
+   if(enh.race.i>=4){const secs=Math.round((perfNow-enh.race.start)/1000);gainMoney(220,'🏁 Race won +$220 · '+secs+'s');gainXP(80);enh.race=null;}}}
+ if(enh.properties&&Math.floor(t/30)!==Math.floor((t-dt)/30))gainMoney(enh.properties*18,'🏠 Rent +$'+(enh.properties*18));
+ // character secondary animation: breathing/head look for nearby NPCs
+ for(const n of [...npcs.slice(0,18),...crossers.slice(0,8)]){
+  if(n.down)continue;const u=n.mesh.userData;
+  u.headG.rotation.y=Math.sin(t*.7+n.phase)*.22;u.hips.rotation.z=Math.sin(t*1.4+n.phase)*.025;
+ }
+ // helicopter wash + tilt polish
+ if(mode==='fly'&&playerCar.position.y<9&&Math.random()<dt*18){
+  const p=playerCar.position.clone();p.y=.4;spawnFX(p,0xd8c4a0,3,7,.8,.22,2,.8,.6);}
+}
+
+// ---- Scythe backflip special (procedural, CMU 88_01-inspired shape; no mocap data used) ----
+enh.timeScale=1;enh.hitStop=0;enh.special=null;
+const moonMesh=new THREE.Mesh(new THREE.SphereGeometry(34,32,24),new THREE.MeshBasicMaterial({color:0xf4f7ff,fog:false}));
+moonMesh.position.set(-150,118,-260);scene.add(moonMesh);
+const moonGlow=new THREE.Mesh(new THREE.SphereGeometry(43,32,24),new THREE.MeshBasicMaterial({color:0x9fc4ff,transparent:true,opacity:.16,fog:false}));
+moonGlow.position.copy(moonMesh.position);scene.add(moonGlow);
+const rimLight=new THREE.DirectionalLight(0xbcd6ff,1.15);rimLight.position.set(-80,90,-140);scene.add(rimLight);scene.add(rimLight.target);
+// scythe in right hand
+const scythe=new THREE.Group();scythe.position.set(.48,1.25,.28);scythe.rotation.z=-.5;player.add(scythe);
+cyl(scythe,mat(0x3a2a1c,.8),.045,2.15,0,.35,0);
+const blade=box(scythe,mat(0xdfe8f2,.18,.95),1.35,.16,.045,.62,1.42,0,false);blade.rotation.z=-.42;
+const bladeTip=box(scythe,mat(0xffffff,.12,.95),.55,.1,.04,1.28,1.18,0,false);bladeTip.rotation.z=-1.05;
+scythe.visible=false;
+// cloth sim strips: sash, trouser cuffs, armour plates, hair tail (verlet-lag segments)
+const clothStrips=[];
+function makeCloth(parent,x,y,z,color,n=6,w=.16){
+ const segs=[];for(let i=0;i<n;i++){const m=box(parent,mat(color,.9),w,.22,.035,x,y-i*.2,z,false);segs.push(m);}
+ const strip={segs,parent,base:new THREE.Vector3(x,y,z),vel:0,phase:rand(0,6)};clothStrips.push(strip);return strip;
+}
+makeCloth(player,0,1.02,-.24,0xf97316,7,.34);       // sash
+makeCloth(player,-.16,.28,.02,0x155e75,4,.2);       // trouser cuff L
+makeCloth(player,.16,.28,.02,0x155e75,4,.2);        // trouser cuff R
+makeCloth(player,0,1.55,-.28,0xc9ced6,5,.42);       // back plates
+makeCloth(player,0,2.02,-.22,0x1c120a,5,.18);       // hair tail
+function startScytheSpecial(){
+ if(mode!=='foot'||enh.special||!started)return;
+ enh.special={t:0,dur:1.55,hitDone:false,startYaw:camYaw,startPos:player.position.clone()};
+ scythe.visible=true;toast('🌙 SCYTHE BACKFLIP!');tone(180,.5,'sawtooth',.16,720);noiseBurst(.35,.2,1800);
+}
+addEventListener('keydown',e=>{if(e.code==='KeyX')startScytheSpecial();});
+const _enhUpdate=updateEnhancements;
+updateEnhancements=function(dt,t){
+ _enhUpdate(dt,t);
+ // moon rim follows player
+ const focus=mode==='foot'?player.position:playerCar.position;
+ rimLight.target.position.copy(focus);moonMesh.position.set(focus.x-150,118,focus.z-260);moonGlow.position.copy(moonMesh.position);
+ // cloth simulation (lag + wind + speed)
+ const speedK=mode==='foot'?1:clamp(Math.abs(carSpeed)/18,.4,2);
+ for(const strip of clothStrips){
+  strip.vel=lerp(strip.vel,Math.sin(t*7+strip.phase)*.35*speedK,.12);
+  strip.segs.forEach((m,i)=>{
+   const lag=i*.16;
+   m.position.x=strip.base.x+Math.sin(t*6-strip.phase-lag*4)*.035*i*speedK;
+   m.position.z=strip.base.z-Math.abs(strip.vel)*.05*i-Math.sin(t*5+lag*3)*.025*i;
+   m.rotation.x=strip.vel*.55+Math.sin(t*8-lag*5)*.12*i*.22;
+   m.rotation.z=Math.cos(t*6-lag*4)*.08*i*.25;
+  });
+ }
+ if(!enh.special)return;
+ const sp=enh.special;sp.t+=dt;const k=clamp(sp.t/sp.dur,0,1);
+ // speed ramp: slow under scythe (k .35-.55), fast cut after
+ enh.timeScale=k<.32?1.15:k<.58?.32:k<.78?1.65:1;
+ // orbit camera during special
+ camYaw=sp.startYaw+k*Math.PI*1.25;camPitch=lerp(camPitch,.34,.08);camDist=lerp(camDist,9,.08);
+ // backflip arc + hips/chest/arm/blade follow-through
+ const arc=Math.sin(k*Math.PI);
+ player.position.y=.22+arc*2.35;
+ player.rotation.x=-k*Math.PI*2; // full backflip
+ const u=player.userData;
+ u.hips.rotation.y=Math.sin(k*Math.PI*2)*.55;
+ u.hips.position.y=.98+arc*.12;
+ u.headG.rotation.x=-arc*.5+Math.sin(k*6.28)*.18;
+ u.armR.rotation.x=-2.7+Math.sin(k*Math.PI)*2.9; // scythe sweep
+ u.armR.rotation.z=-.9+Math.cos(k*Math.PI)*.8;
+ u.armL.rotation.x=1.4-arc*2.2;u.armL.rotation.z=.85;
+ scythe.rotation.z=-.5-Math.sin(k*Math.PI)*2.4;scythe.rotation.x=Math.cos(k*Math.PI*2)*.7;
+ // foot planting IK approximation: tuck mid-flip, plant both feet on landing
+ if(k<.72){u.legL.rotation.x=-1.55+arc*.5;u.legR.rotation.x=-.75-arc*.4;u.legL.rotation.z=.28;u.legR.rotation.z=-.28;}
+ else{const plant=(k-.72)/.28;u.legL.rotation.x=lerp(-1.1,-.08,plant);u.legR.rotation.x=lerp(-1.15,.1,plant);
+  u.legL.rotation.z=lerp(.28,.06,plant);u.legR.rotation.z=lerp(-.28,-.06,plant);
+  if(plant>.92&&!sp.landed){sp.landed=true;spawnFX(player.position.clone(),0xd8c4a0,18,3,.7,.16,5,.6,1);noiseBurst(.16,.3,420);camShake=Math.max(camShake,.28);}}
+ // smoke trail
+ if(Math.random()<dt*55){const p=player.position.clone();p.y+=1.1;spawnFX(p,0x9aa7b8,2,1.1,1.15,.3,-.5,1.4,.4);}
+ // steel contact at cut moment
+ if(!sp.hitDone&&k>.52){
+  sp.hitDone=true;let hit=false;
+  const fx=Math.sin(playerHeading),fz=Math.cos(playerHeading);
+  for(const o of [...npcs,...crossers,...footPatrol]){
+   if(o.down>0)continue;const dx=o.mesh.position.x-player.position.x,dz=o.mesh.position.z-player.position.z,d=Math.hypot(dx,dz);
+   if(d<3.1&&(dx*fx+dz*fz)/Math.max(d,.1)>.1){
+    hit=true;o.hp=(o.hp??3)-3;o.flee=7;o.fleeFrom={x:player.position.x,z:player.position.z};showStars(o.mesh);
+    const contact=o.mesh.position.clone();contact.y=1.35;
+    spawnFX(contact,0xffffff,26,7,.55,.07,10,0,5);spawnFX(contact,0xffc93d,22,6,.7,.08,11,0,5); // steel sparks
+    tone(3400,.22,'square',.16,900);noiseBurst(.2,.4,3200);
+    if(o.hp<=0){o.down=6;o.mesh.rotation.x=-Math.PI/2;o.mesh.position.y=.55;}
+    addWanted(.8,'scythe special');break;
+   }
+  }
+  if(hit){enh.hitStop=3;camShake=Math.max(camShake,.5);toast('⚔️ STEEL CONTACT! Hit-stop!');}
+  else{const p=player.position.clone();p.x+=fx*1.6;p.y=1.4;p.z+=fz*1.6;spawnFX(p,0xbfe8f5,12,4,.45,.07,8,0,3);tone(2600,.18,'square',.08,800);}
+ }
+ if(k>=1){enh.special=null;enh.timeScale=1;player.rotation.x=0;player.position.y=.22;poseStanding(player);
+  setTimeout(()=>{if(!enh.special)scythe.visible=false;},900);}
+};
+
+updateGunHud();
+
 // ---------------- main loop ----------------
 let perfNow=performance.now(), lastT=performance.now(), mapTick=0;
 updateHUD();
@@ -2479,7 +3022,7 @@ function animate(){
   requestAnimationFrame(animate);
   const now=performance.now();
   perfNow=now;
-  let dt=Math.min((now-lastT)/1000,0.05);
+  let dt=Math.min((now-lastT)/1000,0.05)*(enh.hitStop>0?0.02:(enh.timeScale||1)); if(enh.hitStop>0)enh.hitStop--;
   lastT=now;
   const t=now/1000;
   const focus=mode==='drive'?playerCar.position:player.position;
@@ -2491,6 +3034,7 @@ function animate(){
     updateMission(dt);
     updateDayCycle(dt,focus);
     updateAmbient(dt,t);
+    updateEnhancements(dt,t);
     mapTick+=dt;
     if(mapTick>0.033){ mapTick=0; drawMinimap(); if(fullMapOpen)drawFullMap(); }
   }else{
