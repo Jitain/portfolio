@@ -122,7 +122,7 @@
 <div class="hud" id="mission">
   <div id="missionTitle">Welcome to Rang Nagar</div>
   <div id="missionDesc">Press Start to begin roaming.</div>
-  <div id="missionMeta"><span id="navArrow">➤</span> <span id="missionDist"></span></div>
+  <div id="storyWhy" style="font-size:12px;color:#ffe27a;font-weight:700;margin-top:2px"></div><div id="sideMission" style="font-size:11.5px;color:#ffd94d;opacity:.85;margin-top:1px"></div><div id="missionMeta"><span id="navArrow">➤</span> <span id="missionDist"></span></div>
 </div>
 
 <div class="hud" id="mapWrap"><div id="mapHead"><span>🗺️ RANG NAGAR</span><span class="live">● LIVE · M MAP</span></div><canvas id="minimap" width="296" height="296"></canvas><div id="mapLegend">▲ you · 🟡 route/mission · 🟠 shops · ⚪ people · 🚗 traffic (green→red = jam) · 🟠 Bajrang Dal patrol</div></div>
@@ -150,11 +150,8 @@
   <div class="panel">
     <h1>रंग नगर · RANG NAGAR</h1>
     <h2>CITY ROAM</h2>
-    <p>Roam a colourful Indian city — burger joints, pizza, coffee, mega mart,
-       cinema, gym and a bat & blaster shop. Walk, steal cars/bikes, fly the helicopter,
-       Enter shops/venues for fighting, racing, cricket, shooting, dance, casino and football mini-games. You are a suave original secret agent: grapple-watch swing (hold C), climb pipes/ladders/trees/ledges, roof parkour, gadgets and pistol. Dodge Bajrang Dal patrol wanted stars, and follow the live navigation map. Follow the golden
-       marker, grab coins, finish missions, level up — and watch the day roll
-       into a neon night.</p>
+    <p><b style="color:#ffe27a">🕵️ STORY: Microfilm Wapas Lao.</b> Tum Agent Rang ho. Neon Syndicate ne sheher ka microfilm chura liya hai — festival se pehle 7 chapters mein clue-by-clue wapas lao: chai informant → rooftop signal → Akhada champion → casino trail → GF ka clue → patrol truce → golden files.</p>
+    <p style="font-size:13.5px">🟣 <b>Purple beam = story objective</b> · 🟡 Golden marker = side mission (paisa/XP) · 🛍️ Shops = chai/health/romance/clues · 🎮 Venues = training + paisa + clues · 🚩 Patrol = wanted stars · 📱 Tab = phone journal/guide</p>
     <div class="keys">
       <div><b>W A S D</b> / <b>←↑↓→</b> move &amp; drive</div>
       <div><b>Shift</b> run &nbsp; <b>Space</b> jump / brake</div>
@@ -163,7 +160,7 @@
       <div><b>F</b> hit / pickup &nbsp; <b>Q</b> weapon &nbsp; <b>B</b> shop / venue</div><div><b>Hold C</b> grapple swing &nbsp; <b>E</b> climb pipe/ladder/tree</div><div><b>Z</b> smoke bomb &nbsp; <b>Y</b> agent vision &nbsp; <b>Tab</b> phone/venues</div><div><b>M</b> full map &nbsp; <b>P</b> pause &nbsp; <b>N</b> mute</div><div><b>E</b> enter / steal any car</div>
       <div>📱 Joystick + buttons on touch screens</div>
     </div>
-    <button class="bigBtn" id="btnStart">▶ START ROAMING</button>
+    <button class="bigBtn" id="btnStart">▶ START CHAPTER 1</button>
   </div>
 </div>
 
@@ -2723,7 +2720,6 @@ addEventListener('keydown',e=>{
  if(e.code==='Tab'){e.preventDefault();if(started)togglePhone();}
  if(e.code==='KeyG')enh.aim=true;
  if(e.code==='KeyT')reloadGun();
- if(e.code==='KeyV'){camDist=camDist>10?7:camDist>6?16:10;toast('📷 Camera distance '+Math.round(camDist));}
  if(e.code==='Digit5'||e.code==='Digit6'){const k=e.code==='Digit5'?'pistol':'rifle',price=k==='pistol'?180:420;
   const {shop,dist}=nearestShop('weapons');if(shop&&dist<6){if(money>=price){money-=price;if(!inventory.includes(k))inventory.push(k);weaponIdx=inventory.indexOf(k);enh.reserve[k]+=WEAPONS[k].mag*2;toast(WEAPONS[k].name+' bought + ammo');}else toast('Need $'+price);}else toast('Go to Bat & Blaster shop, press 5 pistol / 6 rifle');updateHUD();updateVitals();updateGunHud();}
 });
@@ -2991,7 +2987,7 @@ const moonMesh=new THREE.Mesh(new THREE.SphereGeometry(34,32,24),new THREE.MeshB
 moonMesh.position.set(-150,118,-260);scene.add(moonMesh);
 const moonGlow=new THREE.Mesh(new THREE.SphereGeometry(43,32,24),new THREE.MeshBasicMaterial({color:0x9fc4ff,transparent:true,opacity:.16,fog:false}));
 moonGlow.position.copy(moonMesh.position);scene.add(moonGlow);
-const rimLight=new THREE.DirectionalLight(0xbcd6ff,1.15);rimLight.position.set(-80,90,-140);scene.add(rimLight);scene.add(rimLight.target);
+const campaignRim=new THREE.DirectionalLight(0xbcd6ff,1.15);campaignRim.position.set(-80,90,-140);scene.add(campaignRim);scene.add(campaignRim.target);
 // scythe in right hand
 const scythe=new THREE.Group();scythe.position.set(.48,1.25,.28);scythe.rotation.z=-.5;player.add(scythe);
 cyl(scythe,mat(0x3a2a1c,.8),.045,2.15,0,.35,0);
@@ -3020,7 +3016,7 @@ updateEnhancements=function(dt,t){
  _enhUpdate(dt,t);
  // moon rim follows player
  const focus=mode==='foot'?player.position:playerCar.position;
- rimLight.target.position.copy(focus);moonMesh.position.set(focus.x-150,118,focus.z-260);moonGlow.position.copy(moonMesh.position);
+ campaignRim.target.position.copy(focus);moonMesh.position.set(focus.x-150,118,focus.z-260);moonGlow.position.copy(moonMesh.position);
  // cloth simulation (lag + wind + speed)
  const speedK=mode==='foot'?1:clamp(Math.abs(carSpeed)/18,.4,2);
  for(const strip of clothStrips){
@@ -5093,11 +5089,255 @@ function updateCyber(dt,t){
 const _enhUpdateCyber=updateEnhancements;
 updateEnhancements=function(dt,t){_enhUpdateCyber(dt,t);updateCyber(dt,t);};
 
+
+// ================= STORY CAMPAIGN + TUTORIAL + VISUAL OVERHAUL (2026-12-28 QA) =================
+// Why: QA found systems without purpose. Now one clear campaign drives everything:
+// recover the stolen Rang Nagar microfilm from the Neon Syndicate before the festival,
+// chapter by chapter; shops/venues/GF/patrol/secrets each serve that story.
+// Graphics: procedural high-detail (no external assets: single-file hosting has no
+// asset pipeline; CC0 GLTF would need separate hosted files + loader + licence files).
+const CAMPAIGN=[
+ {who:'🕵️ HQ (phone)',line:'Agent Rang, suno. Neon Syndicate ne sheher ka microfilm chura liya hai — har dukaan, har gali ka naksha usi mein hai. Festival se pehle wapas lao, warna Rang Nagar unka ho jayega.',why:'Har chapter ek clue dega. Purple beam = story objective. Golden marker = side mission (paisa/XP).'},
+ {who:'☕ Chai wala (informant)',line:'“Sahab, microfilm Akhada champion ke paas gaya hai. Pehle chhat se signal bhejo, phir ring mein utro.”',why:'Climb pipe/ladder/tree (E paas jaake) ya grapple (hold C) se rooftop pe pahuncho.'},
+ {who:'📡 HQ',line:'Signal mil gaya. Ab Akhada Fight Club jeeto — champion clue dega.',why:'Fight venue training bhi hai, clue bhi. Character choose karo, best of 3 jeeto.'},
+ {who:'🥊 Champion',line:'“Haar gaya… clue Casino mein hai. Wahan syndicate paisa ghumata hai.”',why:'Casino visit = syndicate ke money trail ka saboot. Slots/claw optional paisa hai.'},
+ {who:'🎰 Casino dealer',line:'“Boss ki girlfriend— matlab, tumhari GF — café mein intezaar kar rahi hai. Uske paas aakhri clue hai.”',why:'GF cover bhi hai, dil bhi. Café/Restaurant mein baitho (phone → Enter venue), romance bhi badhega.'},
+ {who:'💖 GF',line:'“Clue ye hai: patrol ko dost banao. Sheher ki madad karo, phir koi tumhe nahi rokega.”',why:'Dynamic city event help karo = reputation + patrol truce. Wanted stars phir kam pareshan karenge.'},
+ {who:'🚩 Patrol leader',line:'“Agent sahab, aaj se tum sheher ke dost ho. Microfilm ke tukde chhaton par chhupe hain — golden files.”',why:'3 rooftop golden files = microfilm complete. Grapple/climb mastery ka final test.'},
+ {who:'🏆 HQ',line:'Microfilm wapas! Rang Nagar bach gaya. Ab sheher tumhara hai — free roam, venues, jobs, races sab khula hai.',why:'Campaign complete. Side missions + venues + secrets ab bhi rewards denge.'},
+];
+const SYSTEM_WHY=[
+ ['🕵️ Story (purple beam)','Main campaign — microfilm wapas lao'],
+ ['🟡 Side missions (golden)','Paisa + XP — gear, gaadi, property ke liye'],
+ ['🛍️ Shops (B)','Chai=energy, khana=health, flowers=romance, tips=clues'],
+ ['🎮 Venues','Fight/race/cricket/etc — training + paisa + story clues'],
+ ['💖 GF','Romance meter; date, ride, story clue'],
+ ['🚩 Bajrang Dal patrol','Wanted stars — crime/steal/gun se badhte hain, hide/escape karo'],
+ ['🪙 Coins / jobs / races','Cash economy — weapons, outfit, garage, property'],
+ ['📁 Golden files (roofs)','Gadget upgrades — grapple range, smoke bombs'],
+ ['📱 Phone (Tab)','Journal, map nav, jobs, venues — sab ek jagah'],
+];
+// --- dialogue card (letterbox story beats, pauses game) ---
+const storyCard=enhEl('storyCard',`<div style="width:min(620px,94vw);background:linear-gradient(160deg,rgba(16,22,46,.97),rgba(8,10,24,.97));border:2px solid #c084fc;border-radius:22px;padding:22px;box-shadow:0 30px 90px #000;text-align:left">
+<div id="storyCardWho" style="font-weight:950;color:#c084fc;font-size:15px;letter-spacing:.06em"></div>
+<div id="storyCardLine" style="font-size:clamp(17px,3.4vw,21px);font-weight:750;line-height:1.45;margin:8px 0"></div>
+<div id="storyCardWhy" style="color:#ffe27a;font-weight:800;font-size:14.5px;line-height:1.45"></div>
+<div id="storyCardObj" style="color:#9fd8ff;font-weight:900;margin-top:10px"></div>
+<button id="storyCardBtn" style="margin-top:16px;background:linear-gradient(135deg,#a855f7,#ff5e7a);border:none;color:#fff;font-size:17px;font-weight:950;padding:13px 34px;border-radius:99px;cursor:pointer">▶ SAMAJH GAYA — CHALO</button></div>`,
+'position:fixed;inset:0;z-index:45;display:none;align-items:flex-end;justify-content:center;background:linear-gradient(rgba(0,0,0,.55) 0 12%,transparent 30%,transparent 62%,rgba(0,0,0,.6));padding:18px 14px calc(26px + env(safe-area-inset-bottom))');
+let storyCardOpen=false;
+function showStoryBeat(idx){
+  const beat=CAMPAIGN[clamp(idx,0,CAMPAIGN.length-1)];if(!beat)return;
+  const ch=STORY[storyIdx];
+  $('storyCardWho').textContent=beat.who+(ch?'  ·  '+ch.title:'  ·  FINALE');
+  $('storyCardLine').textContent=beat.line;
+  $('storyCardWhy').textContent='🎯 Kyun: '+beat.why;
+  $('storyCardObj').textContent=ch?('📌 Objective: '+ch.label+'  ·  Reward $'+ch.reward):'📌 Free roam — sheher tumhara hai';
+  storyCard.style.display='flex';storyCardOpen=true;paused=true;
+}
+$('storyCardBtn').addEventListener('click',()=>{
+  storyCard.style.display='none';storyCardOpen=false;paused=false;
+  if(STORY[storyIdx]&&storyTarget)setNavTarget(storyTarget.x,storyTarget.z,STORY[storyIdx].title);
+  startTutorial();
+});
+// --- tutorial: 5 steps, contextual, skippable by doing ---
+const tutorial=enhEl('tutorialChip','','position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:24;background:rgba(10,14,28,.88);border:1.5px solid #37e0a0;border-radius:99px;padding:10px 20px;font-weight:900;font-size:14.5px;display:none;pointer-events:none;max-width:94vw;text-align:center;box-shadow:0 12px 34px #000');
+const TUT=[
+ {txt:'🎓 1/5 · WASD / joystick se chalo',done:()=>Math.hypot(inputVector().x,inputVector().y)>.2},
+ {txt:'🎓 2/5 · Mouse drag / swipe se camera ghumao',done:()=>Math.abs(camYaw-tutYaw0)>.35},
+ {txt:'🎓 3/5 · Purple beam follow karo — Chai Adda informant',done:()=>storyIdx>0||(storyTarget&&Math.hypot(storyTarget.x-player.position.x,storyTarget.z-player.position.z)<9)},
+ {txt:'🎓 4/5 · Shop ke paas B dabao — andar jao, chai piyo',done:()=>venueMode==='shop'||storyIdx>0},
+ {txt:'🎓 5/5 · Tab = phone journal · M = map · E = gaadi/climb',done:()=>phone.style.display==='flex'||fullMapOpen},
+];
+let tutStep=-1,tutYaw0=0,tutDone=false;
+try{tutDone=localStorage.getItem('rangTutDone')==='1';}catch(e){}
+function startTutorial(){if(tutDone||tutStep>=0)return;tutStep=0;tutYaw0=camYaw;tutorial.style.display='block';tutorial.textContent=TUT[0].txt;}
+function updateTutorial(){
+  if(tutStep<0||tutStep>=TUT.length)return;
+  if(TUT[tutStep].done()){
+    tutStep++;sfx.coin();
+    if(tutStep>=TUT.length){tutStep=-1;tutorial.style.display='none';tutDone=true;
+      try{localStorage.setItem('rangTutDone','1');}catch(e){}
+      toast('🎓 Tutorial complete! Purple beam = story, golden = side mission');}
+    else{tutYaw0=camYaw;tutorial.textContent=TUT[tutStep].txt;}
+  }
+}
+// --- campaign wiring: guard double-advance, dialogue after each chapter, fix soft-locks ---
+let storyAdvancing=false;
+const _advanceStory=advanceStory;
+advanceStory=function(why){
+  if(storyAdvancing||!STORY[storyIdx])return;storyAdvancing=true;
+  const finished=storyIdx;
+  _advanceStory(why);
+  // soft-lock fixes for the next chapter
+  const next=STORY[storyIdx];
+  if(next?.event&&!cityEvent)spawnCityEvent();              // Ch6: event now, not in ~1 min
+  if(next?.secrets&&living.secretsFound>=3){storyAdvancing=false;advanceStory('Golden files pehle se mile hue the.');return;}
+  const showWhenFree=()=>{if(venueMode){setTimeout(showWhenFree,700);return;}storyAdvancing=false;if(started)showStoryBeat(finished+1);};setTimeout(showWhenFree,900);
+};
+const _enterVenue=enterVenue;
+enterVenue=function(v){
+  _enterVenue(v);
+  const ch=STORY[storyIdx];
+  if(ch?.venue===v.kind&&v.kind==='casino')setTimeout(()=>advanceStory('Casino money-trail ka saboot mila.'),600); // Ch4 is a visit, not a win
+};
+// phone journal: story button now shows full campaign + why each system exists
+{
+  const grid=phone.querySelector('div div');
+  if(grid){const b=document.createElement('button');b.dataset.phone='journal';b.textContent='📖 Campaign journal / guide';
+    b.style.cssText='padding:13px;border-radius:14px;border:1px solid #ffffff33;background:#581c87;color:white;font-weight:800';grid.appendChild(b);}
+  phone.addEventListener('click',e=>{
+    if(e.target.dataset?.phone!=='journal')return;
+    togglePhone(false);
+    const ch=STORY[storyIdx];
+    $('storyCardWho').textContent='📖 CAMPAIGN — Microfilm Wapas Lao';
+    $('storyCardLine').textContent=STORY.map((c,i)=>(i<storyIdx?'✅ ':i===storyIdx?'▶ ':'🔒 ')+c.title).join('  ·  ');
+    $('storyCardWhy').innerHTML=SYSTEM_WHY.map(s=>s[0]+': '+s[1]).join('<br>');
+    $('storyCardObj').textContent=ch?('📌 Abhi: '+ch.label):'📌 Campaign complete — free roam';
+    storyCard.style.display='flex';storyCardOpen=true;paused=true;
+  });
+}
+// start: intro beat instead of unexplained roaming
+$('btnStart').addEventListener('click',()=>{setTimeout(()=>showStoryBeat(storyIdx),350);});
+// --- HUD guidance: story objective is primary, side mission secondary, with why + distance ---
+function updateObjectiveHUD(){
+  if(!started||storyCardOpen)return;
+  const ch=STORY[storyIdx];
+  if(ch&&storyTarget){
+    const focus=mode==='foot'?player.position:playerCar.position;
+    const dx=storyTarget.x-focus.x,dz=storyTarget.z-focus.z,dist=Math.hypot(dx,dz);
+    $('missionTitle').textContent='🕵️ '+ch.title;
+    $('missionDesc').textContent='📌 '+ch.label;
+    const why=$('storyWhy');if(why)why.textContent='🎯 '+CAMPAIGN[storyIdx].why;
+    const side=$('sideMission');if(side)side.textContent=mission?('🟡 Side: '+mission.title+' — '+mission.desc):'';
+    $('missionDist').textContent=Math.round(dist)+' m · reward $'+ch.reward;
+    const rel=Math.atan2(dx,dz)-camYaw-Math.PI;
+    $('navArrow').style.transform='rotate('+(-rel*180/Math.PI-90)+'deg)';
+    $('navArrow').style.color='#c084fc';
+  }else{
+    const why=$('storyWhy');if(why)why.textContent='🏆 Campaign complete — free roam, venues, jobs, secrets';
+    const side=$('sideMission');if(side)side.textContent='';
+    $('navArrow').style.color='#ffd94d';
+  }
+}
+// ================= VISUAL OVERHAUL =================
+// post-processing feel: warm/teal grade + vignette + animated grain (CSS/canvas, no composer cost)
+const grade=enhEl('gradeOverlay','','position:fixed;inset:0;z-index:6;pointer-events:none;background:linear-gradient(180deg,rgba(255,170,80,.10),transparent 34%,transparent 68%,rgba(10,40,70,.20)),radial-gradient(ellipse at center,transparent 52%,rgba(4,6,20,.5) 100%);mix-blend-mode:soft-light');
+const grain=document.createElement('canvas');grain.width=grain.height=128;
+grain.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:7;pointer-events:none;opacity:.055;mix-blend-mode:overlay';
+document.body.appendChild(grain);
+const grainCtx=grain.getContext('2d');let grainTick=0;
+function drawGrain(){const img=grainCtx.createImageData(128,128);for(let i=0;i<img.data.length;i+=4){const v=Math.random()*255;img.data[i]=img.data[i+1]=img.data[i+2]=v;img.data[i+3]=255;}grainCtx.putImageData(img,0,0);}
+// sharper shadows + richer light
+sun.shadow.mapSize.set(4096,4096);
+sun.shadow.camera.left=-58;sun.shadow.camera.right=58;sun.shadow.camera.top=58;sun.shadow.camera.bottom=-58;
+sun.shadow.camera.updateProjectionMatrix();sun.shadow.radius=2;sun.shadow.normalBias=.025;
+hemi.intensity=Math.max(hemi.intensity,1.05);
+const rim2Light=new THREE.DirectionalLight(0xffd9a0,.85);scene.add(rim2Light);scene.add(rim2Light.target);
+const heroGlow=new THREE.PointLight(0xffe2b8,10,13,1.6);scene.add(heroGlow);
+// contact blob shadows ground every character (fake AO)
+const blobTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
+  const gr=g.createRadialGradient(64,64,4,64,64,62);gr.addColorStop(0,'rgba(0,0,0,.5)');gr.addColorStop(.65,'rgba(0,0,0,.28)');gr.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=gr;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c);})();
+const blobMat=new THREE.MeshBasicMaterial({map:blobTex,transparent:true,depthWrite:false});
+const contactBlobs=[];
+function addContactBlob(obj,r){const m=new THREE.Mesh(GEO.plane,blobMat);m.rotation.x=-Math.PI/2;m.scale.set(r*2,r*2,1);m.position.y=.04;m.renderOrder=1;scene.add(m);contactBlobs.push({obj,m});}
+addContactBlob(player,.75);addContactBlob(girlfriend,.7);
+for(const n of npcs)addContactBlob(n.mesh,.65);
+// building AO skirts + parapet caps + rooftop clutter (dishes, tanks, boxes)
+{
+  const aoMat=new THREE.MeshBasicMaterial({map:blobTex,transparent:true,depthWrite:false,opacity:.8});
+  for(const b of BUILDINGS){
+    const ao=new THREE.Mesh(GEO.plane,aoMat);ao.rotation.x=-Math.PI/2;
+    ao.scale.set((b.w||14)*1.5,(b.d||14)*1.5,1);ao.position.set(b.x,.035,b.z);ao.renderOrder=1;city.add(ao);
+    if(b.h>7){ // parapet + dish + tank on taller roofs
+      box(city,mat(0xe8e0d0,.9),(b.w||14)+.5,.55,(b.d||14)+.5,b.x,b.h+.25,b.z,false);
+      const dish=new THREE.Mesh(GEO.sphere,mat(0xd8dde6,.5,.4));
+      dish.scale.set(1.5,.5,1.5);dish.position.set(b.x+rand(-3,3),b.h+.8,b.z+rand(-3,3));dish.rotation.x=-.7;city.add(dish);
+      cyl(city,mat(0x22262e,.85),1.05,1.7,b.x+rand(-3.5,3.5),b.h+1.35,b.z+rand(-3.5,3.5));
+    }
+  }
+}
+// street detail: manholes, drain grates, reflective road studs, overhead wires
+{
+  const mhTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
+    g.fillStyle='#2c2f36';g.beginPath();g.arc(64,64,60,0,7);g.fill();
+    g.strokeStyle='#565b66';g.lineWidth=5;for(const r of[52,38,24]){g.beginPath();g.arc(64,64,r,0,7);g.stroke();}
+    g.fillStyle='#454a55';for(let i=0;i<12;i++){const a=i/12*6.283;g.fillRect(60+Math.cos(a)*45,60+Math.sin(a)*45,8,8);}
+    const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;})();
+  const mhMat=new THREE.MeshStandardMaterial({map:mhTex,roughness:.7,metalness:.45,transparent:true});
+  const studGeo=new THREE.SphereGeometry(.09,8,6);
+  const studMat=new THREE.MeshBasicMaterial({color:0xffe9a8});
+  const studs=[];
+  for(const r of ROADS)for(let a=-132;a<=132;a+=12){
+    if(Math.random()<.55){const mh=new THREE.Mesh(GEO.plane,mhMat);mh.rotation.x=-Math.PI/2;mh.rotation.z=rand(0,6.28);
+      mh.scale.set(1.15,1.15,1);mh.position.set(r+rand(-3.5,3.5),.03,a+rand(-3,3));mh.receiveShadow=true;city.add(mh);}
+    studs.push([r,a],[a,r]);
+  }
+  const studMesh=new THREE.InstancedMesh(studGeo,studMat,studs.length);
+  const dummy=new THREE.Object3D();
+  studs.forEach((s,i)=>{dummy.position.set(s[0],.07,s[1]);dummy.updateMatrix();studMesh.setMatrixAt(i,dummy.matrix);});
+  city.add(studMesh);
+  // sagging overhead wires along two avenues (catenary-ish curves)
+  const wireMat=new THREE.LineBasicMaterial({color:0x14161c,transparent:true,opacity:.75});
+  for(const r of[-20,20])for(let a=-100;a<100;a+=20)for(const side of[-8.8,8.8]){
+    const pts=[];for(let i=0;i<=10;i++){const t=i/10;pts.push(new THREE.Vector3(r+side,6.4-Math.sin(t*Math.PI)*.85,a+t*20));}
+    city.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),wireMat));
+    const pts2=pts.map(p=>new THREE.Vector3(p.x,p.y-.35,p.z));
+    city.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts2),wireMat));
+  }
+  // grass tufts + flower colour in the park
+  const tuftGeo=new THREE.ConeGeometry(.16,.55,5);
+  const tuftMat=mat(0x2f9e44,.95);
+  const tufts=new THREE.InstancedMesh(tuftGeo,tuftMat,420);
+  for(let i=0;i<420;i++){dummy.position.set(rand(-12,12),.45,rand(-12,12));dummy.rotation.set(rand(-.2,.2),rand(0,6.28),rand(-.2,.2));
+    const s=rand(.7,1.7);dummy.scale.set(s,s,s);dummy.updateMatrix();tufts.setMatrixAt(i,dummy.matrix);}
+  dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);city.add(tufts);
+}
+// vehicle detail pass: plates, chrome, glow (parked + traffic + own car)
+{
+  const plateTex=(()=>{const c=document.createElement('canvas');c.width=128;c.height=32;const g=c.getContext('2d');
+    g.fillStyle='#f5f2e4';g.fillRect(0,0,128,32);g.fillStyle='#1d4ed8';g.fillRect(0,0,16,32);
+    g.fillStyle='#14161c';g.font='bold 19px Arial';g.fillText('RN·'+randi(1000,9999),22,23);
+    const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;})();
+  const plateMat=new THREE.MeshBasicMaterial({map:plateTex});
+  const seen=new Set();
+  const detailCar=mesh=>{
+    if(!mesh||seen.has(mesh))return;seen.add(mesh);
+    const plate=new THREE.Mesh(GEO.plane,plateMat);plate.scale.set(.72,.18,1);
+    plate.position.set(0,.52,-2.06);plate.rotation.y=Math.PI;mesh.add(plate);
+    const plate2=plate.clone();plate2.position.z=2.06;plate2.rotation.y=0;mesh.add(plate2);
+    box(mesh,mat(0xd8dde6,.25,.9),1.7,.07,.06,0,.78,2.04,false);   // chrome grille bar
+    box(mesh,mat(0xd8dde6,.25,.9),1.7,.07,.06,0,.78,-2.04,false);
+  };
+  detailCar(ownCar);
+  for(const v of parkedVehicles)detailCar(v.mesh);
+  for(const c of traffic)detailCar(c.mesh);
+}
+// richer facade grime/contrast via material tweak (textures already procedural)
+for(const m of facadeMats){m.roughness=.78;if(m.map)m.map.anisotropy=8;m.bumpScale=.05;}
+renderer.toneMappingExposure=1.22;
+// per-frame: objective HUD, tutorial, contactBlobs, rim/hero light, grain
+const _enhUpdateCampaign=updateEnhancements;
+updateEnhancements=function(dt,t){
+  _enhUpdateCampaign(dt,t);
+  updateObjectiveHUD();updateTutorial();
+  const focus=mode==='foot'?player.position:playerCar.position;
+  for(const b of contactBlobs){const p=b.obj.position;b.m.position.set(p.x,.04,p.z);
+    b.m.material.opacity=1;b.m.visible=p.y<3;}
+  rim2Light.position.set(focus.x-Math.sin(camYaw)*40,26,focus.z-Math.cos(camYaw)*40);
+  rim2Light.target.position.copy(focus);
+  heroGlow.position.set(focus.x,focus.y+3.2,focus.z);
+  heroGlow.intensity=(timeOfDay>17.5||timeOfDay<6.5)?16:6;
+  grainTick+=dt;if(grainTick>.12){grainTick=0;drawGrain();}
+};
+window.__rangCampaign={CAMPAIGN,SYSTEM_WHY,showStoryBeat,startTutorial,get tutStep(){return tutStep;},updateObjectiveHUD};
+
 // test hooks (headless verification)
 window.__rangTest={VENUES,FIGHTERS,BUILDINGS,climbables,secrets,STORY,agentState,reputation,living,player,camera,keys,miniKeys,shopSpots,updateAgent,updateVenue,updateLiving,updateCamera,fighterAttack,miniKey,miniPointerDown,openShopInterior,
   groundHeightAt,findGrappleAnchor,fireGrapple,releaseGrapple,startClimb,enterVenue,startCanvasGame,
   openFightSelect,startFight,exitVenue,spawnCityEvent,setWeather,setFestival,
-  gotham,updateGotham,cyber,updateCyber,get venueMode(){return venueMode;},get fightState(){return fightState;},get mini(){return mini;}};
+  gotham,updateGotham,cyber,updateCyber,CAMPAIGN,SYSTEM_WHY,showStoryBeat,get storyIdx(){return storyIdx;},get venueMode(){return venueMode;},get fightState(){return fightState;},get mini(){return mini;}};
 
 // ---------------- main loop ----------------
 let perfNow=performance.now(), lastT=performance.now(), mapTick=0;
