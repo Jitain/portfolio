@@ -148,10 +148,10 @@
 
 <div class="overlay" id="startOverlay">
   <div class="panel">
-    <h1>रंग नगर · RANG NAGAR</h1>
+    <h1>RANG NAGAR</h1>
     <h2>CITY ROAM</h2>
-    <p><b style="color:#ffe27a">🕵️ STORY: Microfilm Wapas Lao.</b> Tum Agent Rang ho. Neon Syndicate ne sheher ka microfilm chura liya hai — festival se pehle 7 chapters mein clue-by-clue wapas lao: chai informant → rooftop signal → Akhada champion → casino trail → GF ka clue → patrol truce → golden files.</p>
-    <p style="font-size:13.5px">🟣 <b>Purple beam = story objective</b> · 🟡 Golden marker = side mission (paisa/XP) · 🛍️ Shops = chai/health/romance/clues · 🎮 Venues = training + paisa + clues · 🚩 Patrol = wanted stars · 📱 Tab = phone journal/guide</p>
+    <p><b style="color:#ffe27a">🕵️ STORY: Recover the Microfilm.</b> You are Agent Rang. The Neon Syndicate has stolen the city microfilm — recover it clue by clue across 7 chapters before the festival: tea-stall informant → rooftop signal → fight-club champion → casino trail → girlfriend's clue → patrol truce → golden files.</p>
+    <p style="font-size:13.5px">🟣 <b>Purple beam = story objective</b> · 🟡 Golden marker = side mission (money/XP) · 🛍️ Shops = tea/health/romance/clues · 🎮 Venues = training + money + clues · 🚩 Patrol = wanted stars · 📱 Tab = phone journal/guide</p>
     <div class="keys">
       <div><b>W A S D</b> / <b>←↑↓→</b> move &amp; drive</div>
       <div><b>Shift</b> run &nbsp; <b>Space</b> jump / brake</div>
@@ -178,6 +178,11 @@
 <script type="module">
 import * as THREE from 'three';
 import {Reflector} from 'three/addons/objects/Reflector.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 
 /* ================================================================
    RANG NAGAR — CITY ROAM
@@ -448,26 +453,26 @@ const FACADES=[ // saturated Indian-city palette: turquoise, marigold, coral, pi
 const ROOF_MATS=[0xb4532a,0x0f766e,0x7c3a2d,0x33566e,0x8a5a2b].map(c=>mat(c,0.98));
 const roofMat=ROOF_MATS[0];
 
-// original Hindi/English shop signs (generic trade names, no real brands)
+// original English shop signs (generic trade names, no real brands)
 const SHOP_TYPES=[
- ['🥊','fight','#7f1d1d','अखाड़ा · AKHADA FIGHT CLUB'],['🏁','racing','#111827','स्पीड ट्रैक · SPEED TRACK'],
- ['🏏','cricket','#14532d','क्रिकेट मैदान · CRICKET GROUND'],['🎯','shooting','#334155','निशाना रेंज · NISHAANA RANGE'],
- ['💃','dance','#be185d','ताल स्टूडियो · TAAL DANCE STUDIO'],['🎰','casino','#581c87','रंग कैसीनो · RANG CASINO ARCADE'],
- ['⚽','football','#166534','फुटबॉल अड्डा · FOOTBALL ADDA'],
- ['🍔','food','#b91c1c','बर्गर जंक्शन · BURGER JUNCTION'],['🍕','food','#c2410c','पिज़्ज़ा प्लाज़ा · PIZZA PLAZA'],
- ['☕','cafe','#7c2d12','कॉफ़ी कॉर्नर · COFFEE CORNER'],['🛒','mart','#15803d','मेगा मार्ट · MEGA MART'],
- ['👕','fashion','#be185d','फ़ैशन स्ट्रीट · FASHION STREET'],['📱','mobile','#1d4ed8','मोबाइल हब · MOBILE HUB'],
- ['💊','pharmacy','#0f766e','फ़ार्मेसी प्लस · PHARMACY PLUS'],['🎬','cinema','#7e22ce','सिनेमा सिटी · CINEMA CITY'],
- ['🏋️','gym','#334155','फ़िटनेस ज़ोन · FITNESS ZONE'],['🍦','food','#db2777','आइसक्रीम पार्लर · ICE CREAM PARLOUR'],
- ['💎','jewellery','#b45309','ज्वेलरी हाउस · JEWELLERY HOUSE'],['📺','electronics','#0369a1','इलेक्ट्रॉनिक्स वर्ल्ड · ELECTRONICS WORLD'],
- ['🏏','weapons','#14532d','बैट एंड ब्लास्टर · BAT & BLASTER'],['🍵','cafe','#b91c1c','चाय अड्डा · CHAI ADDA'],
- ['🛍️','mart','#0f766e','शर्मा किराना · SHARMA KIRANA'],['🏨','hotel','#7e22ce','होटल रंग · HOTEL RANG'],
- ['🛺','auto','#15803d','ऑटो पॉइंट · AUTO POINT'],['🍬','food','#db2777','मिठास · MITHAAS SWEETS'],
- ['🍽️','food','#c2410c','ढाबा · DHABA 24×7'],['📚','books','#1d4ed8','किताब घर · KITAAB GHAR'],
- ['🚲','cycle','#0369a1','साइकिल दुकान · CYCLE DUKAN'],['🥘','food','#b45309','नाश्ता पॉइंट · NASHTA POINT'],
- ['👟','fashion','#7c2d12','जूता घर · JOOTA GHAR'],['🥛','cafe','#0ea5a5','लस्सी घर · LASSI GHAR'],
- ['🥐','food','#b45309','बेकरी · CITY BAKERY'],['✂️','salon','#be185d','सैलून · STYLE SALOON'],
- ['🏦','bank','#14532d','रंग बैंक · RANG BANK ATM'],['⛽','fuel','#b91c1c','पेट्रोल पंप · FUEL POINT'],
+ ['🥊','fight','#7f1d1d','FIGHT CLUB ARENA'],['🏁','racing','#111827','SPEED TRACK'],
+ ['🏏','cricket','#14532d','CRICKET GROUND'],['🎯','shooting','#334155','TARGET RANGE'],
+ ['💃','dance','#be185d','RHYTHM DANCE STUDIO'],['🎰','casino','#581c87','RANG CASINO ARCADE'],
+ ['⚽','football','#166534','FOOTBALL ARENA'],
+ ['🍔','food','#b91c1c','BURGER JUNCTION'],['🍕','food','#c2410c','PIZZA PLAZA'],
+ ['☕','cafe','#7c2d12','COFFEE CORNER'],['🛒','mart','#15803d','MEGA MART'],
+ ['👕','fashion','#be185d','FASHION STREET'],['📱','mobile','#1d4ed8','MOBILE HUB'],
+ ['💊','pharmacy','#0f766e','PHARMACY PLUS'],['🎬','cinema','#7e22ce','CINEMA CITY'],
+ ['🏋️','gym','#334155','FITNESS ZONE'],['🍦','food','#db2777','ICE CREAM PARLOUR'],
+ ['💎','jewellery','#b45309','JEWELLERY HOUSE'],['📺','electronics','#0369a1','ELECTRONICS WORLD'],
+ ['🏏','weapons','#14532d','BAT & BLASTER'],['🍵','cafe','#b91c1c','TEA HOUSE'],
+ ['🛍️','mart','#0f766e','SHARMA GROCERIES'],['🏨','hotel','#7e22ce','HOTEL RANG'],
+ ['🛺','auto','#15803d','AUTO POINT'],['🍬','food','#db2777','SWEET TREATS'],
+ ['🍽️','food','#c2410c','ROADSIDE DINER 24×7'],['📚','books','#1d4ed8','BOOK HOUSE'],
+ ['🚲','cycle','#0369a1','CYCLE SHOP'],['🥘','food','#b45309','BREAKFAST POINT'],
+ ['👟','fashion','#7c2d12','SHOE HOUSE'],['🥛','cafe','#0ea5a5','YOGURT DRINK HOUSE'],
+ ['🥐','food','#b45309','CITY BAKERY'],['✂️','salon','#be185d','STYLE SALON'],
+ ['🏦','bank','#14532d','RANG BANK ATM'],['⛽','fuel','#b91c1c','FUEL POINT'],
 ];
 const SHOP_NAMES=SHOP_TYPES.map(x=>x[3]);
 const shopSpots=[];   // {x,z,name} for missions / flavour
@@ -488,9 +493,9 @@ function signTexture(text,bg,fg){
   g.strokeStyle=fg; g.lineWidth=4; g.strokeRect(10,24,748,80);
   g.fillStyle=fg; g.textAlign='center'; g.textBaseline='middle';
   let size=52;
-  g.font='900 '+size+'px "Segoe UI","Noto Sans Devanagari",Arial,sans-serif';
+  g.font='900 '+size+'px "Segoe UI",Arial,sans-serif';
   while(g.measureText(text).width>716&&size>20){
-    size-=3; g.font='900 '+size+'px "Segoe UI","Noto Sans Devanagari",Arial,sans-serif';
+    size-=3; g.font='900 '+size+'px "Segoe UI",Arial,sans-serif';
   }
   g.shadowColor='rgba(0,0,0,0.55)'; g.shadowBlur=5; g.shadowOffsetY=3;
   g.fillText(text,384,66);
@@ -521,7 +526,7 @@ function addShopfront(bx,bz,bw,bd,face){ // face: 0=+z 1=-z 2=+x 3=-x
   if(shopCat==='cafe'||shopCat==='food'){for(const tx of[-winW/4,winW/4]){cyl(grp,mat(0xffffff,.6),.55,.08,tx,1.02,.62,false);cyl(grp,mat(0x3a2e28,.8),.07,.95,tx,.52,.62,false);box(grp,mat(0xe63946,.8),.45,.5,.45,tx-.75,.45,.62,false);box(grp,mat(0x2470c9,.8),.45,.5,.45,tx+.75,.45,.62,false);}}
   if(shopCat==='fashion'){for(let i=0;i<6;i++){const cl=box(grp,mat(pick([0xff5e7a,0x37b6ff,0xffd94d,0x37e0a0]),.9),.5,.95,.08,-winW/2+1.1+i*(winW-2.2)/5,1.65,.18,false);cl.rotation.z=rand(-.06,.06);}cyl(grp,mat(0xc9ced6,.35,.8),.04,winW-1,0,2.18,.18,false).rotation.z=Math.PI/2;}
   if(shopCat==='pharmacy'){box(grp,mat(0xffffff,.5),.28,1.0,.08,winW/2-1,2.05,.2,false);box(grp,mat(0xffffff,.5),1.0,.28,.08,winW/2-1,2.05,.2,false);}
-  if(shopCat==='cinema'){for(let i=0;i<3;i++){const po=new THREE.Mesh(GEO.plane,new THREE.MeshBasicMaterial({map:signTexture(pick(['धमाका!','रंगीन रात','हीरो नंबर 1']),'#1e1b4b','#ffd94d')}));po.scale.set(1.25,1.7,1);po.position.set(-2+i*2,1.85,.22);grp.add(po);}}
+  if(shopCat==='cinema'){for(let i=0;i<3;i++){const po=new THREE.Mesh(GEO.plane,new THREE.MeshBasicMaterial({map:signTexture(pick(['EXPLOSION!','COLOURFUL NIGHT','HERO NUMBER 1']),'#1e1b4b','#ffd94d')}));po.scale.set(1.25,1.7,1);po.position.set(-2+i*2,1.85,.22);grp.add(po);}}
   if(shopCat==='weapons'){for(let i=0;i<4;i++){const bat=box(grp,mat(0xd8a85c,.75),.22,1.55,.1,-1.8+i*1.15,1.55,.22,false);bat.rotation.z=.35;}box(grp,mat(0x37b6ff,.5),1.15,.38,.28,1.9,1.05,.25,false);}
   if(shopCat==='bank'){box(grp,mat(0x14532d,.6),1.15,1.8,.45,winW/2-1.2,1.15,.35);box(grp,mat(0xbfe8f5,.25,.4),.75,.55,.06,winW/2-1.2,1.62,.6,false);}
   const iconSign=new THREE.Mesh(GEO.plane,new THREE.MeshBasicMaterial({map:signTexture(shopIcon,hue,'#ffffff'),transparent:true}));
@@ -820,7 +825,7 @@ const lightMats={
   cyl(bs,mat(0x3c4249,0.6,0.5),0.09,2.75,-2.15,1.37,0.7);
   cyl(bs,mat(0x3c4249,0.6,0.5),0.09,2.75,2.15,1.37,0.7);  addCollider(12.6,-40,1.0,2.4);
   // billboards on two rooftops facing the park
-  const bbTexts=[['चाय पियो! CHAI PIYO!','#14532d','#ffe9b0'],['रंग नगर RANG NAGAR','#123a5c','#ffd94d']];
+  const bbTexts=[['DRINK TEA!','#14532d','#ffe9b0'],['RANG NAGAR','#123a5c','#ffd94d']];
   bbTexts.forEach(([txt,bg,fg],i)=>{
     const bx=i===0?-15.5:15.5, bz=i===0?-15.5:15.5;
     const board=new THREE.Mesh(GEO.plane,new THREE.MeshBasicMaterial({map:signTexture(txt,bg,fg),side:THREE.DoubleSide}));
@@ -831,9 +836,9 @@ const lightMats={
   });
 }
 
-// ---------------- market stalls, chai cart, gateway, bunting ----------------
+// ---------------- market stalls, tea cart, gateway, bunting ----------------
 {
-  const stallSigns=['चाट · CHAAT','फल · FRUIT','चाय · CHAI','फूल · PHOOL','जूस · JUICE','मिठाई · MITHAI'];
+  const stallSigns=['SNACKS','FRUIT','TEA','FLOWERS','JUICE','SWEETS'];
   function stall(x,z,rot,idx){
     const g=new THREE.Group(); g.position.set(x,0.22,z); g.rotation.y=rot; city.add(g);
     const canopyA=mat(pick([0xe63946,0xf28c1e,0x0ea5a5,0x9b4fd9,0x2a9d5c]),0.85);
@@ -864,7 +869,7 @@ const lightMats={
   }
   stall(-9.5,12.1,0,0); stall(-5.8,12.1,0,1); stall(5.8,12.1,0,2); stall(9.5,12.1,0,3);
   stall(12.1,-6,-Math.PI/2,4); stall(-12.1,6,Math.PI/2,5);
-  // chai cart with big kettle + umbrella, east park path
+  // tea cart with big kettle + umbrella, east park path
   const cart=new THREE.Group(); cart.position.set(11.6,0.22,5.5); cart.rotation.y=-Math.PI/2; city.add(cart);
   box(cart,mat(0x0f766e,0.7,0.3),2.4,1.0,1.2,0,0.85,0);
   box(cart,mat(0xffd94d,0.6),2.45,0.18,1.25,0,1.42,0);
@@ -880,7 +885,7 @@ const lightMats={
   umb.scale.set(3.6,1.1,3.6); umb.position.set(0.9,3.45,-0.3);
   umb.castShadow=true; cart.add(umb);
   const cartSign=new THREE.Mesh(GEO.plane,new THREE.MeshBasicMaterial({
-    map:signTexture('कड़क चाय · KADAK CHAI','#b91c1c','#fff7d6')}));
+    map:signTexture('STRONG TEA','#b91c1c','#fff7d6')}));
   cartSign.scale.set(2.2,0.5,1); cartSign.position.set(0,1.05,0.63); cart.add(cartSign);
   addCollider(11.6,5.5,1.2,1.4);
   // colourful gateway arch at the south park entrance
@@ -897,7 +902,7 @@ const lightMats={
   box(arch,mat(0xbe185d,0.85),8.2,1.15,0.8,0,5.15,0);
   for(const sd of[-1,1]){
     const board=new THREE.Mesh(GEO.plane,new THREE.MeshBasicMaterial({
-      map:signTexture('🌼 रंग नगर · RANG NAGAR 🌼','#be185d','#fff7d6')}));
+      map:signTexture('🌼 RANG NAGAR 🌼','#be185d','#fff7d6')}));
     board.scale.set(7.6,1.05,1); board.position.set(0,5.15,sd*0.42);
     if(sd<0) board.rotation.y=Math.PI;
     arch.add(board);
@@ -956,7 +961,7 @@ const lightMats={
   const bayMat=new THREE.MeshBasicMaterial({color:0xf5f2e4});
   for(const r of ROADS)for(let p=-84;p<=84;p+=12){if(ROADS.some(o=>Math.abs(p-o)<11))continue;
     for(const sd of[-1,1]){const line=new THREE.Mesh(GEO.plane,bayMat);line.rotation.x=-Math.PI/2;line.scale.set(.16,5.4,1);line.position.set(r+sd*6.15,.045,p);city.add(line);}}
-  const boards=[['⬆ बाज़ार · BAZAAR','#14532d'],['30 · धीरे चलो','#b91c1c'],['🚫 NO PARKING','#991b1b'],['🅿 पार्किंग · PARKING','#1d4ed8'],['🛺 AUTO STAND','#14532d'],['🚌 BUS STOP','#0369a1'],['🏥 अस्पताल · HOSPITAL','#0f766e'],['🎬 CINEMA →','#7e22ce']];
+  const boards=[['⬆ MARKET','#14532d'],['30 · SLOW DOWN','#b91c1c'],['🚫 NO PARKING','#991b1b'],['🅿 PARKING','#1d4ed8'],['🛺 AUTO STAND','#14532d'],['🚌 BUS STOP','#0369a1'],['🏥 HOSPITAL','#0f766e'],['🎬 CINEMA →','#7e22ce']];
   boards.forEach(([txt,bg],i)=>{const r=ROADS[i%4],p=-72+Math.floor(i/4)*96+(i%2)*34,x=r+8.4,z=p;
     cyl(city,mat(0x3c4249,.6,.5),.07,3.1,x,1.55,z);const b=new THREE.Mesh(GEO.plane,new THREE.MeshBasicMaterial({map:signTexture(txt,bg,'#fff7d6'),side:THREE.DoubleSide}));
     b.scale.set(3.4,.62,1);b.position.set(x,3.25,z);b.rotation.y=Math.PI/2;city.add(b);addCollider(x,z,.25,.25);});
@@ -974,7 +979,7 @@ const lightMats={
     else if(kind<.72){cyl(city,mat(0xc2410c,.55,.35),.34,1.05,x,.74,z);addCollider(x,z,.42,.42);}
     else if(kind<.88){cyl(city,mat(0x2470c9,.7),.46,1.0,x,.72,z);addCollider(x,z,.52,.52);}
     else{const bush=new THREE.Mesh(GEO.ico,mat(pick([0x2f9e44,0xe8590c,0xff5e8a]),.9));bush.scale.set(1,.8,1);bush.position.set(x,.75,z);bush.castShadow=true;city.add(bush);}}
-  // patrol chowki + ATM kiosk + small shrine (original civic props)
+  // patrol post + ATM kiosk + small shrine (original civic props)
   const booth=new THREE.Group();booth.position.set(14.8,.22,14.8);city.add(booth);
   box(booth,mat(0x1d4ed8,.75),2.6,2.5,2.2,0,1.25,0);box(booth,mat(0xffffff,.7),3,.22,2.6,0,2.62,0);
   const pb=new THREE.Mesh(GEO.plane,new THREE.MeshBasicMaterial({map:signTexture('🚩 BAJRANG DAL PATROL','#1d4ed8','#ffffff')}));pb.scale.set(2.5,.55,1);pb.position.set(0,2.15,1.13);booth.add(pb);addCollider(14.8,14.8,1.45,1.25);
@@ -1169,7 +1174,7 @@ function makeCar(color,opts={}){
   }
   if(isTaxi){
     const sign=new THREE.Mesh(GEO.box,new THREE.MeshBasicMaterial({
-      map:signTexture('टैक्सी · TAXI','#f5b81f','#1c1c22')}));
+      map:signTexture('TAXI','#f5b81f','#1c1c22')}));
     sign.scale.set(1.05,0.34,0.5); sign.position.set(0,1.82,-0.18);
     sign.castShadow=true; g.add(sign);
   }
@@ -1230,7 +1235,7 @@ function makeAuto(bodyColor,canopyColor){
   const fender=box(g,bodyM,0.42,0.12,0.95,0,0.72,1.38); fender.rotation.x=0.15;
   // rear sign + plate + exhaust
   const rear=new THREE.Mesh(GEO.plane,new THREE.MeshBasicMaterial({
-    map:signTexture('ऑटो · AUTO','#14532d','#fff7d6')}));
+    map:signTexture('AUTO','#14532d','#fff7d6')}));
   rear.scale.set(1.25,0.42,1); rear.position.set(0,0.95,-1.58);
   rear.rotation.y=Math.PI; g.add(rear);
   box(g,mat(0xffffff,0.6),0.6,0.2,0.05,0,0.5,-1.58,false);
@@ -1875,21 +1880,21 @@ function buildMissions(round){
   const s1=shopSpot(randi(0,5)), s2=shopSpot(randi(6,11));
   const bonus=round*25;
   return [
-    {type:'goto',title:'🌳 Park Mein Subah',desc:'Head to the golden marker by the fountain — chai stall is on your way.',
+    {type:'goto',title:'🌳 Morning in the Park',desc:'Head to the golden marker by the fountain — the tea stall is on your way.',
      target:parkSpot,radius:4,reward:40+bonus,xp:30},
-    {type:'coins',title:'🪙 Sikke Batoro!',desc:'Collect 5 spinning coins around Rang Nagar.',
+    {type:'coins',title:'🪙 Collect the Coins!',desc:'Collect 5 spinning coins around Rang Nagar.',
      need:5,reward:60+bonus,xp:40,coins:8},
-    {type:'enterCar',title:'🚗 Gaadi Taiyaar Hai',desc:'Find your blue parked car near the auto stand and press E to get in.',
+    {type:'enterCar',title:'🚗 Your Car Is Ready',desc:'Find your blue parked car near the auto stand and press E to get in.',
      target:null,radius:0,reward:50+bonus,xp:40},
-    {type:'driveTo',title:'🏁 Sheher Paar',desc:'Drive across town — mind the autos, taxis and traffic lights!',
+    {type:'driveTo',title:'🏁 Across the City',desc:'Drive across town — mind the autos, taxis and traffic lights!',
      target:{x:-53,z:-60},radius:6,reward:120+bonus,xp:70},
-    {type:'coins',title:'🪙 Bazaar Ki Kamai',desc:'Collect 8 coins around the bazaar — driving counts too.',
+    {type:'coins',title:'🪙 Market Earnings',desc:'Collect 8 coins around the market — driving counts too.',
      need:8,reward:110+bonus,xp:70,coins:12,roadCoins:true},
-    {type:'goto',title:'🛍️ Kirana Errand',desc:'Pop over to '+s1.name+' (golden marker).',
+    {type:'goto',title:'🛍️ Grocery Errand',desc:'Pop over to '+s1.name+' (golden marker).',
      target:{x:s1.x,z:s1.z},radius:3.6,reward:80+bonus,xp:55},
-    {type:'checkpoints',title:'🚦 Hotel–Bazaar Tour',desc:'Drive through all 3 checkpoints in order.',
+    {type:'checkpoints',title:'🚦 Hotel–Market Tour',desc:'Drive through all 3 checkpoints in order.',
      points:[{x:60,z:53},{x:-20,z:60},{x:53,z:-20}],radius:6.5,reward:170+bonus,xp:100,needCar:true},
-    {type:'goto',title:'🌇 Shaam Ki Chai',desc:'Finish the day at '+s2.name+'.',
+    {type:'goto',title:'🌇 Evening Tea',desc:'Finish the day at '+s2.name+'.',
      target:{x:s2.x,z:s2.z},radius:3.6,reward:100+bonus,xp:80},
   ];
 }
@@ -2339,7 +2344,7 @@ function drawMap(g,S,full=false){
   g.beginPath();g.moveTo(0,toMap(r));g.lineTo(S,toMap(r));g.stroke();}
  g.setLineDash([]);
  if(full){g.fillStyle='rgba(255,255,255,.9)';g.font='700 15px Arial';
-  const names=['MG Road','Bazaar Road','Station Road','Lake Road'];
+  const names=['MG Road','Market Road','Station Road','Lake Road'];
   ROADS.forEach((r,i)=>{g.save();g.translate(toMap(r)-5,S-12);g.rotate(-Math.PI/2);g.fillText(names[i],0,0);g.restore();});
   g.fillStyle='#14532d';g.font='900 17px Arial';g.fillText('🌳 Rang Park',toMap(-11),toMap(-11));
   g.fillStyle='#7c2d12';g.fillText('🏏 Bat & Blaster area',toMap(24),toMap(48));}
@@ -2533,6 +2538,7 @@ addEventListener('resize',()=>{
   camera.aspect=innerWidth/innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth,innerHeight);
+  if(window.__rangGfx?.composer)window.__rangGfx.composer.setSize(innerWidth,innerHeight);
 });
 
 // ================= MAJOR IMPROVEMENT PASS =================
@@ -2555,7 +2561,7 @@ phone.addEventListener('click',e=>{const a=e.target.dataset?.phone;if(!a)return;
  if(a==='garage'){if(money>=30){money-=30;carHealth=100;toast('🚗 Garage: repaired + stored '+playerCar.userData.kind);}else toast('Need $30');}
  if(a==='clothes'){if(money>=40){money-=40;enh.clothes++;player.traverse(o=>{if(o.isMesh&&o.material?.color&&Math.random()<.25)o.material=mat(pick(CLOTH),.85);});toast('👕 New outfit! GF noticed 💖');enh.romance=clamp(enh.romance+5,0,100);}else toast('Need $40');}
  if(a==='food'){if(money>=20){money-=20;health=clamp(health+45,0,100);toast('🍔 Food delivered. Health +45');}else toast('Need $20');}
- if(a==='date'){enh.dateMode=true;banner('💖 DATE TIME','Take your girlfriend to Café / Cinema / Restaurant. Sit together, order food.');toast('GF: “Aaj toh full filmy date chahiye!”');}
+ if(a==='date'){enh.dateMode=true;banner('💖 DATE TIME','Take your girlfriend to Café / Cinema / Restaurant. Sit together, order food.');toast('GF: “I want a full movie-style date today!”');}
  if(a==='job'){enh.job={x:pick(ROADS),z:pick(ROADS),reward:90};banner('💼 DELIVERY JOB','Deliver parcel to the orange phone marker.');}
  if(a==='race'){enh.race={points:[{x:100,z:60},{x:60,z:-100},{x:-100,z:-60},{x:-60,z:100}],i:0,start:perfNow};banner('🏁 STREET RACE','4 checkpoints. Drive fast, avoid patrol.');}
  if(a==='property'){if(money>=500){money-=500;enh.properties++;toast('🏠 Property bought! Rent income started.');}else toast('Need $500 for property');}
@@ -2671,7 +2677,7 @@ function registerCrash(hitVehicle,hitNPC,speed,testPos){
  for(const n of [...npcs,...crossers]){const d=n.mesh.position.distanceTo(playerCar.position);
   if(d<16&&!n.down){n.flee=4;n.fleeFrom={x:playerCar.position.x,z:playerCar.position.z};}}
  for(const c of traffic)if(c.mesh.position.distanceTo(playerCar.position)<18){c.speed*=.25;if(Math.random()<.5)sfx.horn();}
- if(girlfriend.parent===playerCar){toast('GF: “Arre! Dheere chalao!” 💔');enh.romance=clamp(enh.romance-3*sev,0,100);}
+ if(girlfriend.parent===playerCar){toast('GF: “Hey! Slow down!” 💔');enh.romance=clamp(enh.romance-3*sev,0,100);}
 }
 
 // ---- guns: pistol/rifle, aim, tracer, muzzle, ammo/reload ----
@@ -2780,7 +2786,7 @@ function caughtByPatrol(){
  const fine=Math.min(money,60+wanted*35);money-=fine;wanted=0;wantedHeat=0;enh.bust=0;bustTimer=0;
  if(mode!=='foot')toggleCar(true);
  player.position.set(16.5,.22,16.5);girlfriend.position.set(18,.22,16.5);
- banner('🚩 CAUGHT BY BAJRANG DAL PATROL','Fine -$'+fine+' · taken to patrol chowki · wanted cleared');
+ banner('🚩 CAUGHT BY BAJRANG DAL PATROL','Fine -$'+fine+' · taken to the patrol post · wanted cleared');
  sfx.alarm();updateHUD();updateVitals();
 }
 
@@ -2796,7 +2802,7 @@ function buildInterior(x,z,rot,name,icon,color){
  // counter + shelves + menu
  box(g,mat(0x8a5a36,.85),6,1.05,.8,0,.55,-3.1);box(g,mat(0xffffff,.6),6.2,.12,.95,0,1.12,-3.1,false);
  for(let i=0;i<12;i++)box(g,mat(pick(CLOTH),.8),.42,.55,.35,-2.7+i*.5,1.65,-3.65,false);
- const menu=new THREE.Mesh(GEO.plane,new THREE.MeshBasicMaterial({map:signTexture('MENU · chai ₹20 · thali ₹120 · popcorn ₹80','#14532d','#ffffff')}));
+ const menu=new THREE.Mesh(GEO.plane,new THREE.MeshBasicMaterial({map:signTexture('MENU · tea $20 · meal plate $120 · popcorn $80','#14532d','#ffffff')}));
  menu.scale.set(5.4,.75,1);menu.position.set(0,2.65,-3.78);g.add(menu);
  // tables + chairs (date seating)
  const seats=[];
@@ -2813,7 +2819,7 @@ function buildInterior(x,z,rot,name,icon,color){
  return g;
 }
 buildInterior(11,0,-Math.PI/2,'Café Rang','☕',0x0ea5a5);
-buildInterior(-11,0,Math.PI/2,'Restaurant Shaan','🍽️',0xe63946);
+buildInterior(-11,0,Math.PI/2,'Grand Restaurant','🍽️',0xe63946);
 buildInterior(0,11,Math.PI,'Cinema City','🎬',0x7c3aed);
 buildInterior(40,14,0,'Mega Mart Interior','🛒',0x2470c9);
 let seatedInterior=null;
@@ -2828,7 +2834,7 @@ function enterNearestInterior(){
  girlfriend.position.set(wx+1.05,.4,wz);girlfriend.rotation.y=best.rot-Math.PI/2;poseSeated(girlfriend,'car');
  seatedInterior=best;enh.dateMode=true;enh.romance=clamp(enh.romance+8,0,100);
  banner(best.icon+' '+best.name,'Seated inside with GF. Press B to order food · move to stand up.');
- toast('GF: “Yahi wali seat best hai!” 💖 Romance +8');
+ toast('GF: “This seat is the best!” 💖 Romance +8');
 }
 
 // ---- outer districts / landmarks / density (bigger map) ----
@@ -2896,12 +2902,12 @@ function updateEnhancements(dt,t){
   // GF + Bajrang Dal comic chase scenario
   if(enh.spottedCd<=0&&Math.random()<dt*.055){
    enh.spottedCd=28;addWanted(1,'spotted riding with girlfriend');
-   banner('🚩 BAJRANG DAL PATROL SPOTTED YOU!','GF: “Bhaago! Patrol peeche hai!” · Escape or hide at Café/Park');
-   toast('Patrol: “Ruko! Checking hogi!” · GF: “Left lo, left!”');
+   banner('🚩 BAJRANG DAL PATROL SPOTTED YOU!','GF: “Run! The patrol is behind us!” · Escape or hide at the Café/Park');
+   toast('Patrol: “Stop! We need to check!” · GF: “Turn left, left!”');
    sfx.horn();sfx.alarm();
   }
   if(Math.abs(carSpeed)>12&&Math.random()<dt*.25){enh.romance=clamp(enh.romance+dt*2,0,100);
-   if(gfDialogueCd<=0){gfDialogueCd=9;toast(pick(['GF: “Wah, hero wali driving!” 💖','GF: “Patrol gaya? Pakka?”','GF: “Chai pilao, phir maaf karungi.”']));}}
+   if(gfDialogueCd<=0){gfDialogueCd=9;toast(pick(['GF: “Wow, hero-style driving!” 💖','GF: “Is the patrol gone? Are you sure?”','GF: “Buy me tea, then I will forgive you.”']));}}
  }else{
   camera.fov=lerp(camera.fov,enh.aim?46:58,.1);camera.updateProjectionMatrix();
   // GF follows on foot / date seating
@@ -2957,7 +2963,7 @@ function updateEnhancements(dt,t){
  const hiding=(Math.hypot(focus.x,focus.z)<13)||!!seatedInterior;
  if(wanted>0&&hiding&&nearestPatrol>18){enh.hideT+=dt;
   if(enh.hideT>4){enh.hideT=0;wantedHeat=Math.max(0,wantedHeat-1);wanted=Math.ceil(wantedHeat);
-   toast(wanted?'🤫 Hidden… wanted down to '+wanted:'✅ Escaped! GF: “Bach gaye!” 💖');enh.romance=clamp(enh.romance+4,0,100);updateVitals();}
+   toast(wanted?'🤫 Hidden… wanted down to '+wanted:'✅ Escaped! GF: “We made it!” 💖');enh.romance=clamp(enh.romance+4,0,100);updateVitals();}
  }else enh.hideT=0;
  if(wanted>0&&nearestPatrol<4.6&&focusSpeed<3.2)enh.bust+=dt;else enh.bust=Math.max(0,enh.bust-dt*.65);
  bustHud.style.display=enh.bust>.08?'block':'none';
@@ -3227,7 +3233,7 @@ function agentLandHard(){
   agentState.rollT=.55;spawnFX(player.position.clone(),0xd8c4a0,16,3,.7,.15,5,.5,1);
   noiseBurst(.2,.3,420);
   if(agentState.energy>12){toast('🤸 Safety roll! Agent landing.');agentState.energy-=8;}
-  else{damagePlayer(9,'💥 Hard landing — chai break needed');}
+  else{damagePlayer(9,'💥 Hard landing — tea break needed');}
 }
 function smokeBomb(){
   if(mode!=='foot'||venueMode)return;
@@ -3325,7 +3331,7 @@ function updateAgent(dt,t){
     camYaw=angleLerp(camYaw,velYaw,1-Math.exp(-1.15*dt));
     const prompt=$('prompt');prompt.innerHTML='<b>C</b> release · <b>W/S</b> reel · <b>A/D</b> pump · <b>Space</b> launch · '+Math.round(speed*3.6)+' km/h';
     prompt.style.display='block';
-    if(agentState.energy<=0){toast('😮‍💨 Grip tired — released! Chai break restores energy');releaseGrapple(.8);}
+    if(agentState.energy<=0){toast('😮‍💨 Grip tired — released! A tea break restores energy');releaseGrapple(.8);}
     return true;
   }
   if(agentState.mode==='climb'){
@@ -3398,13 +3404,13 @@ addEventListener('keyup',e=>{
 let venueMode=null; // null|'shop'|'select'|'fight'|'canvas'
 let venueReturn=null, currentVenue=null, currentShop=null, navTarget=null;
 const VENUE_DEFS={
- fight:{icon:'🥊',name:'Akhada Fight Club',cat:'fight',color:'#7f1d1d',desc:'Character-select arena fighter. Best of 3 rounds.'},
+ fight:{icon:'🥊',name:'Fight Club Arena',cat:'fight',color:'#7f1d1d',desc:'Character-select arena fighter. Best of 3 rounds.'},
  racing:{icon:'🏁',name:'Speed Track',cat:'racing',color:'#111827',desc:'3-lap top-down street circuit vs 3 rivals.'},
  cricket:{icon:'🏏',name:'Cricket Ground',cat:'cricket',color:'#14532d',desc:'10 balls. Time your swing for boundaries.'},
- shooting:{icon:'🎯',name:'Nishaana Range',cat:'shooting',color:'#334155',desc:'45 seconds. Moving targets, combos, reload.'},
- dance:{icon:'💃',name:'Taal Dance Studio',cat:'dance',color:'#be185d',desc:'Hit falling beats in 4 lanes. DFJK / arrows / tap.'},
+ shooting:{icon:'🎯',name:'Target Range',cat:'shooting',color:'#334155',desc:'45 seconds. Moving targets, combos, reload.'},
+ dance:{icon:'💃',name:'Rhythm Dance Studio',cat:'dance',color:'#be185d',desc:'Hit falling beats in 4 lanes. DFJK / arrows / tap.'},
  casino:{icon:'🎰',name:'Rang Casino Arcade',cat:'casino',color:'#581c87',desc:'Slots + arcade claw. In-game money only.'},
- football:{icon:'⚽',name:'Football Adda',cat:'football',color:'#166534',desc:'5 penalty kicks vs the keeper.'},
+ football:{icon:'⚽',name:'Football Arena',cat:'football',color:'#166534',desc:'5 penalty kicks vs the keeper.'},
 };
 const VENUES=[
  {...VENUE_DEFS.fight,kind:'fight',x:14.5,z:-14.5},
@@ -3511,19 +3517,19 @@ function startVenueGame(kind){
 }
 // ---- random shop interiors ----
 const SHOP_DIALOGUE={
- cafe:'“Agent sahab, kadak chai? Energy full ho jayegi.”',food:'“Garam khana, fresh mood. GF ke liye parcel?”',
- pharmacy:'“Dawai, bandage, sab milega. Health sambhal ke.”',fashion:'“Suit toh ekdum hero wala hai. Naya try karoge?”',
- mart:'“Roz ka saaman, sahi daam. Kuch chahiye?”',mobile:'“Naya phone, recharge, cover — sab hai.”',
- cinema:'“Aaj premiere hai. Popcorn ke saath maza double.”',gym:'“Training shuru karein? Akhada paas hi hai.”',
- weapons:'“Bat, blaster, pistol, rifle — licence wala kaam, tension nahi.”',auto:'“Gaadi repair, polish, full service.”',
- bank:'“ATM ready hai. Balance check karna hai?”',hotel:'“Room, khana, chai — sab first class.”',
- books:'“Kitaab padho, sheher samjho.”',salon:'“Haircut se hero look pakka.”',
+ cafe:'“Agent, strong tea? It will restore your energy.”',food:'“Hot food, fresh mood. A parcel for your girlfriend?”',
+ pharmacy:'“Medicine, bandages, everything is here. Take care of your health.”',fashion:'“That suit looks heroic. Want to try a new one?”',
+ mart:'“Daily essentials at fair prices. Need anything?”',mobile:'“New phones, top-ups and covers — we have it all.”',
+ cinema:'“The premiere is today. Popcorn makes it twice as fun.”',gym:'“Shall we start training? The fight club is nearby.”',
+ weapons:'“Bats, blasters, pistols and rifles — fully licensed, no worries.”',auto:'“Car repairs, polish and a full service.”',
+ bank:'“The ATM is ready. Want to check your balance?”',hotel:'“Rooms, food and tea — everything first class.”',
+ books:'“Read a book, understand the city.”',salon:'“A haircut will complete the hero look.”',
 };
 function openShopInterior(shop){
   if(mode!=='foot')return;
   saveVenueReturn();currentShop=shop;venueMode='shop';
   const def=VENUE_DEFS[shop.cat];
-  openVenueOverlay(shop.icon+' '+shop.name,'Shop interior · keeper se baat karo','B / Esc exit · actions below');
+  openVenueOverlay(shop.icon+' '+shop.name,'Shop interior · talk to the keeper','B / Esc exit · actions below');
   const hue=def?def.color:'#7c2d12';
   $('venueBody').innerHTML=`
    <div style="border-radius:20px;overflow:hidden;border:1px solid #ffffff33">
@@ -3534,35 +3540,35 @@ function openShopInterior(shop){
       <div style="font-size:30px;letter-spacing:8px">🧺 🫙 🍬 🧃 📦 🪔</div>
     </div>
     <div style="padding:18px;background:#10172e">
-      <p style="font-size:18px;color:#e8efff"><b>Shopkeeper:</b> ${SHOP_DIALOGUE[shop.cat]||'“Aao aao! Rang Nagar ki best dukaan hai ye.”'}</p>
+      <p style="font-size:18px;color:#e8efff"><b>Shopkeeper:</b> ${SHOP_DIALOGUE[shop.cat]||'“Come in! This is the best shop in Rang Nagar.”'}</p>
       <p style="color:#9fd8ff;font-weight:800">💰 $${money} · ❤️ ${Math.round(health)} · ⚡ Energy ${Math.round(agentState.energy)} · 💖 Romance ${Math.round(enh.romance)}%</p>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px" id="shopActions"></div>
     </div>
    </div>`;
   const actions=[];
   if(def)actions.push(['🎮 Enter mini-game: '+def.name,()=>{currentVenue={...def,kind:shop.cat,x:shop.x,z:shop.z};startVenueGame(shop.cat);}]);
-  actions.push(['☕ Chai break $10 — energy + romance',()=>{
-    if(money<10)return shopMsg('Need $10 for chai');
+  actions.push(['☕ Tea break $10 — energy + romance',()=>{
+    if(money<10)return shopMsg('Need $10 for tea');
     money-=10;agentState.energy=100;health=clamp(health+18,0,100);enh.romance=clamp(enh.romance+4,0,100);
-    if(typeof reputation!=='undefined'){reputation.chai+=2;reputation.gentleman+=1;}
-    sfx.buy();shopMsg('☕ Kadak chai! Energy full, GF khush. “Agent sahab, aap toh regular ho gaye.”');updateHUD();updateVitals();}]);
+    if(typeof reputation!=='undefined'){reputation.tea+=2;reputation.gentleman+=1;}
+    sfx.buy();shopMsg('☕ Strong tea! Energy restored, girlfriend happy. “Agent, you have become a regular.”');updateHUD();updateVitals();}]);
   actions.push(['🛍️ Buy local special $25',()=>{
     if(money<25)return shopMsg('Need $25');
     money-=25;gainXP(18);if(typeof reputation!=='undefined')reputation.shop+=2;
-    sfx.buy();shopMsg('🛍️ Local special bought. Shopkeeper: “Phir aana!” Reputation up.');updateHUD();}]);
+    sfx.buy();shopMsg('🛍️ Local special bought. Shopkeeper: “Come again!” Reputation up.');updateHUD();}]);
   actions.push(['🌹 Flowers for GF $30',()=>{
     if(money<30)return shopMsg('Need $30');
     money-=30;enh.romance=clamp(enh.romance+12,0,100);sfx.mission();
-    shopMsg('🌹 GF: “Agent sahab, itne romantic?” Romance +12');updateHUD();}]);
+    shopMsg('🌹 GF: “Agent, so romantic?” Romance +12');updateHUD();}]);
   if(shop.cat==='weapons')actions.push(['🏏 Weapons counter (1–4, 5/6 in city)',()=>shopMsg('Exit and press 1 Bat $50 · 2 Stick $30 · 3 Blaster $120 · 4 Armour $80 · 5 Pistol · 6 Rifle')]);
   if(shop.cat==='auto')actions.push(['🔧 Repair car $30',()=>{
     if(money<30)return shopMsg('Need $30');money-=30;carHealth=100;sfx.buy();shopMsg('🔧 Car repaired full.');updateHUD();updateVitals();}]);
   actions.push(['💬 Ask about secrets / story',()=>{
-    shopMsg(pick(['“Chhaton par golden files chhupi hain. Grapple watch kaam aayega.”',
-      '“Shaam ko festival hota hai. Park mein photo lena, inaam milega.”',
-      '“Patrol se dosti kar lo, checking kam hogi.”',
-      '“Akhada champion ko harao, poora sheher jaan jayega.”',
-      '“Baarish mein chai stall par sabse achhi khabar milti hai.”']));
+    shopMsg(pick(['“Golden files are hidden on the rooftops. Your grapple watch will help.”',
+      '“There is a festival in the evening. Take a photo in the park for a reward.”',
+      '“Make friends with the patrol and they will check you less.”',
+      '“Beat the fight-club champion and the whole city will know.”',
+      '“The best news comes from the tea stall when it rains.”']));
     if(typeof reputation!=='undefined')reputation.shop+=1;}]);
   actions.push(['✖ Exit shop',()=>exitVenue()]);
   const wrap=$('shopActions');
@@ -3613,7 +3619,7 @@ function venuePromptTick(){
     }
     if(a==='venues'){
       togglePhone(false);saveVenueReturn();venueMode='shop';
-      openVenueOverlay('🎮 Rang Nagar Venues','Har venue = alag game · rewards · exit to city','Tap Navigate, walk/drive there, press B at sign');
+      openVenueOverlay('🎮 Rang Nagar Venues','Every venue = a different game · rewards · exit to city','Tap Navigate, walk/drive there, press B at sign');
       $('venueBody').innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:11px" id="venueCards"></div>';
       const wrap=$('venueCards');
       for(const v of VENUES){
@@ -3621,7 +3627,7 @@ function venuePromptTick(){
         const b=document.createElement('button');b.className='vcard';
         b.innerHTML=`<div style="font-size:34px">${v.icon}</div><b style="font-size:19px">${v.name}</b>
           <div style="color:#cfe0ff;margin:5px 0">${v.desc}</div><div style="color:#ffe27a;font-weight:900">🧭 ${d}m · Navigate</div>`;
-        b.addEventListener('click',()=>{exitVenue();setNavTarget(v.x,v.z,v.name);toast('🧭 '+v.name+' — purple beam follow karo, B dabao');});
+        b.addEventListener('click',()=>{exitVenue();setNavTarget(v.x,v.z,v.name);toast('🧭 '+v.name+' — follow the purple beam, press B');});
         wrap.appendChild(b);
       }
     }
@@ -3910,7 +3916,7 @@ function shootingShot(x,y){
 function drawShooting(){
   const m=mini;drawMiniBG('#1e293b','#0f172a');
   for(let i=0;i<6;i++){vctx.fillStyle=i%2?'#243349':'#1b2942';vctx.fillRect(i*160,70,160,470);}
-  miniText('🎯 NISHAANA SHOOTING RANGE',480,44,30,'#ffe27a');
+  miniText('🎯 TARGET SHOOTING RANGE',480,44,30,'#ffe27a');
   for(const tg of m.targets){
     for(const [r,col] of [[1,'#fff'],[.72,'#e63946'],[.45,'#fff'],[.22,tg.gold?'#ffd94d':'#e63946']]){
       vctx.fillStyle=col;vctx.beginPath();vctx.arc(tg.x,tg.y,tg.r*r,0,7);vctx.fill();}
@@ -3932,7 +3938,7 @@ function updateDance(dt){
     for(const n of m.notes)n.y+=dt*285;
     for(let i=m.notes.length-1;i>=0;i--)if(m.notes[i].y>505){m.notes.splice(i,1);m.misses++;m.combo=0;m.msg='Miss';m.msgT=.6;}
     if(m.time<=0){
-      miniFinish('💃 TAAL COMPLETE','Score '+m.score+' · max combo '+m.maxCombo+' · hits '+m.hits+' · misses '+m.misses,
+      miniFinish('💃 RHYTHM COMPLETE','Score '+m.score+' · max combo '+m.maxCombo+' · hits '+m.hits+' · misses '+m.misses,
         55+Math.round(m.score/28),35+Math.round(m.score/160),'gentleman');
     }
   }
@@ -3950,7 +3956,7 @@ function danceHit(lane){
 }
 function drawDance(){
   const m=mini;drawMiniBG('#3b0a2a','#17051f');
-  miniText('💃 TAAL DANCE STUDIO',480,44,30,'#ffb3d1');
+  miniText('💃 RHYTHM DANCE STUDIO',480,44,30,'#ffb3d1');
   for(let lane=0;lane<4;lane++){
     const x=345+lane*90;
     vctx.fillStyle='rgba(255,255,255,.07)';vctx.fillRect(x-40,70,80,430);
@@ -3997,7 +4003,7 @@ function updateCasino(dt){
       if(a===b&&b===c)mult=a==='7️⃣'?40:a==='💎'?25:14;
       else if(a===b||b===c||a===c)mult=2;
       const win=m.bet*mult;money+=win;
-      m.msg=win?'🎉 WIN +$'+win+' ('+mult+'x)':'No win — phir try karo';
+      m.msg=win?'🎉 WIN +$'+win+' ('+mult+'x)':'No win — try again';
       m.msgT=2.2;if(win){sfx.mission();gainXP(12);}updateHUD();
       if(typeof reputation!=='undefined')reputation.gentleman+=win?1:0;
     }
@@ -4082,18 +4088,18 @@ function drawFootball(){
     vctx.strokeStyle='#ffe27a';vctx.lineWidth=4;vctx.beginPath();vctx.arc(m.aimX,m.aimY,24,0,7);vctx.stroke();
     vctx.beginPath();vctx.moveTo(m.aimX-36,m.aimY);vctx.lineTo(m.aimX+36,m.aimY);vctx.stroke();
   }
-  miniText('⚽ FOOTBALL ADDA — PENALTIES',480,44,30,'#fff');
+  miniText('⚽ FOOTBALL ARENA — PENALTIES',480,44,30,'#fff');
   if(m.result)miniText(m.result,480,528,28,'#ffe27a');
 }
 
 // ---- fighting arena: character select, AI, rounds, combos, specials ----
 const FIGHTERS=[
  {id:'agent',name:'Agent Rang',icon:'🕵️',style:'Suit · grapple-watch strikes',shirt:0x151a26,pants:0x151a26,accent:0xf8fafc,cover:'none',power:7,speed:7,health:105,special:'Watch Shockwave',col:'#7df9ff'},
- {id:'agni',name:'Agni',icon:'🔥',style:'Fire palms · aggressive',shirt:0xe63946,pants:0x7f1d1d,accent:0xffd94d,cover:'none',power:9,speed:6,health:100,special:'Agni Blast',col:'#ff6a1f'},
- {id:'bijli',name:'Bijli',icon:'⚡',style:'Lightning kicks · fastest',shirt:0xffd94d,pants:0x1d4ed8,accent:0xffffff,cover:'cap',cap:0x1d4ed8,power:6,speed:10,health:92,special:'Bijli Rush',col:'#ffe27a'},
- {id:'pahalwan',name:'Pahalwan',icon:'💪',style:'Akhada grappler · tank',shirt:0xfff3e0,pants:0x7c2d12,accent:0xf97316,cover:'turban',power:10,speed:4,health:135,special:'Dhobi Pachhad Slam',col:'#f97316'},
- {id:'mor',name:'Mor',icon:'🦚',style:'Peacock spin kicks · elegant',shirt:0x0ea5a5,pants:0x134e4a,accent:0x37e0a0,cover:'scarf',power:7,speed:8,health:98,special:'Mor Pankh Cyclone',col:'#37e0a0'},
- {id:'chhal',name:'Chhal',icon:'🌑',style:'Shadow feints · tricky',shirt:0x312e81,pants:0x111827,accent:0xc084fc,cover:'none',power:8,speed:8,health:94,special:'Shadow Step Strike',col:'#c084fc'},
+ {id:'flame',name:'Flame',icon:'🔥',style:'Fire palms · aggressive',shirt:0xe63946,pants:0x7f1d1d,accent:0xffd94d,cover:'none',power:9,speed:6,health:100,special:'Flame Blast',col:'#ff6a1f'},
+ {id:'lightning',name:'Lightning',icon:'⚡',style:'Lightning kicks · fastest',shirt:0xffd94d,pants:0x1d4ed8,accent:0xffffff,cover:'cap',cap:0x1d4ed8,power:6,speed:10,health:92,special:'Lightning Rush',col:'#ffe27a'},
+ {id:'wrestler',name:'The Wrestler',icon:'💪',style:'Fight-club grappler · tank',shirt:0xfff3e0,pants:0x7c2d12,accent:0xf97316,cover:'turban',power:10,speed:4,health:135,special:'Power Slam',col:'#f97316'},
+ {id:'peacock',name:'Peacock',icon:'🦚',style:'Peacock spin kicks · elegant',shirt:0x0ea5a5,pants:0x134e4a,accent:0x37e0a0,cover:'scarf',power:7,speed:8,health:98,special:'Peacock Cyclone',col:'#37e0a0'},
+ {id:'shadow',name:'Shadow',icon:'🌑',style:'Shadow feints · tricky',shirt:0x312e81,pants:0x111827,accent:0xc084fc,cover:'none',power:8,speed:8,health:94,special:'Shadow Step Strike',col:'#c084fc'},
 ];
 const arenaGroup=new THREE.Group();arenaGroup.position.set(0,72,0);arenaGroup.visible=false;scene.add(arenaGroup);
 {
@@ -4108,7 +4114,7 @@ const arenaGroup=new THREE.Group();arenaGroup.position.set(0,72,0);arenaGroup.vi
   for(const z of[-5.5,5.5])for(const y of[1.5,2.6,3.7]){
     const rope=cyl(arenaGroup,mat(y>3?0xe63946:0xffffff,.7),.055,24,0,y,z,false);rope.rotation.z=Math.PI/2;
   }
-  const bannerSign=new THREE.Mesh(GEO.plane,new THREE.MeshBasicMaterial({map:signTexture('🥊 AKHADA FIGHT CLUB','#7f1d1d','#ffe9b0'),side:THREE.DoubleSide}));
+  const bannerSign=new THREE.Mesh(GEO.plane,new THREE.MeshBasicMaterial({map:signTexture('🥊 FIGHT CLUB ARENA','#7f1d1d','#ffe9b0'),side:THREE.DoubleSide}));
   bannerSign.scale.set(15,2.1,1);bannerSign.position.set(0,6.4,-7.5);arenaGroup.add(bannerSign);
   // crowd silhouettes + spotlights
   for(let i=0;i<26;i++){
@@ -4127,7 +4133,7 @@ const arenaGroup=new THREE.Group();arenaGroup.position.set(0,72,0);arenaGroup.vi
 let fightState=null;
 function openFightSelect(){
   venueMode='select';arenaGroup.visible=true;
-  openVenueOverlay('🥊 Akhada Fight Club','Choose your fighter · AI opponent · best of 3 rounds','A/D move · W jump · S block · J punch · K kick · L special');
+  openVenueOverlay('🥊 Fight Club Arena','Choose your fighter · AI opponent · best of 3 rounds','A/D move · W jump · S block · J punch · K kick · L special');
   $('venueBody').innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px" id="fighterCards"></div>';
   const wrap=$('fighterCards');
   for(const f of FIGHTERS){
@@ -4143,7 +4149,7 @@ function openFightSelect(){
 }
 function makeFighterMesh(def){
   const h=makeHuman({shirt:def.shirt,pants:def.pants,accent:def.accent,cover:def.cover,cap:def.cap,style:def.id==='agent'?'jacket':'kurta',detailed:false});
-  h.scale.setScalar(def.id==='pahalwan'?1.22:1.13);
+  h.scale.setScalar(def.id==='wrestler'?1.22:1.13);
   const u=h.userData;
   for(const fore of[u.foreL,u.foreR])ball(fore,mat(new THREE.Color(def.col).getHex(),.65),.19,.2,.19,0,-.42,.03); // gloves
   const belt=new THREE.Mesh(GEO.torus,mat(0xffd94d,.4,.7));belt.scale.set(.6,.6,.45);belt.rotation.x=Math.PI/2;belt.position.y=.12;u.hips.add(belt);
@@ -4323,7 +4329,7 @@ function updateFight(dt,t){
         const won=s.wins[0]>=2;
         s.announce=won?'🏆 CHAMPION!':'Defeat — rematch?';
         if(!s.rewarded){s.rewarded=true;
-          venueReward(won?320:90,won?120:45,won?'🏆 Akhada champion +$320':'🥊 Fight purse +$90','hero');
+          venueReward(won?320:90,won?120:45,won?'🏆 Fight-club champion +$320':'🥊 Fight purse +$90','hero');
           if(typeof reputation!=='undefined')reputation.rival+=won?3:1;
           if(typeof onMiniWin==='function'&&won)onMiniWin('fight',320);
         }
@@ -4360,29 +4366,29 @@ function updateVenue(dt,t){
 
 // ================= LIVING CITY: weather, festivals, events, reputation, story =================
 // Design angles implemented (see DESIGN.md): monsoon/fog/dust weather, festival
-// calendar, traffic-chaos dynamic events, chai-break energy, reputation titles,
+// calendar, traffic-chaos dynamic events, tea-break energy, reputation titles,
 // agent story chapters, rooftop secrets/gadget caches, day jobs, relationships.
-const reputation={hero:0,rowdy:0,gentleman:2,patrol:0,chai:0,shop:0,rival:0};
+const reputation={hero:0,rowdy:0,gentleman:2,patrol:0,tea:0,shop:0,rival:0};
 let cityEvent=null,storyTarget=null,agentVisionSecrets=true;
-const living={weather:'clear',weatherT:55,day:1,lastHour:10,festival:'Rang Mahotsav',festivalT:0,
-  eventT:38,job:null,photoSpots:[],secretsFound:0,chaiBreaks:0};
+const living={weather:'clear',weatherT:55,day:1,lastHour:10,festival:'City Colour Festival',festivalT:0,
+  eventT:38,job:null,photoSpots:[],secretsFound:0,teaBreaks:0};
 const FESTIVALS=[
- {name:'🎨 Holi',desc:'Rang barse! Colour bursts in the park — photo spot bonus.'},
- {name:'🪔 Diwali',desc:'Diyas, string lights and fireworks after sunset.'},
- {name:'🌙 Eid Bazaar',desc:'Night bazaar, sweets and chai stalls busy.'},
+ {name:'🎨 Colour Festival',desc:'Colour bursts in the park — photo spot bonus.'},
+ {name:'🪔 Festival of Lights',desc:'Oil lamps, string lights and fireworks after sunset.'},
+ {name:'🌙 Night Market Festival',desc:'Night market, sweets and busy tea stalls.'},
  {name:'🎄 Christmas',desc:'Stars, cake stalls and carol lights.'},
  {name:'🇮🇳 Independence Day',desc:'Tricolour bunting over MG Road.'},
- {name:'🎉 Rang Mahotsav',desc:'City festival: music, food, crowds, photo spots.'},
+ {name:'🎉 City Colour Festival',desc:'City festival: music, food, crowds, photo spots.'},
 ];
 const livingHud=enhEl('livingHud','',
  'position:fixed;left:12px;bottom:52px;z-index:11;background:rgba(10,14,28,.66);border:1px solid #ffffff33;border-radius:14px;padding:8px 12px;font-weight:850;font-size:13px;pointer-events:none;max-width:min(430px,72vw)');
 function reputationTitle(){
-  if(reputation.hero>=14)return'🏆 Sheher ka Hero';
+  if(reputation.hero>=14)return'🏆 Hero of the City';
   if(reputation.gentleman>=12)return'🕵️ Suave Agent';
   if(reputation.rowdy>=14)return'😈 Rang Nagar Rowdy';
   if(reputation.patrol>=8)return'🚩 Patrol Dost';
-  if(reputation.chai>=8)return'☕ Chai Adda Regular';
-  return'🌇 Naya Agent';
+  if(reputation.tea>=8)return'☕ Tea House Regular';
+  return'🌇 New Agent';
 }
 function updateLivingHud(){
   const wIcon={clear:'☀️',cloudy:'☁️',rain:'🌧️',fog:'🌫️',dust:'🌪️'}[living.weather];
@@ -4398,7 +4404,7 @@ const rain=new THREE.Points(rainGeo,new THREE.PointsMaterial({color:0xbfe3ff,siz
 rain.visible=false;rain.frustumCulled=false;scene.add(rain);
 const festivalGroup=new THREE.Group();scene.add(festivalGroup);
 {
-  // string lights across park + diyas + tricolour bunting (toggled by festival)
+  // string lights across park + oil lamps + tricolour bunting (toggled by festival)
   const bulbGeo=new THREE.SphereGeometry(.14,8,6);
   const cols=[0xffd94d,0xff5e7a,0x37e0a0,0x37b6ff,0xff8a3d];
   for(let s=0;s<7;s++){
@@ -4410,7 +4416,7 @@ const festivalGroup=new THREE.Group();scene.add(festivalGroup);
     }
   }
   for(let i=0;i<46;i++){
-    const a=i/46*Math.PI*2,diya=cyl(festivalGroup,mat(0xb4532a,.8),.22,.16,Math.cos(a)*8.6,.32,Math.sin(a)*8.6,false);
+    const a=i/46*Math.PI*2,lamp=cyl(festivalGroup,mat(0xb4532a,.8),.22,.16,Math.cos(a)*8.6,.32,Math.sin(a)*8.6,false);
     ball(festivalGroup,new THREE.MeshBasicMaterial({color:0xffc46b}),.11,.16,.11,Math.cos(a)*8.6,.48,Math.sin(a)*8.6,false);
   }
   festivalGroup.visible=false;
@@ -4418,8 +4424,8 @@ const festivalGroup=new THREE.Group();scene.add(festivalGroup);
 function setWeather(w,announce=true){
   living.weather=w;living.weatherT=rand(55,95);
   rain.visible=w==='rain';
-  if(announce)banner({clear:'☀️ Mausam saaf',cloudy:'☁️ Badal chha gaye',rain:'🌧️ Monsoon aa gaya!',fog:'🌫️ Kohra / fog',dust:'🌪️ Dhool bhari hawa'}[w],
-    w==='rain'?'Chai break best hai. Traffic slow, roads slippery.':w==='fog'?'Agent vision (Y) kaam aayega.':'Rang Nagar ka mood badal gaya.');
+  if(announce)banner({clear:'☀️ Clear weather',cloudy:'☁️ Clouds have gathered',rain:'🌧️ The monsoon has arrived!',fog:'🌫️ Fog',dust:'🌪️ Dusty wind'}[w],
+    w==='rain'?'A tea break is best. Traffic is slow and roads are slippery.':w==='fog'?'Agent vision (Y) will help.':'The mood of Rang Nagar has changed.');
   if(w==='rain')noiseBurst(.8,.12,900);
 }
 function setFestival(idx){
@@ -4444,18 +4450,18 @@ const secrets=[];
     beam.position.y=3.5;g.add(beam);
     secrets.push({x,z,y,mesh:g,found:false,reward:i%3===0?'grapple':i%3===1?'smoke':'cash'});
   }
-  living.photoSpots=[{x:0,z:-11,name:'Fountain'},{x:14.5,z:-14.5,name:'Akhada sign'},{x:-14.5,z:52.5,name:'Casino neon'},{x:52.5,z:-52.5,name:'Football adda'}];
+  living.photoSpots=[{x:0,z:-11,name:'Fountain'},{x:14.5,z:-14.5,name:'Fight Club sign'},{x:-14.5,z:52.5,name:'Casino neon'},{x:52.5,z:-52.5,name:'Football arena'}];
 }
-// dynamic events: baraat, breakdown, roadwork, VIP, cricket crowd, power cut, lost tourist
+// dynamic events: wedding procession, breakdown, roadwork, VIP, cricket crowd, power cut, lost tourist
 const EVENT_TYPES=[
- {icon:'🥁',title:'Wedding Baraat',desc:'Reach the procession, honk / dance along',reward:90},
+ {icon:'🥁',title:'Wedding Procession',desc:'Reach the procession, honk / dance along',reward:90},
  {icon:'🚗',title:'Car Breakdown',desc:'Help push the stalled car',reward:75},
  {icon:'🚧',title:'Roadwork Chaos',desc:'Guide traffic through cones',reward:80},
  {icon:'⭐',title:'VIP Convoy',desc:'Clear the way, do not crash',reward:110},
  {icon:'🏏',title:'Street Cricket Crowd',desc:'Join the crowd, catch the ball',reward:70},
  {icon:'💡',title:'Power Cut',desc:'Check the transformer with agent vision',reward:95},
  {icon:'🧳',title:'Lost Tourist',desc:'Guide tourist to Hotel Rang',reward:85},
- {icon:'☕',title:'Chai Stall Rush',desc:'Help serve chai at rush hour',reward:65},
+ {icon:'☕',title:'Tea Stall Rush',desc:'Help serve tea at rush hour',reward:65},
 ];
 let eventGroup=null;
 function spawnCityEvent(){
@@ -4488,17 +4494,17 @@ function completeCityEvent(){
   const ev=cityEvent;cityEvent=null;
   if(eventGroup){scene.remove(eventGroup);eventGroup=null;}
   reputation.hero+=3;reputation.gentleman+=1;
-  if(ev.title.includes('Chai')){reputation.chai+=3;agentState.energy=100;living.chaiBreaks++;}
+  if(ev.title.includes('Tea')){reputation.tea+=3;agentState.energy=100;living.teaBreaks++;}
   if(ev.title.includes('VIP'))reputation.patrol+=2;
   venueReward(ev.reward,55,'🎉 Event helped +$'+ev.reward,'hero');
-  banner('🎉 '+ev.title+' — Sorted!','Sheher khush hai. Reputation: '+reputationTitle());
+  banner('🎉 '+ev.title+' — Sorted!','The city is happy. Reputation: '+reputationTitle());
   spawnCrowdCheer();
 }
 // agent story chapters
 const STORY=[
- {title:'Chapter 1: Microfilm Chai',label:'Meet informant at Chai Adda (cafe shop)',cat:'cafe',reward:120},
+ {title:'Chapter 1: Microfilm Tea',label:'Meet the informant at the Tea House (cafe shop)',cat:'cafe',reward:120},
  {title:'Chapter 2: Rooftop Signal',label:'Reach a rooftop (climb pipe/ladder or grapple)',roof:true,reward:160},
- {title:'Chapter 3: Akhada Champion',label:'Win a fight at Akhada Fight Club',venue:'fight',reward:220},
+ {title:'Chapter 3: Fight-Club Champion',label:'Win a fight at the Fight Club Arena',venue:'fight',reward:220},
  {title:'Chapter 4: Casino Clue',label:'Visit Rang Casino Arcade',venue:'casino',reward:180},
  {title:'Chapter 5: GF Date Interrupted',label:'Sit inside Café/Restaurant with GF',interior:true,reward:200},
  {title:'Chapter 6: Patrol Truce',label:'Help a dynamic city event',event:true,reward:260},
@@ -4522,13 +4528,13 @@ function advanceStory(why){
   banner('🕵️ '+ch.title+' Complete',why||ch.label);
   storyIdx++;refreshStoryTarget();
   if(STORY[storyIdx])setTimeout(()=>banner(STORY[storyIdx].title,STORY[storyIdx].label),2800);
-  else banner('🏆 RANG NAGAR LEGEND','Agent story complete. Sheher tumhara hai.');
+  else banner('🏆 RANG NAGAR LEGEND','Agent story complete. The city is yours.');
 }
 refreshStoryTarget();
 // hooks from venues / interiors
 function onMiniWin(kind,amt){
   const ch=STORY[storyIdx];
-  if(ch?.venue===kind)advanceStory(kind==='fight'?'Akhada champion defeated. Clue mila: casino.':'Venue clue collected.');
+  if(ch?.venue===kind)advanceStory(kind==='fight'?'Fight-club champion defeated. Clue found: the casino.':'Venue clue collected.');
   if(kind==='fight')reputation.rival+=2;
 }
 function onVenueExit(wasFight){
@@ -4539,9 +4545,9 @@ function onVenueExit(wasFight){
 function startDayJob(kind){
   const spots={delivery:{x:pick(ROADS),z:pick(ROADS),reward:90,label:'Deliver parcel'},
     taxi:{x:pick(ROADS),z:pick(ROADS),reward:130,label:'Pick up passenger'},
-    security:{x:14.5,z:-14.5,reward:110,label:'Security at Akhada'},
+    security:{x:14.5,z:-14.5,reward:110,label:'Security at the Fight Club'},
     photo:{...pick(living.photoSpots),reward:85,label:'Photo assignment'},
-    chai:{x:(shopSpots.find(s=>s.cat==='cafe')||shopSpots[0]).x,z:(shopSpots.find(s=>s.cat==='cafe')||shopSpots[0]).z,reward:70,label:'Chai stall shift'}};
+    tea:{x:(shopSpots.find(s=>s.cat==='cafe')||shopSpots[0]).x,z:(shopSpots.find(s=>s.cat==='cafe')||shopSpots[0]).z,reward:70,label:'Tea stall shift'}};
   const job=spots[kind];if(!job)return;
   living.job={kind,...job,stage:kind==='taxi'?0:1,t:150};
   setNavTarget(job.x,job.z,job.label);
@@ -4563,9 +4569,9 @@ function startDayJob(kind){
       if(storyTarget)setNavTarget(storyTarget.x,storyTarget.z,storyTarget.label);
       togglePhone(false);
     }
-    if(a==='jobs'){togglePhone(false);startDayJob(pick(['delivery','taxi','security','photo','chai']));}
+    if(a==='jobs'){togglePhone(false);startDayJob(pick(['delivery','taxi','security','photo','tea']));}
     if(a==='relations'){
-      toast(`💖 GF ${Math.round(enh.romance)}% · ☕ Chai ${reputation.chai} · 🛍️ Shop ${reputation.shop} · 🚩 Patrol ${reputation.patrol} · 🥊 Rival ${reputation.rival} · ${reputationTitle()}`);
+      toast(`💖 GF ${Math.round(enh.romance)}% · ☕ Tea ${reputation.tea} · 🛍️ Shop ${reputation.shop} · 🚩 Patrol ${reputation.patrol} · 🥊 Rival ${reputation.rival} · ${reputationTitle()}`);
     }
     if(a==='weather'){toast(living.festival+' · Weather '+living.weather+' · Day '+living.day);}
   });
@@ -4597,17 +4603,17 @@ function updateLiving(dt,t){
   else if(living.weather==='dust'){scene.fog.near=35;scene.fog.far=130;sun.intensity*=.78;
     if(Math.random()<dt*8)spawnFX(focus.clone(),0xd8b878,2,4,.9,.14,1,.8,1);}
   else if(living.weather==='cloudy'){sun.intensity*=.82;}
-  // festival by day + evening fireworks / holi colours
+  // festival by day + evening fireworks / festival colours
   const hour=timeOfDay;
   if(hour<living.lastHour){living.day++;setFestival(living.day);}
   living.lastHour=hour;
-  festivalGroup.visible=hour>17.2||hour<6.5||living.festival.includes('Holi');
+  festivalGroup.visible=hour>17.2||hour<6.5||living.festival.includes('Colour');
   if(festivalGroup.visible&&hour>18.5&&Math.random()<dt*.55){
     const p=new THREE.Vector3(focus.x+rand(-55,55),rand(34,52),focus.z+rand(-55,55));
     spawnFX(p,pick([0xffd94d,0xff5e7a,0x37e0a0,0x37b6ff]),42,11,1.7,.13,5,.4,2);
     tone(rand(700,1200),.35,'triangle',.05,300);
   }
-  if(living.festival.includes('Holi')&&Math.hypot(focus.x,focus.z)<15&&Math.random()<dt*7){
+  if(living.festival.includes('Colour')&&Math.hypot(focus.x,focus.z)<15&&Math.random()<dt*7){
     spawnFX(focus.clone(),pick([0xff5e7a,0xffd94d,0x37e0a0,0x37b6ff]),10,4,1.1,.14,3,.8,3);
   }
   // dynamic events scheduler + completion
@@ -4626,7 +4632,7 @@ function updateLiving(dt,t){
       if(cityEvent.stage>2.2){
         const wasStory=STORY[storyIdx]?.event;
         completeCityEvent();
-        if(wasStory)advanceStory('Patrol truce earned by helping sheher.');
+        if(wasStory)advanceStory('Patrol truce earned by helping the city.');
       }
     }
     if(cityEvent&&cityEvent.t<=0){
@@ -4653,9 +4659,9 @@ function updateLiving(dt,t){
   // story proximity checks
   const ch=STORY[storyIdx];
   if(ch&&mode==='foot'){
-    if(ch.roof&&player.position.y>8)advanceStory('Rooftop signal sent. Akhada next.');
+    if(ch.roof&&player.position.y>8)advanceStory('Rooftop signal sent. Fight club next.');
     else if(ch.cat&&storyTarget&&Math.hypot(storyTarget.x-player.position.x,storyTarget.z-player.position.z)<5)
-      advanceStory('Informant: “Microfilm Akhada champion ke paas hai.”');
+      advanceStory('Informant: “The fight-club champion has the microfilm.”');
     else if(ch.interior&&seatedInterior)advanceStory('Date complete, clue sweetly delivered.');
   }
   // day job completion
@@ -4665,10 +4671,10 @@ function updateLiving(dt,t){
     if(d<6){
       if(job.kind==='taxi'&&job.stage===0){
         job.stage=1;job.x=pick(ROADS);job.z=pick(ROADS);setNavTarget(job.x,job.z,'Drop passenger');
-        toast('🚕 Passenger picked up: “Bhaiya, jaldi!”');
+        toast('🚕 Passenger picked up: “Driver, quickly please!”');
       }else{
         venueReward(job.reward,45,'💼 Job done +$'+job.reward,'hero');
-        if(job.kind==='chai'){agentState.energy=100;reputation.chai+=3;}
+        if(job.kind==='tea'){agentState.energy=100;reputation.tea+=3;}
         if(job.kind==='photo')reputation.gentleman+=2;
         living.job=null;
       }
@@ -4682,13 +4688,13 @@ function updateLiving(dt,t){
       navBeam.visible=false;navTarget=null;
     }
   }
-  // chai/energy warning + relationship dialogue
+  // tea/energy warning + relationship dialogue
   if(agentState.energy<22&&Math.floor(t)%18===0&&Math.random()<dt)
-    toast('☕ Energy low — chai break at any cafe shop (B)');
+    toast('☕ Energy low — take a tea break at any cafe shop (B)');
   if(gfDialogueCd<=0&&mode==='foot'&&Math.random()<dt*.012){
     gfDialogueCd=26;
-    toast(pick(['GF: “Agent sahab, chai pilao na.” ☕','GF: “Aaj festival hai, photo lete hain!”',
-      'GF: “Suit mein toh full hero lag rahe ho.” 💖','GF: “Patrol aaye toh main sambhal lungi.”']));
+    toast(pick(['GF: “Agent, buy me tea.” ☕','GF: “There is a festival today, let us take a photo!”',
+      'GF: “You look like a full hero in that suit.” 💖','GF: “If the patrol comes, I will handle it.”']));
   }
   venuePromptTick();
   if(livingTick>.25){livingTick=0;updateLivingHud();}
@@ -4705,7 +4711,7 @@ updateEnhancements=function(dt,t){
   if(wrap)for(const [label,down,up] of [
     ['GRAPPLE',()=>{const c=nearestClimbable(2.2);if(mode==='foot'&&grounded&&c&&player.position.y<3)startClimb(c);else fireGrapple();},
       ()=>{if(agentState.mode==='swing')releaseGrapple(1);}],
-    ['CLIMB',()=>{const c=nearestClimbable(2.8);if(c)startClimb(c);else toast('🧗 Pipe/ladder/tree ke paas jao');},null],
+    ['CLIMB',()=>{const c=nearestClimbable(2.8);if(c)startClimb(c);else toast('🧗 Go near a pipe, ladder or tree');},null],
     ['SMOKE',()=>smokeBomb(),null],
   ]){
     const b=document.createElement('button');b.className='tbtn';b.textContent=label;
@@ -4949,7 +4955,7 @@ function glowSprite(x,y,z,color,scale=8,opacity=.34){
  }
  cyber.counts.towers=towers;
  // neon signs on inner buildings / streets
- const words=[['NEON नगर','#00e5ff'],['HOTEL RANG','#ff2bd6'],['चाय 24×7','#ffd166'],['CYBER बाज़ार','#00ff9d'],['रंग CLUB','#ff5e3d'],['AKHADA','#7c4dff'],['CINEMA','#00e5ff'],['रात DHABA','#ff2bd6']];
+ const words=[['NEON CITY','#00e5ff'],['HOTEL RANG','#ff2bd6'],['TEA 24×7','#ffd166'],['CYBER MARKET','#00ff9d'],['RANG CLUB','#ff5e3d'],['FIGHT CLUB','#7c4dff'],['CINEMA','#00e5ff'],['NIGHT DINER','#ff2bd6']];
  let signs=0;
  BUILDINGS.slice(0,42).forEach((b,i)=>{
   if(i%2)return;const [txt,col]=words[i%words.length],vert=i%4===0;
@@ -5097,25 +5103,25 @@ updateEnhancements=function(dt,t){_enhUpdateCyber(dt,t);updateCyber(dt,t);};
 // Graphics: procedural high-detail (no external assets: single-file hosting has no
 // asset pipeline; CC0 GLTF would need separate hosted files + loader + licence files).
 const CAMPAIGN=[
- {who:'🕵️ HQ (phone)',line:'Agent Rang, suno. Neon Syndicate ne sheher ka microfilm chura liya hai — har dukaan, har gali ka naksha usi mein hai. Festival se pehle wapas lao, warna Rang Nagar unka ho jayega.',why:'Har chapter ek clue dega. Purple beam = story objective. Golden marker = side mission (paisa/XP).'},
- {who:'☕ Chai wala (informant)',line:'“Sahab, microfilm Akhada champion ke paas gaya hai. Pehle chhat se signal bhejo, phir ring mein utro.”',why:'Climb pipe/ladder/tree (E paas jaake) ya grapple (hold C) se rooftop pe pahuncho.'},
- {who:'📡 HQ',line:'Signal mil gaya. Ab Akhada Fight Club jeeto — champion clue dega.',why:'Fight venue training bhi hai, clue bhi. Character choose karo, best of 3 jeeto.'},
- {who:'🥊 Champion',line:'“Haar gaya… clue Casino mein hai. Wahan syndicate paisa ghumata hai.”',why:'Casino visit = syndicate ke money trail ka saboot. Slots/claw optional paisa hai.'},
- {who:'🎰 Casino dealer',line:'“Boss ki girlfriend— matlab, tumhari GF — café mein intezaar kar rahi hai. Uske paas aakhri clue hai.”',why:'GF cover bhi hai, dil bhi. Café/Restaurant mein baitho (phone → Enter venue), romance bhi badhega.'},
- {who:'💖 GF',line:'“Clue ye hai: patrol ko dost banao. Sheher ki madad karo, phir koi tumhe nahi rokega.”',why:'Dynamic city event help karo = reputation + patrol truce. Wanted stars phir kam pareshan karenge.'},
- {who:'🚩 Patrol leader',line:'“Agent sahab, aaj se tum sheher ke dost ho. Microfilm ke tukde chhaton par chhupe hain — golden files.”',why:'3 rooftop golden files = microfilm complete. Grapple/climb mastery ka final test.'},
- {who:'🏆 HQ',line:'Microfilm wapas! Rang Nagar bach gaya. Ab sheher tumhara hai — free roam, venues, jobs, races sab khula hai.',why:'Campaign complete. Side missions + venues + secrets ab bhi rewards denge.'},
+ {who:'🕵️ HQ (phone)',line:'Agent Rang, listen. The Neon Syndicate has stolen the city microfilm — it holds a map of every shop and every lane. Bring it back before the festival, or Rang Nagar will belong to them.',why:'Every chapter gives one clue. Purple beam = story objective. Golden marker = side mission (money/XP).'},
+ {who:'☕ Tea seller (informant)',line:'“Agent, the microfilm has gone to the fight-club champion. First send a signal from a rooftop, then step into the ring.”',why:'Climb a pipe, ladder or tree (press E nearby) or grapple (hold C) to reach a rooftop.'},
+ {who:'📡 HQ',line:'Signal received. Now win at the Fight Club Arena — the champion will give you a clue.',why:'The fight venue is both training and a clue. Choose a character and win the best of 3.'},
+ {who:'🥊 Champion',line:'“I lost… the clue is in the casino. The syndicate moves money there.”',why:'Visiting the casino proves the syndicate money trail. Slots and claw are optional money.'},
+ {who:'🎰 Casino dealer',line:'“The boss\'s girlfriend — I mean, your girlfriend — is waiting at the café. She has the final clue.”',why:'Your girlfriend is both cover and heart. Sit in the Café/Restaurant (phone → Enter venue) and romance will grow too.'},
+ {who:'💖 Girlfriend',line:'“Here is the clue: make friends with the patrol. Help the city, then nobody will stop you.”',why:'Help with a dynamic city event for reputation and a patrol truce. Wanted stars will trouble you less.'},
+ {who:'🚩 Patrol leader',line:'“Agent, from today you are a friend of the city. Pieces of the microfilm are hidden on rooftops — the golden files.”',why:'3 rooftop golden files complete the microfilm. It is the final test of grapple and climbing mastery.'},
+ {who:'🏆 HQ',line:'The microfilm is back! Rang Nagar is saved. Now the city is yours — free roam, venues, jobs and races are all open.',why:'Campaign complete. Side missions, venues and secrets still give rewards.'},
 ];
 const SYSTEM_WHY=[
- ['🕵️ Story (purple beam)','Main campaign — microfilm wapas lao'],
- ['🟡 Side missions (golden)','Paisa + XP — gear, gaadi, property ke liye'],
- ['🛍️ Shops (B)','Chai=energy, khana=health, flowers=romance, tips=clues'],
- ['🎮 Venues','Fight/race/cricket/etc — training + paisa + story clues'],
- ['💖 GF','Romance meter; date, ride, story clue'],
- ['🚩 Bajrang Dal patrol','Wanted stars — crime/steal/gun se badhte hain, hide/escape karo'],
+ ['🕵️ Story (purple beam)','Main campaign — recover the microfilm'],
+ ['🟡 Side missions (golden)','Money + XP — for gear, cars and property'],
+ ['🛍️ Shops (B)','Tea = energy, food = health, flowers = romance, tips = clues'],
+ ['🎮 Venues','Fight/race/cricket/etc — training + money + story clues'],
+ ['💖 Girlfriend','Romance meter; date, ride, story clue'],
+ ['🚩 Bajrang Dal patrol','Wanted stars rise for crime, theft and guns — hide or escape'],
  ['🪙 Coins / jobs / races','Cash economy — weapons, outfit, garage, property'],
  ['📁 Golden files (roofs)','Gadget upgrades — grapple range, smoke bombs'],
- ['📱 Phone (Tab)','Journal, map nav, jobs, venues — sab ek jagah'],
+ ['📱 Phone (Tab)','Journal, map navigation, jobs and venues — all in one place'],
 ];
 // --- dialogue card (letterbox story beats, pauses game) ---
 const storyCard=enhEl('storyCard',`<div style="width:min(620px,94vw);background:linear-gradient(160deg,rgba(16,22,46,.97),rgba(8,10,24,.97));border:2px solid #c084fc;border-radius:22px;padding:22px;box-shadow:0 30px 90px #000;text-align:left">
@@ -5123,7 +5129,7 @@ const storyCard=enhEl('storyCard',`<div style="width:min(620px,94vw);background:
 <div id="storyCardLine" style="font-size:clamp(17px,3.4vw,21px);font-weight:750;line-height:1.45;margin:8px 0"></div>
 <div id="storyCardWhy" style="color:#ffe27a;font-weight:800;font-size:14.5px;line-height:1.45"></div>
 <div id="storyCardObj" style="color:#9fd8ff;font-weight:900;margin-top:10px"></div>
-<button id="storyCardBtn" style="margin-top:16px;background:linear-gradient(135deg,#a855f7,#ff5e7a);border:none;color:#fff;font-size:17px;font-weight:950;padding:13px 34px;border-radius:99px;cursor:pointer">▶ SAMAJH GAYA — CHALO</button></div>`,
+<button id="storyCardBtn" style="margin-top:16px;background:linear-gradient(135deg,#a855f7,#ff5e7a);border:none;color:#fff;font-size:17px;font-weight:950;padding:13px 34px;border-radius:99px;cursor:pointer">▶ GOT IT — LET'S GO</button></div>`,
 'position:fixed;inset:0;z-index:45;display:none;align-items:flex-end;justify-content:center;background:linear-gradient(rgba(0,0,0,.55) 0 12%,transparent 30%,transparent 62%,rgba(0,0,0,.6));padding:18px 14px calc(26px + env(safe-area-inset-bottom))');
 let storyCardOpen=false;
 function showStoryBeat(idx){
@@ -5131,8 +5137,8 @@ function showStoryBeat(idx){
   const ch=STORY[storyIdx];
   $('storyCardWho').textContent=beat.who+(ch?'  ·  '+ch.title:'  ·  FINALE');
   $('storyCardLine').textContent=beat.line;
-  $('storyCardWhy').textContent='🎯 Kyun: '+beat.why;
-  $('storyCardObj').textContent=ch?('📌 Objective: '+ch.label+'  ·  Reward $'+ch.reward):'📌 Free roam — sheher tumhara hai';
+  $('storyCardWhy').textContent='🎯 Why: '+beat.why;
+  $('storyCardObj').textContent=ch?('📌 Objective: '+ch.label+'  ·  Reward $'+ch.reward):'📌 Free roam — the city is yours';
   storyCard.style.display='flex';storyCardOpen=true;paused=true;
 }
 $('storyCardBtn').addEventListener('click',()=>{
@@ -5143,11 +5149,11 @@ $('storyCardBtn').addEventListener('click',()=>{
 // --- tutorial: 5 steps, contextual, skippable by doing ---
 const tutorial=enhEl('tutorialChip','','position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:24;background:rgba(10,14,28,.88);border:1.5px solid #37e0a0;border-radius:99px;padding:10px 20px;font-weight:900;font-size:14.5px;display:none;pointer-events:none;max-width:94vw;text-align:center;box-shadow:0 12px 34px #000');
 const TUT=[
- {txt:'🎓 1/5 · WASD / joystick se chalo',done:()=>Math.hypot(inputVector().x,inputVector().y)>.2},
- {txt:'🎓 2/5 · Mouse drag / swipe se camera ghumao',done:()=>Math.abs(camYaw-tutYaw0)>.35},
- {txt:'🎓 3/5 · Purple beam follow karo — Chai Adda informant',done:()=>storyIdx>0||(storyTarget&&Math.hypot(storyTarget.x-player.position.x,storyTarget.z-player.position.z)<9)},
- {txt:'🎓 4/5 · Shop ke paas B dabao — andar jao, chai piyo',done:()=>venueMode==='shop'||storyIdx>0},
- {txt:'🎓 5/5 · Tab = phone journal · M = map · E = gaadi/climb',done:()=>phone.style.display==='flex'||fullMapOpen},
+ {txt:'🎓 1/5 · Move with WASD / joystick',done:()=>Math.hypot(inputVector().x,inputVector().y)>.2},
+ {txt:'🎓 2/5 · Drag mouse / swipe to move the camera',done:()=>Math.abs(camYaw-tutYaw0)>.35},
+ {txt:'🎓 3/5 · Follow the purple beam — Tea House informant',done:()=>storyIdx>0||(storyTarget&&Math.hypot(storyTarget.x-player.position.x,storyTarget.z-player.position.z)<9)},
+ {txt:'🎓 4/5 · Press B near a shop — go inside and drink tea',done:()=>venueMode==='shop'||storyIdx>0},
+ {txt:'🎓 5/5 · Tab = phone journal · M = map · E = car/climb',done:()=>phone.style.display==='flex'||fullMapOpen},
 ];
 let tutStep=-1,tutYaw0=0,tutDone=false;
 try{tutDone=localStorage.getItem('rangTutDone')==='1';}catch(e){}
@@ -5172,14 +5178,14 @@ advanceStory=function(why){
   // soft-lock fixes for the next chapter
   const next=STORY[storyIdx];
   if(next?.event&&!cityEvent)spawnCityEvent();              // Ch6: event now, not in ~1 min
-  if(next?.secrets&&living.secretsFound>=3){storyAdvancing=false;advanceStory('Golden files pehle se mile hue the.');return;}
+  if(next?.secrets&&living.secretsFound>=3){storyAdvancing=false;advanceStory('The golden files were already collected.');return;}
   const showWhenFree=()=>{if(venueMode){setTimeout(showWhenFree,700);return;}storyAdvancing=false;if(started)showStoryBeat(finished+1);};setTimeout(showWhenFree,900);
 };
 const _enterVenue=enterVenue;
 enterVenue=function(v){
   _enterVenue(v);
   const ch=STORY[storyIdx];
-  if(ch?.venue===v.kind&&v.kind==='casino')setTimeout(()=>advanceStory('Casino money-trail ka saboot mila.'),600); // Ch4 is a visit, not a win
+  if(ch?.venue===v.kind&&v.kind==='casino')setTimeout(()=>advanceStory('Proof of the casino money trail found.'),600); // Ch4 is a visit, not a win
 };
 // phone journal: story button now shows full campaign + why each system exists
 {
@@ -5190,10 +5196,10 @@ enterVenue=function(v){
     if(e.target.dataset?.phone!=='journal')return;
     togglePhone(false);
     const ch=STORY[storyIdx];
-    $('storyCardWho').textContent='📖 CAMPAIGN — Microfilm Wapas Lao';
+    $('storyCardWho').textContent='📖 CAMPAIGN — Recover the Microfilm';
     $('storyCardLine').textContent=STORY.map((c,i)=>(i<storyIdx?'✅ ':i===storyIdx?'▶ ':'🔒 ')+c.title).join('  ·  ');
     $('storyCardWhy').innerHTML=SYSTEM_WHY.map(s=>s[0]+': '+s[1]).join('<br>');
-    $('storyCardObj').textContent=ch?('📌 Abhi: '+ch.label):'📌 Campaign complete — free roam';
+    $('storyCardObj').textContent=ch?('📌 Now: '+ch.label):'📌 Campaign complete — free roam';
     storyCard.style.display='flex';storyCardOpen=true;paused=true;
   });
 }
@@ -5333,12 +5339,12 @@ updateEnhancements=function(dt,t){
 };
 window.__rangCampaign={CAMPAIGN,SYSTEM_WHY,showStoryBeat,startTutorial,get tutStep(){return tutStep;},updateObjectiveHUD};
 
-// ================= BAMBAI-LEVEL INTERIORS + CHAWL + PROMENADE =================
+// ================= DETAIL-LEVEL INTERIORS + COURTYARD + PROMENADE =================
 // Hyper-realistic (browser-procedural) shop interiors in the spirit of the
-// Bambai UE5 reference: cracked/damp plaster, CRT TV, ceiling fan, sparse
-// lived-in furniture, chawl balcony laundry courtyard, wet streets and a
+// Reference level: cracked/damp plaster, CRT TV, ceiling fan, sparse
+// lived-in furniture, courtyard balcony laundry courtyard, wet streets and a
 // dusk seaside promenade. All textures are original procedural canvas art.
-const bambai={fans:[],laundry:[],curtains:[],flicker:[],clockHands:[],steam:[],lamps:[],counts:{}};
+const detail={fans:[],laundry:[],curtains:[],flicker:[],clockHands:[],steam:[],lamps:[],counts:{}};
 function bTex(w,h,draw,rx=1,ry=1){
   const c=document.createElement('canvas');c.width=w;c.height=h;
   draw(c.getContext('2d'),w,h);
@@ -5462,7 +5468,7 @@ const chalkTex=bTex(512,256,(g,w,h)=>{
   for(let i=0;i<2600;i++){g.globalAlpha=rand(.03,.1);g.fillStyle='#ffffff';
     g.fillRect(rand(0,w),rand(0,h),rand(1,4),rand(1,3));}
   g.globalAlpha=1;g.fillStyle='#f2ecd8';g.font='700 34px "Comic Sans MS",Arial';
-  const lines=['~ AAJ KA MENU ~','Kadak Chai ..... ₹20','Masala Maggi ... ₹60','Thali .......... ₹120','Cold Drink ..... ₹40','* Udhaar band hai *'];
+  const lines=["~ TODAY'S MENU ~",'Strong Tea ..... $20','Spiced Noodles .. $60','Meal Plate ..... $120','Cold Drink ..... $40','* No credit *'];
   lines.forEach((l,i)=>g.fillText(l,36,48+i*38));
   g.strokeStyle='rgba(242,236,216,.7)';g.lineWidth=3;g.strokeRect(14,14,w-28,h-28);
 });
@@ -5486,7 +5492,7 @@ function clothTex(kind){
       g.globalAlpha=.55;g.fillStyle=pick(['#c0392b','#1d6fb8','#e67e22']);
       for(let x=0;x<w;x+=24)g.fillRect(x,0,11,h);
       for(let y=0;y<h;y+=24)g.fillRect(0,y,w,11);g.globalAlpha=1;}
-    else if(kind==='saree'){const c1=pick(['#c2185b','#6a1b9a','#00838f','#ad1457']);
+    else if(kind==='patterned'){const c1=pick(['#c2185b','#6a1b9a','#00838f','#ad1457']);
       g.fillStyle=c1;g.fillRect(0,0,w,h);g.fillStyle='#e8b45a';g.fillRect(0,h-26,w,26);g.fillRect(0,0,w,12);
       g.fillStyle='rgba(255,220,150,.85)';
       for(let y=26;y<h-34;y+=30)for(let x=14;x<w;x+=30){g.beginPath();g.arc(x,y,5,0,7);g.fill();}}
@@ -5498,7 +5504,7 @@ function clothTex(kind){
     g.fillStyle=sh;g.fillRect(0,0,w,h);
   });
 }
-const CLOTH_TEXS=['stripe','check','saree','plain','saree','check'].map(clothTex);
+const CLOTH_TEXS=['stripe','check','patterned','plain','patterned','check'].map(clothTex);
 // CRT screen: animated static + colour bars + channel bug (redrawn throttled)
 const crtCanvas=document.createElement('canvas');crtCanvas.width=256;crtCanvas.height=192;
 const crtCtx=crtCanvas.getContext('2d');
@@ -5536,7 +5542,7 @@ function bFan(parent,x,y,z){
   const hub=new THREE.Mesh(GEO.sphere,mat(0x6e4a2a,.45,.5));hub.scale.set(.34,.24,.34);spin.add(hub);
   for(let i=0;i<3;i++){const bg=new THREE.Group();bg.rotation.y=i*Math.PI*2/3;spin.add(bg);
     const blade=box(bg,mat(0x8a6a44,.55,.3),1.05,.03,.26,.68,0,0,false);blade.rotation.x=.16;}
-  bambai.fans.push(spin);return g;
+  detail.fans.push(spin);return g;
 }
 function bCRT(parent,x,y,z,ry){
   const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;parent.add(g);
@@ -5559,7 +5565,7 @@ function bLaundryLine(parent,x,y,z,len,ry=0,count=5){
       side:THREE.DoubleSide,roughness:.95}),cw,ch,0,-ch/2,0);
     cloth.castShadow=true;
     for(const px of[-cw/2+.07,cw/2-.07])box(pivot,mat(0xe8b45a,.7),.05,.12,.05,px,-.03,0,false);
-    bambai.laundry.push({pivot,phase:rand(0,6.28),amp:rand(.1,.22)});
+    detail.laundry.push({pivot,phase:rand(0,6.28),amp:rand(.1,.22)});
   }
   return g;
 }
@@ -5573,7 +5579,7 @@ function bClock(parent,x,y,z){
   hour.position.z=.05;min.position.z=.055;g.add(hour,min);
   box(hour,mat(0x22262e,.5),.045,.17,.01,0,.07,0,false);
   box(min,mat(0x22262e,.5),.03,.25,.01,0,.1,0,false);
-  bambai.clockHands.push({hour,min});
+  detail.clockHands.push({hour,min});
   return g;
 }
 function bJar(parent,x,y,z,s=1){
@@ -5581,7 +5587,7 @@ function bJar(parent,x,y,z,s=1){
   cyl(parent,mat(0x8a2e2e,.5),.115*s,.06*s,x,y+.33*s,z,false);
   return body;
 }
-// ---- detail every enterable interior (cafe/restaurant/cinema/mart/chawl) ----
+// ---- detail every enterable interior (cafe/restaurant/cinema/mart/courtyard) ----
 const WALL_TINTS=[['#d9c9a8','#0f766e'],['#e3cdb2','#b91c1c'],['#cbb8a4','#4c1d95'],['#d8d2b8','#1d4ed8'],['#dcc7a0','#9a3412']];
 function detailInterior(it,idx){
   const g=it.g,name=it.name;
@@ -5605,14 +5611,14 @@ function detailInterior(it,idx){
   const tubeM=new THREE.MeshStandardMaterial({color:0xf4fbff,emissive:0xd8ecff,emissiveIntensity:1.5,roughness:.3});
   box(g,mat(0xd8dde6,.5,.4),2.3,.07,.16,-1.6,3.18,-3.7,false);
   box(g,tubeM,2.15,.05,.09,-1.6,3.12,-3.68,false);
-  if(idx%2===0)bambai.flicker.push(tubeM);else bambai.flicker.push(bulbM);
+  if(idx%2===0)detail.flicker.push(tubeM);else detail.flicker.push(bulbM);
   bCRT(g,-4.05,.2,-2.7,.5);
   bClock(g,3.7,2.75,-3.74);
   // chalk menu + posters + calendar on walls
   bPlane(g,bMat(chalkTex,.95,.01),2.5,1.25,-2.9,2.15,-3.77);
   box(g,bMat(woodTex,.9),2.62,1.37,.05,-2.9,2.15,-3.8,false);
-  const posters=[['DHAMAKA!','HOUSEFULL','#7c2d12','#ffd94d'],['RANG NAGAR','PREMIERE','#1e1b4b','#ff8ac2'],
-                 ['CHAI ₹20','KADAK!','#14532d','#fff7d6'],['HERO No.1','EK DIN','#581c87','#ffd94d']];
+  const posters=[['EXPLOSION!','HOUSEFULL','#7c2d12','#ffd94d'],['RANG NAGAR','PREMIERE','#1e1b4b','#ff8ac2'],
+                 ['TEA $20','STRONG!','#14532d','#fff7d6'],['HERO No.1','ONE DAY','#581c87','#ffd94d']];
   posters.forEach((p,i)=>{
     const side=i%2?1:-1;
     const po=bPlane(g,bMat(posterTex(...p),.9,.01),.95,1.26,side*4.77,2.05,-1.8+Math.floor(i/2)*2.6,side>0?-Math.PI/2:Math.PI/2);
@@ -5631,22 +5637,22 @@ function detailInterior(it,idx){
   box(winG,bMat(woodTex,.85),.12,2.1,.1,-.8,0,0,false);box(winG,bMat(woodTex,.85),.12,2.1,.1,.8,0,0,false);
   for(let i=-2;i<=2;i++)cyl(winG,mat(0x3c4249,.4,.7),.022,1.9,i*.3,0,.02,false);
   const curtPivot=new THREE.Group();curtPivot.position.set(-.42,.95,.09);winG.add(curtPivot);
-  bPlane(curtPivot,new THREE.MeshStandardMaterial({map:clothTex('saree'),side:THREE.DoubleSide,roughness:.95}),
+  bPlane(curtPivot,new THREE.MeshStandardMaterial({map:clothTex('patterned'),side:THREE.DoubleSide,roughness:.95}),
     .78,1.85,0,-.92,0);
-  bambai.curtains.push({pivot:curtPivot,phase:rand(0,6.28)});
-  // shelves with jars/dabbas/boxes (left wall) + hanging packet strip
+  detail.curtains.push({pivot:curtPivot,phase:rand(0,6.28)});
+  // shelves with jars/tins/boxes (left wall) + hanging packet strip
   for(let sh=0;sh<3;sh++){
     box(g,bMat(woodTex,.9),.5,.07,3.4,-4.5,1.15+sh*.62,-.6,false);
     for(let i=0;i<7;i++){
       const zz=-2.05+i*.48;
       if(Math.random()<.55)bJar(g,-4.5,1.19+sh*.62,zz,rand(.8,1.25));
-      else cyl(g,mat(0xc9ced6,.28,.9),.13,.2,-4.5,1.29+sh*.62,zz,false); // steel dabba
+      else cyl(g,mat(0xc9ced6,.28,.9),.13,.2,-4.5,1.29+sh*.62,zz,false); // steel tin
     }
   }
   for(let i=0;i<8;i++)bPlane(g,mat(pick(CLOTH),.7),.2,.3,4.55,2.5-i*.01,-2.6+i*.34,-Math.PI/2);
-  // lived-in corner: matka, bucket, broom, gas cylinder, stove+kettle, crates
-  const matka=new THREE.Mesh(GEO.sphere,mat(0xa85a38,.95));matka.scale.set(.62,.72,.62);
-  matka.position.set(4.25,.55,-3.2);matka.castShadow=true;g.add(matka);
+  // lived-in corner: clayPot, bucket, broom, gas cylinder, stove+kettle, crates
+  const clayPot=new THREE.Mesh(GEO.sphere,mat(0xa85a38,.95));clayPot.scale.set(.62,.72,.62);
+  clayPot.position.set(4.25,.55,-3.2);clayPot.castShadow=true;g.add(clayPot);
   cyl(g,mat(0x8a4526,.95),.16,.18,4.25,1.02,-3.2,false);
   cyl(g,mat(0xc9ced6,.3,.9),.09,.16,4.25,1.16,-3.2,false);                 // steel glass on top
   cyl(g,mat(0x2470c9,.7),.3,.5,3.55,.45,-3.35,false);                      // bucket
@@ -5664,7 +5670,7 @@ function detailInterior(it,idx){
   for(let i=0;i<5;i++){const st=new THREE.Mesh(GEO.sphere,
     new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.28,roughness:1}));
     st.scale.setScalar(.09);st.position.set(-1.99,1.55,-3.3);g.add(st);
-    bambai.steam.push({m:st,base:new THREE.Vector3(-1.99,1.55,-3.3),phase:i/5});}
+    detail.steam.push({m:st,base:new THREE.Vector3(-1.99,1.55,-3.3),phase:i/5});}
   for(let i=0;i<3;i++)box(g,bMat(woodTex,.95),.85,.55,.65,-4.3,.48+i*.56,1.6,false); // crates
   for(let i=0;i<6;i++)cyl(g,mat(pick([0x2a9d5c,0xe63946,0xffd94d]),.3),.055,.3,-4.55+i*.17,2.02,1.6,false);
   const sack=new THREE.Mesh(GEO.sphere,mat(0xd8b878,1));sack.scale.set(.8,.95,.8);
@@ -5681,7 +5687,7 @@ function detailInterior(it,idx){
   // wet threshold sheen + step (monsoon street outside)
   const wet=bPlane(g,new THREE.MeshStandardMaterial({color:0x2c3542,roughness:.06,metalness:.85,
     transparent:true,opacity:.55}),9.6,1.7,0,.205,4.6,0,-Math.PI/2);
-  bambai.wet=wet;
+  detail.wet=wet;
   box(g,mat(0x8a7a5e,.95),9.8,.18,.7,0,.12,4.15,false);
   // name-specific dressing
   if(name.includes('Cinema')){
@@ -5689,7 +5695,7 @@ function detailInterior(it,idx){
       const cp=new THREE.Group();cp.position.set(sd*3.6,3.4,-3.55);g.add(cp);
       bPlane(cp,new THREE.MeshStandardMaterial({color:0x8a1420,roughness:.95,side:THREE.DoubleSide}),
         1.5,3.1,0,-1.55,0);
-      bambai.curtains.push({pivot:cp,phase:rand(0,6.28)});
+      detail.curtains.push({pivot:cp,phase:rand(0,6.28)});
     }
     const beam=new THREE.Mesh(new THREE.ConeGeometry(1.7,7,20,1,true),
       new THREE.MeshBasicMaterial({color:0xfff2cf,transparent:true,opacity:.1,
@@ -5704,8 +5710,8 @@ function detailInterior(it,idx){
     for(let i=0;i<5;i++){const s2=new THREE.Mesh(GEO.sphere,mat(pick([0xd8b878,0xc9a86a,0xe0cfa0]),1));
       s2.scale.set(.62,.75,.62);s2.position.set(-3.6+i*.85,.55,3.1);s2.castShadow=true;g.add(s2);}
   }
-  if(name.includes('Chawl')){
-    // charpai with woven top + pillow + steel trunk + clothes line inside
+  if(name.includes('Courtyard')){
+    // woven bed with woven top + pillow + steel trunk + clothes line inside
     const ch=new THREE.Group();ch.position.set(-2.6,.2,1.2);ch.rotation.y=.25;g.add(ch);
     for(const [lx,lz] of[[-1.05,-.45],[1.05,-.45],[-1.05,.45],[1.05,.45]])
       cyl(ch,bMat(woodTex,.9),.06,.5,lx,.25,lz,false);
@@ -5719,17 +5725,17 @@ function detailInterior(it,idx){
     bLaundryLine(g,.6,2.95,2.6,6.4,0,5);
     bLaundryLine(g,-1.2,2.6,-1.4,5.2,.5,4);
   }
-  bambai.counts[name]=(bambai.counts[name]||0)+1;
+  detail.counts[name]=(detail.counts[name]||0)+1;
 }
 interiors.forEach((it,i)=>detailInterior(it,i));
-// ---- Agent's chawl room + balcony-laundry courtyard backdrop (park corner) ----
+// ---- Agent courtyard room + balcony-laundry backdrop (park corner) ----
 {
   const before=interiors.length;
-  buildInterior(7.5,7.5,-Math.PI*3/4,'Chawl Room — Agent ka Ghar','🏠',0x9a5a34);
+  buildInterior(7.5,7.5,-Math.PI*3/4,'Courtyard Room — Agent Home','🏠',0x9a5a34);
   detailInterior(interiors[before],before);
   const it=interiors[before],g=it.g;
-  // painted chawl facade behind: corridors, doors, windows, pipes, laundry
-  const chawlTex=bTex(1024,512,(gg,w,h)=>{
+  // painted courtyard facade behind: corridors, doors, windows, pipes, laundry
+  const courtyardTex=bTex(1024,512,(gg,w,h)=>{
     gg.fillStyle='#c9b294';gg.fillRect(0,0,w,h);
     for(let i=0;i<14000;i++){gg.globalAlpha=rand(.04,.15);gg.fillStyle=pick(['#5c4a34','#ffffff','#7a6a4c']);
       gg.fillRect(rand(0,w),rand(0,h),rand(1,3),rand(1,3));}
@@ -5764,7 +5770,7 @@ interiors.forEach((it,i)=>detailInterior(it,i));
     for(let i=0;i<6;i++){gg.beginPath();gg.moveTo(0,30+i*44);
       gg.quadraticCurveTo(w/2,86+i*44,w,26+i*44);gg.stroke();}
   });
-  const facade=bPlane(g,bMat(chawlTex,.96,.04),11.5,8,0,3.9,-5.5);
+  const facade=bPlane(g,bMat(courtyardTex,.96,.04),11.5,8,0,3.9,-5.5);
   facade.castShadow=false;
   box(g,mat(0x6e5c44,.98),11.5,.5,.6,0,8.05,-5.5,false);                     // parapet
   bLaundryLine(g,-2.6,2.9,-4.5,5.2,0,5);
@@ -5788,15 +5794,15 @@ interiors.forEach((it,i)=>detailInterior(it,i));
   cyl(cycle,mat(0xb8bcc2,.3,.9),.03,.62,.66,1.12,0,false).rotation.x=Math.PI/2;
   for(let i=0;i<3;i++)box(g,bMat(woodTex,.95),.9,.6,.7,5.1,.5+i*.62,-3.4,false);
   const sign=new THREE.Mesh(GEO.plane,new THREE.MeshBasicMaterial({
-    map:signTexture('🏠 CHAWL No. 7 · AGENT KA GHAR','#5c3a1e','#ffe9b0'),side:THREE.DoubleSide}));
+    map:signTexture('🏠 COURTYARD No. 7 · AGENT HOME','#5c3a1e','#ffe9b0'),side:THREE.DoubleSide}));
   sign.scale.set(6.4,.95,1);sign.position.set(0,4.35,4.1);g.add(sign);
-  bambai.chawl=it;
+  detail.courtyard=it;
 }
 // ---- wet streets: glossy sheen + drain grates + reflection streaks by shops ----
 {
   const sheenM=new THREE.MeshStandardMaterial({color:0x232b38,roughness:.05,metalness:.9,
     transparent:true,opacity:.5});
-  bambai.sheenM=sheenM;
+  detail.sheenM=sheenM;
   for(const sh of shopSpots.slice(0,42)){
     const p=bPlane(scene,sheenM,rand(3.5,6.5),rand(2.2,4),sh.x,.255,sh.z,rand(0,3.14),-Math.PI/2);
     p.receiveShadow=true;
@@ -5841,7 +5847,7 @@ interiors.forEach((it,i)=>detailInterior(it,i));
       g.beginPath();g.moveTo(x,y);g.lineTo(x+l,y+rand(-3,3));g.stroke();}
     g.globalAlpha=1;
   },3,26);
-  bambai.seaTex=seaTex;
+  detail.seaTex=seaTex;
   const sea=bPlane(prom,new THREE.MeshStandardMaterial({map:seaTex,roughness:.08,metalness:.65}),
     86,300,-181,.02,0,0,-Math.PI/2);
   sea.receiveShadow=false;
@@ -5875,9 +5881,9 @@ interiors.forEach((it,i)=>detailInterior(it,i));
       emissiveIntensity:.25,roughness:.3});
     const bulb=new THREE.Mesh(GEO.sphere,lampM);bulb.scale.setScalar(.34);
     bulb.position.set(-136.4,4.95,z);prom.add(bulb);
-    bambai.lamps.push(lampM);
+    detail.lamps.push(lampM);
     if(Math.abs(z%63)<11){const pl=new THREE.PointLight(0xffb45a,0,26);
-      pl.position.set(-136,4.8,z);prom.add(pl);bambai.lamps.push(pl);}
+      pl.position.set(-136,4.8,z);prom.add(pl);detail.lamps.push(pl);}
     const bench=new THREE.Group();bench.position.set(-135.6,.24,z+8);bench.rotation.y=-Math.PI/2;prom.add(bench);
     box(bench,bMat(woodTex,.9),2.3,.11,.55,0,.55,0);
     box(bench,bMat(woodTex,.9),2.3,.5,.1,0,.95,-.28);
@@ -5888,48 +5894,155 @@ interiors.forEach((it,i)=>detailInterior(it,i));
     map:signTexture('🌊 RANG MARINE PROMENADE','#123a5c','#ffe9b0'),side:THREE.DoubleSide}));
   psign.scale.set(9,1.35,1);psign.position.set(-134.8,3.6,20);psign.rotation.y=Math.PI/2;prom.add(psign);
   for(const dz of[-3.6,3.6])cyl(prom,mat(0x2c3138,.5,.7),.09,3.6,-134.8,1.8,20+dz);
-  bambai.promenade=prom;
+  detail.promenade=prom;
 }
 // ---- animation: fans, CRT, laundry/curtain sway, flicker, steam, sea, lamps ----
-function updateBambai(dt,t){
-  for(const f of bambai.fans)f.rotation.y+=dt*10.5;
+function updateDetail(dt,t){
+  for(const f of detail.fans)f.rotation.y+=dt*10.5;
   crtTick+=dt;if(crtTick>.14){crtTick=0;drawCRT(t);}
   const wind=living.weather==='rain'?1.9:living.weather==='dust'?2.4:1;
-  for(const l of bambai.laundry){
+  for(const l of detail.laundry){
     l.pivot.rotation.x=Math.sin(t*1.7*wind+l.phase)*l.amp*wind;
     l.pivot.rotation.z=Math.sin(t*1.15*wind+l.phase*1.7)*l.amp*.45*wind;
   }
-  for(const c of bambai.curtains)c.pivot.rotation.x=Math.sin(t*1.3+c.phase)*.09*wind;
-  for(const m of bambai.flicker)
+  for(const c of detail.curtains)c.pivot.rotation.x=Math.sin(t*1.3+c.phase)*.09*wind;
+  for(const m of detail.flicker)
     m.emissiveIntensity=(Math.random()<.06?rand(.25,.8):1.5)+Math.sin(t*47)*.06;
-  for(const s of bambai.steam){
+  for(const s of detail.steam){
     const k=(t*.55+s.phase)%1;
     s.m.position.set(s.base.x+Math.sin(t*2+s.phase*9)*.05*k,s.base.y+k*.62,s.base.z);
     s.m.scale.setScalar(.07+k*.16);s.m.material.opacity=.3*(1-k);
   }
   const mins=(timeOfDay%1)*60,hours=timeOfDay%12;
-  for(const c of bambai.clockHands){
+  for(const c of detail.clockHands){
     c.min.rotation.z=-mins/60*Math.PI*2;
     c.hour.rotation.z=-(hours+mins/60)/12*Math.PI*2;
   }
-  if(bambai.seaTex)bambai.seaTex.offset.y=(t*.014)%1;
+  if(detail.seaTex)detail.seaTex.offset.y=(t*.014)%1;
   const dusk=clamp(1-Math.abs(timeOfDay-18.6)/3.2,0,1);
   const night=(timeOfDay>17.8||timeOfDay<6.4)?1:0;
-  for(const l of bambai.lamps){
+  for(const l of detail.lamps){
     if(l.isPointLight)l.intensity=night?30:0;
     else l.emissiveIntensity=.25+night*1.9+dusk*.7;
   }
-  if(bambai.sheenM)bambai.sheenM.opacity=living.weather==='rain'?.78:(night?.62:.45);
+  if(detail.sheenM)detail.sheenM.opacity=living.weather==='rain'?.78:(night?.62:.45);
 }
-const _enhUpdateBambai=updateEnhancements;
-updateEnhancements=function(dt,t){_enhUpdateBambai(dt,t);updateBambai(dt,t);};
-window.__rangBambai=bambai;
+const _enhUpdateDetail=updateEnhancements;
+updateEnhancements=function(dt,t){_enhUpdateDetail(dt,t);updateDetail(dt,t);};
+window.__rangDetail=detail;
 
 // test hooks (headless verification)
 window.__rangTest={VENUES,FIGHTERS,BUILDINGS,climbables,secrets,STORY,agentState,reputation,living,player,camera,keys,miniKeys,shopSpots,updateAgent,updateVenue,updateLiving,updateCamera,fighterAttack,miniKey,miniPointerDown,openShopInterior,
   groundHeightAt,findGrappleAnchor,fireGrapple,releaseGrapple,startClimb,enterVenue,startCanvasGame,
   openFightSelect,startFight,exitVenue,spawnCityEvent,setWeather,setFestival,
-  gotham,updateGotham,cyber,updateCyber,bambai,updateBambai,interiors,CAMPAIGN,SYSTEM_WHY,showStoryBeat,get storyIdx(){return storyIdx;},get venueMode(){return venueMode;},get fightState(){return fightState;},get mini(){return mini;}};
+  gotham,updateGotham,cyber,updateCyber,detail,updateDetail,interiors,CAMPAIGN,SYSTEM_WHY,showStoryBeat,get storyIdx(){return storyIdx;},get venueMode(){return venueMode;},get fightState(){return fightState;},get mini(){return mini;}};
+
+
+// ================= GRAPHICS PACK v7 =================
+// 1 procedural instancing 2 detailed procedural 3D models 3 PBR textures
+// 4 verlet cloth/rope 5 planar reflections 6 emissive bloom
+// 7 volumetric light 8 motion blur 9 colour grading
+const gfx={instanced:0,models:0,pbrMaps:0,verletRopes:[],bloom:null,composer:null,gradePass:null,prevCam:new THREE.Vector3(),prevYaw:0};
+{ // PBR texture set: albedo + roughness + normal-ish bump, generated
+  function pbrTex(base,speck,roughBase){
+    const mk=(draw)=>{const c=document.createElement('canvas');c.width=c.height=256;draw(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,3);t.anisotropy=8;return t;};
+    const map=mk(x=>{x.fillStyle=base;x.fillRect(0,0,256,256);for(let i=0;i<2600;i++){x.fillStyle=speck[i%speck.length];x.globalAlpha=.16+Math.random()*.3;x.fillRect(Math.random()*256,Math.random()*256,2+Math.random()*7,2+Math.random()*7);}x.globalAlpha=.22;x.strokeStyle='#000';for(let i=0;i<9;i++){x.beginPath();x.moveTo(0,i*32);x.lineTo(256,i*32);x.stroke();}});
+    map.colorSpace=THREE.SRGBColorSpace;
+    const roughnessMap=mk(x=>{const v=Math.floor(roughBase*255);x.fillStyle=`rgb(${v},${v},${v})`;x.fillRect(0,0,256,256);for(let i=0;i<1800;i++){const r=v+(Math.random()*70-35)|0;x.fillStyle=`rgb(${r},${r},${r})`;x.fillRect(Math.random()*256,Math.random()*256,3,3);}});
+    const bumpMap=mk(x=>{x.fillStyle='#808080';x.fillRect(0,0,256,256);for(let i=0;i<2200;i++){const r=90+Math.random()*90|0;x.fillStyle=`rgb(${r},${r},${r})`;x.fillRect(Math.random()*256,Math.random()*256,2,2);}});
+    gfx.pbrMaps+=3;return{map,roughnessMap,bumpMap,bumpScale:.045};
+  }
+  const stone=pbrTex('#9a8d7a',['#7d7060','#b8a98f','#66594a'],.88);
+  const metal=pbrTex('#4b5563',['#6b7280','#30363f','#8a94a3'],.38);
+  const wood=pbrTex('#7a5230',['#96683c','#5d3d22','#a87a48'],.82);
+  // 1+2: instanced detailed street models (bollards, crates, barrels, cones, planters)
+  const dummy=new THREE.Object3D(),col=new THREE.Color();
+  function instanced(geo,material,spots,scaleFn,colors){
+    const m=new THREE.InstancedMesh(geo,material,spots.length);
+    spots.forEach((sp,i)=>{dummy.position.set(sp[0],sp[1],sp[2]);dummy.rotation.set(0,sp[3]||0,0);const sc=scaleFn(i);dummy.scale.set(sc[0],sc[1],sc[2]);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);if(colors)m.setColorAt(i,col.set(colors[i%colors.length]));});
+    m.castShadow=true;m.receiveShadow=true;scene.add(m);gfx.instanced+=spots.length;return m;
+  }
+  const edge=[];for(const r of ROADS)for(let d=-126;d<=126;d+=18){edge.push([r+8.2,.45,d,0],[d,.45,r-8.2,0]);}
+  instanced(new THREE.CylinderGeometry(.16,.2,.9,14),new THREE.MeshPhysicalMaterial({...metal,metalness:.78,roughness:.42,clearcoat:.35}),edge,()=>[1,1,1],[0x334155,0xf59e0b,0x334155]);
+  const crates=[];for(let i=0;i<90;i++){const r=pick(ROADS);crates.push([r+rand(-9,9),.42,rand(-126,126),rand(0,3)]);}
+  instanced(new THREE.BoxGeometry(.84,.84,.84),new THREE.MeshStandardMaterial({...wood,roughness:.86}),crates,()=>[1,1,1],[0xa87a48,0x8a6238,0xc09a63]);
+  const barrels=[];for(let i=0;i<70;i++){const r=pick(ROADS);barrels.push([rand(-126,126),.52,r+rand(-9,9),0]);}
+  instanced(new THREE.CylinderGeometry(.36,.36,1.04,18),new THREE.MeshPhysicalMaterial({...metal,metalness:.65,roughness:.45,clearcoat:.5}),barrels,()=>[1,1,1],[0x2563eb,0xdc2626,0x059669,0x475569]);
+  const planters=[];for(let i=0;i<64;i++)planters.push([rand(-120,120),.34,rand(-120,120),rand(0,3)]);
+  instanced(new THREE.CylinderGeometry(.62,.48,.68,16),new THREE.MeshStandardMaterial({...stone,roughness:.92}),planters,()=>[1,1,1]);
+  const shrubs=planters.map(p=>[p[0],1.02,p[2],p[3]]);
+  instanced(new THREE.IcosahedronGeometry(.58,2),new THREE.MeshStandardMaterial({color:0x2f8f4e,roughness:.95,flatShading:true}),shrubs,()=>[1,.82,1],[0x2f8f4e,0x3fae5f,0x237a43]);
+  gfx.models=gfx.instanced;
+  // 4: verlet ropes strung between poles (catenary constraint sim, animated)
+  const ropeMat=new THREE.LineBasicMaterial({color:0x2b2118});
+  for(let i=0;i<10;i++){
+    const x=-100+i*22,z=pick(ROADS)+8.6,a=new THREE.Vector3(x,5.6,z),b=new THREE.Vector3(x+18,5.6,z);
+    cyl(city,mat(0x5a4632,.85),.09,5.6,x,2.8,z,false);cyl(city,mat(0x5a4632,.85),.09,5.6,x+18,2.8,z,false);
+    const pts=[];for(let j=0;j<=14;j++){const p=a.clone().lerp(b,j/14);p.y-=Math.sin(j/14*Math.PI)*.85;pts.push({p,prev:p.clone(),pin:j===0||j===14});}
+    const geo=new THREE.BufferGeometry().setFromPoints(pts.map(o=>o.p));
+    const line=new THREE.Line(geo,ropeMat);scene.add(line);
+    // hanging bulbs on rope (emissive -> bloom)
+    const bulbs=new THREE.InstancedMesh(GEO.sphere,new THREE.MeshStandardMaterial({color:0xffe9b0,emissive:0xffb84d,emissiveIntensity:2.4}),7);
+    scene.add(bulbs);
+    gfx.verletRopes.push({pts,line,bulbs,phase:rand(0,6)});
+  }
+  // 7: volumetric light shafts at lamps / sun gaps (additive cones)
+  gfx.shafts=[];
+  for(let i=0;i<14;i++){
+    const cone=new THREE.Mesh(new THREE.ConeGeometry(rand(2.2,4),rand(9,15),20,1,true),
+      new THREE.MeshBasicMaterial({color:0xffdf9e,transparent:true,opacity:.055,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+    cone.position.set(rand(-115,115),6,rand(-115,115));cone.rotation.z=.28;scene.add(cone);gfx.shafts.push(cone);
+  }
+  // 6+8+9: bloom + motion blur + colour grade composer
+  try{
+    const composer=new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene,camera));
+    const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.52,.72,.82);
+    composer.addPass(bloom);
+    const gradePass=new ShaderPass({uniforms:{tDiffuse:{value:null},uMotion:{value:0},uDir:{value:new THREE.Vector2(0,0)},uTime:{value:0},uNight:{value:0}},
+      vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader:`uniform sampler2D tDiffuse;uniform float uMotion,uTime,uNight;uniform vec2 uDir;varying vec2 vUv;
+      void main(){vec2 c=vUv-.5;vec4 col=texture2D(tDiffuse,vUv);
+        // motion blur: directional + radial samples scaled by camera speed
+        for(int i=1;i<=6;i++){float f=float(i)/6.;col+=texture2D(tDiffuse,vUv-uDir*f*uMotion-c*f*uMotion*.55);}
+        col/=7.;
+        // colour grading: teal shadows, warm highlights, saturation, contrast
+        float lum=dot(col.rgb,vec3(.299,.587,.114));
+        col.rgb=mix(vec3(lum),col.rgb,1.16);
+        col.rgb=(col.rgb-.5)*1.07+.5;
+        col.rgb+=vec3(.035,.012,-.028)*(1.-lum);       // warm lift
+        col.rgb+=vec3(-.018,.022,.045)*pow(1.-lum,2.)*(.4+uNight); // teal shadows
+        col.rgb*=1.-dot(c,c)*.42;                        // vignette
+        gl_FragColor=col;}`});
+    composer.addPass(gradePass);
+    composer.addPass(new OutputPass());
+    gfx.composer=composer;gfx.bloom=bloom;gfx.gradePass=gradePass;
+  }catch(e){gfx.composer=null;}
+}
+function updateGfx(dt,t){
+  // verlet ropes
+  const wind=living.weather==='rain'?2.6:1.2;
+  for(const r of gfx.verletRopes){
+    for(const o of r.pts){if(o.pin)continue;const v=o.p.clone().sub(o.prev).multiplyScalar(.97);o.prev.copy(o.p);o.p.add(v);o.p.y-=9.8*dt*dt;o.p.z+=Math.sin(t*2+r.phase+o.p.x*.2)*wind*dt*dt*3;}
+    for(let it=0;it<3;it++)for(let j=0;j<r.pts.length-1;j++){const a=r.pts[j],b=r.pts[j+1];const d=b.p.clone().sub(a.p),dist=d.length()||1e-5,rest=18/14,diff=(dist-rest)/dist;
+      if(!a.pin)a.p.addScaledVector(d,diff*.5);if(!b.pin)b.p.addScaledVector(d,-diff*.5);}
+    const pos=r.line.geometry.attributes.position;r.pts.forEach((o,j)=>pos.setXYZ(j,o.p.x,o.p.y,o.p.z));pos.needsUpdate=true;
+    const dummy=new THREE.Object3D();for(let j=0;j<7;j++){const o=r.pts[1+j*2];dummy.position.copy(o.p);dummy.position.y-=.22;dummy.scale.setScalar(.34);dummy.updateMatrix();r.bulbs.setMatrixAt(j,dummy.matrix);}r.bulbs.instanceMatrix.needsUpdate=true;
+  }
+  const night=(timeOfDay>18||timeOfDay<6.2)?1:0;
+  if(gfx.shafts)for(const s of gfx.shafts)s.material.opacity=night?.028:.06;
+  if(gfx.bloom)gfx.bloom.strength=night?.78:.42;
+  if(gfx.gradePass){
+    const vel=camera.position.clone().sub(gfx.prevCam);const speed=dt>0?vel.length()/dt:0;
+    const yawVel=Math.abs(camYaw-gfx.prevYaw)/(dt||1);
+    gfx.gradePass.uniforms.uMotion.value=clamp((speed-7)*.0016+yawVel*.012,0,.028);
+    gfx.gradePass.uniforms.uDir.value.set(clamp(vel.x*.004,-1,1),clamp(vel.y*.004,-1,1));
+    gfx.gradePass.uniforms.uTime.value=t;gfx.gradePass.uniforms.uNight.value=night;
+  }
+  gfx.prevCam.copy(camera.position);gfx.prevYaw=camYaw;
+}
+function renderFrame(dt,t){updateGfx(dt||0.016,t||0);if(gfx.composer&&enh.quality>0)gfx.composer.render();else renderer.render(scene,camera);}
+window.__rangGfx=gfx;
 
 // ---------------- main loop ----------------
 let perfNow=performance.now(), lastT=performance.now(), mapTick=0;
@@ -5948,7 +6061,7 @@ function animate(){
     updateAmbient(dt,t);
     if(venueMode==='fight'||venueMode==='select'){/* camera set by fight update */}
     else updateCamera(dt);
-    renderer.render(scene,camera);
+    renderFrame(dt,t);
     return;
   }
   if(started&&!paused){
@@ -5974,7 +6087,7 @@ function animate(){
     }
   }
   updateCamera(dt);
-  renderer.render(scene,camera);
+  renderFrame(dt,t);
 }
 animate();
 </script>
