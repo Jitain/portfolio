@@ -48,6 +48,7 @@
 
 <div class="hud" id="pos">6<small>/6</small></div>
 <div class="hud" id="posLabel">POSITION</div>
+<canvas id="minimap" width="54" height="150" aria-label="Race minimap" style="position:fixed;z-index:11;right:14px;top:calc(150px + env(safe-area-inset-top));background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.5);border-radius:10px"></canvas>
 <div class="hud" id="speed">0<small> km/h</small></div>
 <div class="hud" id="timer">0:00.0</div>
 <div class="hud" id="progressWrap"><div id="progress"></div></div>
@@ -100,7 +101,7 @@ const params = new URLSearchParams(location.search);
 
 /* Procedural generation: seeded RNG -> same canyon layout every load.
    Mesh quantization: coordinates snapped to a fixed grid (q). */
-let _seed = 0x9e3779b9;
+let _seed = (parseInt(params.get('seed')||'',10)>>>0) || 0x9e3779b9; // ?seed=N shareable procedural track (Ultron checklist #1)
 const srand = () => { _seed = (_seed*1664525 + 1013904223) >>> 0; return _seed/4294967296; };
 const q = (v, grid=64) => Math.round(v*grid)/grid;
 
@@ -472,16 +473,16 @@ addEventListener('keyup',e=>{ if(keyMap[e.code]) keys[keyMap[e.code]]=false; });
 });
 
 /* ============ original WebAudio SFX (synthesised, no assets) + best time ============ */
-let audioCtx=null, muted=localStorage.getItem('canyonBuggyMuted')==='1';
+let audioCtx=null, masterGain=null, muted=localStorage.getItem('canyonBuggyMuted')==='1';
 function beep(freq,dur=.12,type='sine',gain=.12,when=0){
   if(muted) return;
   try{
-    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)();masterGain=audioCtx.createGain();masterGain.gain.value=.85;const comp=audioCtx.createDynamicsCompressor();masterGain.connect(comp).connect(audioCtx.destination);} // audio-design: master bus + limiter headroom
     if(audioCtx.state==='suspended') audioCtx.resume();
     const t=audioCtx.currentTime+when, o=audioCtx.createOscillator(), g=audioCtx.createGain();
-    o.type=type; o.frequency.setValueAtTime(freq,t);
+    o.type=type; o.frequency.setValueAtTime(freq*(0.98+Math.random()*0.04),t); // SFX variation
     g.gain.setValueAtTime(gain,t); g.gain.exponentialRampToValueAtTime(.001,t+dur);
-    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t+dur+.02);
+    o.connect(g).connect(masterGain); o.start(t); o.stop(t+dur+.02);
   }catch(e){}
 }
 const sfx={
@@ -499,14 +500,14 @@ function showBest(){
 
 /* ============ race state / HUD ============ */
 const $=id=>document.getElementById(id);
-let state='menu', countdown=0, raceTime=0, shake=0, lastPos=6, hitCooldown=0, lastCount=9, pausedFrom=null;
+let state='menu', countdown=0, raceTime=0, shake=0, checkpoint=0, camSmoothX=0, const_reduceShake=matchMedia('(prefers-reduced-motion: reduce)').matches, lastPos=6, hitCooldown=0, lastCount=9, pausedFrom=null;
 const fmt=t=>`${(t/60)|0}:${String((t%60)|0).padStart(2,'0')}.${((t%1)*10)|0}`;
 function position(){ let n=1; for(const r of rivals) if(r.d>player.d) n++; return n; }
 
 function resetRace(autostart=false){
   player.d=0; player.x=0; player.vx=0; player.speed=0; player.nitro=1; player.finished=false;
   rivals.forEach((r,i)=>{r.d=14+i*11; r.x=[-4.5,4.5,-2,2.5,0][i]; r.speed=0;});
-  raceTime=0; shake=0; lastPos=6; lastCount=9; pausedFrom=null;
+  raceTime=0; shake=0; checkpoint=0; camSmoothX=0; lastPos=6; lastCount=9; pausedFrom=null;
   $('finishScreen').classList.add('hidden'); $('pauseScreen').classList.add('hidden');
   showBest();
   if(autostart) startRace(); else {state='menu'; $('startScreen').classList.remove('hidden');}
@@ -563,6 +564,7 @@ function step(dt){
   player.vx*=Math.exp(-5*dt);                        // lateral grip (terminal ~7 m/s)
   player.x=THREE.MathUtils.clamp(player.x+player.vx*dt,-26,26);
   if(racing) player.d+=player.speed*dt;
+  {const cp=Math.floor(player.d/500); if(racing&&cp>checkpoint&&cp<5){checkpoint=cp; $('msg').textContent='Checkpoint '+cp+'/4 · '+cp*500+' m'; sfx.overtake(); setTimeout(()=>{if(state==='racing')$('msg').textContent='';},1600);}} // procedural checkpoints every 500m
 
   /* rivals AI: cruise speed + gentle lane wander + rubber-banding */
   rivals.forEach(r=>{
@@ -642,12 +644,12 @@ function step(dt){
   });
   if(player.speed>7) for(let i=0;i<3;i++) puff(player.x,.35,-player.d+2.3,1.7);
 
-  shake*=Math.pow(.02,dt);
-  const camX=player.x*.62+(Math.random()-.5)*shake*.7;
-  camera.position.set(camX, 4.6+player.speed*.012+(Math.random()-.5)*shake*.5, -player.d+11.5);
-  camera.lookAt(player.x*.85, 1.5, -player.d-16);
+  shake=Math.max(0,shake-dt*1.6); const trauma=const_reduceShake?0:shake*shake; // game-feel trauma^2, reduced-motion honoured
+  camSmoothX+=(player.x*.62+player.vx*.12-camSmoothX)*(1-Math.exp(-6*dt)); // camera-systems exp smoothing + velocity look-ahead, frame-rate independent
+  camera.position.set(camSmoothX+(Math.random()-.5)*trauma*.7, 4.6+player.speed*.012+(Math.random()-.5)*trauma*.5, -player.d+11.5);
+  camera.lookAt(player.x*.85+player.vx*.25, 1.5, -player.d-16);
   const targetFov=boosting?78:68;
-  camera.fov+=(targetFov-camera.fov)*Math.min(1,dt*4); camera.updateProjectionMatrix();
+  camera.fov+=(targetFov-camera.fov)*(1-Math.exp(-4*dt)); camera.updateProjectionMatrix();
 
   /* world follows player */
   sand.position.set(0,0,-player.d-160);
@@ -694,7 +696,11 @@ function step(dt){
   const tStr=fmt(raceTime);
   if(_hud.t!==tStr){_hud.t=tStr; $('timer').textContent=tStr;}
   const prog=Math.round(Math.min(100,player.d/RACE_M*100)*2)/2;
-  if(_hud.prog!==prog){_hud.prog=prog; $('progress').style.width=prog+'%';}
+  if(_hud.prog!==prog){_hud.prog=prog; $('progress').style.width=prog+'%';
+    const mm=$('minimap'); if(mm){const c=mm.getContext('2d');c.clearRect(0,0,54,150);c.strokeStyle='rgba(255,255,255,.6)';c.beginPath();c.moveTo(27,8);c.lineTo(27,142);c.stroke();
+    for(let i=1;i<5;i++){c.fillStyle='#ffd54f';c.fillRect(20,142-i*500/RACE_M*134,14,2);}
+    rivals.forEach(r=>{c.fillStyle='#ff8a65';c.beginPath();c.arc(27+r.x*1.2,142-Math.min(r.d,RACE_M)/RACE_M*134,3,0,7);c.fill();});
+    c.fillStyle='#00e5ff';c.beginPath();c.arc(27+player.x*1.2,142-Math.min(player.d,RACE_M)/RACE_M*134,4.5,0,7);c.fill();}}
   const nit=Math.round(player.nitro*200)/2;
   if(_hud.nit!==nit){_hud.nit=nit; $('nitro').style.width=nit+'%';}
 
@@ -709,11 +715,18 @@ function step(dt){
 let _emaMs=16, _frameN=0, _pr=Math.min(devicePixelRatio,1.75);
 const _prMax=_pr;
 document.addEventListener('visibilitychange',()=>clock.getDelta()); // no dt jump on return
+let _acc=0; const FIXED=1/60; // physics-tuning: fixed timestep, max 5 steps, no spiral of death
+function pollGamepad(){const gp=navigator.getGamepads&&[...navigator.getGamepads()].find(Boolean); if(!gp)return;
+  const ax=gp.axes[0]||0, dz=.18, steer=Math.abs(ax)<dz?0:(ax-Math.sign(ax)*dz)/(1-dz); // input-systems radial deadzone rescale
+  keys.left=keys.left||steer<-.25; keys.right=keys.right||steer>.25;
+  keys.gas=keys.gas||!!(gp.buttons[7]?.pressed||gp.buttons[0]?.pressed);
+  keys.brake=keys.brake||!!(gp.buttons[6]?.pressed||gp.buttons[1]?.pressed);
+  keys.nitro=keys.nitro||!!(gp.buttons[5]?.pressed||gp.buttons[2]?.pressed);}
 function animate(){
   requestAnimationFrame(animate);
-  if(document.hidden) return; // occlusion culling: no sim/render while tab hidden
+  if(document.hidden) return;
   const dt=Math.min(clock.getDelta(),.1);
-  if(state!=='paused') step(dt);
+  if(state!=='paused'){const kb={...keys}; pollGamepad(); _acc=Math.min(_acc+dt,FIXED*5); while(_acc>=FIXED){step(FIXED);_acc-=FIXED;} Object.assign(keys,kb);}
   renderer.render(scene,camera);
   _emaMs=_emaMs*.95+dt*1000*.05;
   if(++_frameN%90===0){
@@ -721,6 +734,8 @@ function animate(){
     else if(_emaMs<12 && _pr<_prMax){_pr=Math.min(_prMax,_pr+.25); renderer.setPixelRatio(_pr);}
   }
 }
+/* threejs-gltf-loading: no GLB shipped (perf); to add one, ship GLTFLoader+decoder locally,
+   loadAsync, frame by Box3, one AnimationMixer per root, dispose on remove. Procedural buggy is fallback. */
 animate();
 window.__gameStep=dt=>step(dt); // test/debug hook
 
