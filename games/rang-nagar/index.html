@@ -185,7 +185,7 @@ import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 // Seeded procedural generation (mulberry32): city layout, props, traffic and
 // events are reproducible run-to-run instead of reshuffling every load.
-{let _s=20261228>>>0;Math.random=()=>{_s|=0;_s=_s+0x6D2B79F5|0;let z=Math.imul(_s^_s>>>15,1|_s);z=z+Math.imul(z^z>>>7,61|z)^z;return((z^z>>>14)>>>0)/4294967296}}
+{let _s=(parseInt(new URLSearchParams(location.search).get('seed')||'',10)>>>0)||20261228;Math.random=()=>{_s|=0;_s=_s+0x6D2B79F5|0;let z=Math.imul(_s^_s>>>15,1|_s);z=z+Math.imul(z^z>>>7,61|z)^z;return((z^z>>>14)>>>0)/4294967296}}
 
 /* ================================================================
    RANG NAGAR — CITY ROAM
@@ -1647,7 +1647,7 @@ function tone(freq,dur,type='sine',vol=0.22,slideTo=null,delay=0){
   if(!audioCtx||muted) return;
   const t=audioCtx.currentTime+delay;
   const o=audioCtx.createOscillator(), g=audioCtx.createGain();
-  o.type=type; o.frequency.setValueAtTime(freq,t);
+  o.type=type; o.frequency.setValueAtTime(freq*(0.98+Math.random()*0.04),t);
   if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
   g.gain.setValueAtTime(0,t);
   g.gain.linearRampToValueAtTime(vol,t+0.012);
@@ -2503,7 +2503,7 @@ function updateCamera(dt){
   const cx=camTarget.x+Math.sin(camYaw)*Math.cos(pitch)*dist+rx*sideOff;
   const cz=camTarget.z+Math.cos(camYaw)*Math.cos(pitch)*dist+rz*sideOff;
   const cy=camTarget.y+Math.sin(pitch)*dist+(portrait?2.2:0);
-  camShake=Math.max(0,camShake-dt*1.8);
+  camShake=Math.max(0,camShake-dt*1.8); if(matchMedia('(prefers-reduced-motion: reduce)').matches)camShake=0; // game-feel accessibility
   const shx=(Math.random()-.5)*camShake*.55,shy=(Math.random()-.5)*camShake*.4;
   camera.position.set(cx+shx,Math.max(cy,1.1)+shy,cz);
   camera.lookAt(camTarget.x-rx*sideOff*.55,camTarget.y+(portrait?1.15:0.4),camTarget.z-rz*sideOff*.55);
@@ -6163,6 +6163,10 @@ window.__rangOpt={opt,updateOpt,cullRegistry,impostorUnits,skyline};
 // ---------------- main loop ----------------
 let perfNow=performance.now(), lastT=performance.now(), mapTick=0;
 updateHUD();
+function pollGamepadRang(){const gp=navigator.getGamepads&&[...navigator.getGamepads()].find(Boolean); if(!gp)return;
+  const dz=.2, ax=gp.axes[0]||0, ay=gp.axes[1]||0; // input-systems deadzone
+  if(Math.abs(ax)>dz)keys[ax<0?'KeyA':'KeyD']=true; if(Math.abs(ay)>dz)keys[ay<0?'KeyW':'KeyS']=true;
+  if(gp.buttons[0]?.pressed)keys.Space=true; if(gp.buttons[5]?.pressed)keys.ShiftLeft=true;}
 function animate(){
   requestAnimationFrame(animate);
   const now=performance.now();
@@ -6182,7 +6186,10 @@ function animate(){
   }
   if(started&&!paused){
     const agentBusy=(mode==='foot'&&typeof updateAgent==='function')?updateAgent(dt,t):false;
-    if(mode==='foot'){ if(!agentBusy)updatePlayer(dt); } else updateCar(dt);
+    {const steps=Math.max(1,Math.min(3,Math.ceil(dt/(1/60)))); const sub=dt/steps; // physics-tuning substeps: no tunnelling at low fps
+     const kb={...keys}; pollGamepadRang();
+     for(let i=0;i<steps;i++){ if(mode==='foot'){ if(!agentBusy)updatePlayer(sub); } else updateCar(sub); }
+     Object.assign(keys,kb);}
     updateTraffic(dt);
     updatePolice(dt);
     updateNPCs(dt);
