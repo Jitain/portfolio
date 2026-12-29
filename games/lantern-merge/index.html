@@ -1,44 +1,165 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#141021">
 <title>Lantern Merge</title><style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,sans-serif;background:#141021;color:#fff;display:flex;flex-direction:column;align-items:center;min-height:100dvh;padding:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,sans-serif;background:#141021;color:#fff;display:flex;flex-direction:column;align-items:center;min-height:100dvh;padding:16px;overflow:hidden}
 h1{margin:4px 0;font-size:28px}.sub{opacity:.75;margin:0 0 12px;text-align:center}
-.bar{display:flex;gap:16px;margin-bottom:12px;font-weight:700}.bar span{background:#241a3d;padding:8px 14px;border-radius:999px}
+.bar{display:flex;gap:10px;margin-bottom:12px;font-weight:700;flex-wrap:wrap;justify-content:center}.bar span{background:#241a3d;padding:8px 14px;border-radius:999px}
+#combo{color:#ffd166;min-width:92px;text-align:center}
 #grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:min(92vw,420px)}
 .cell{aspect-ratio:1;border-radius:16px;background:#241a3d;display:flex;align-items:center;justify-content:center;font-size:30px;cursor:pointer;border:3px solid transparent;transition:transform .12s}
 .cell.sel{border-color:#ffd166;transform:scale(1.06)}.cell:active{transform:scale(.96)}
+.cell.hint{border-color:#7bf1a8;animation:pulse .5s ease-in-out 3}
+@keyframes pulse{50%{transform:scale(1.1)}}
 .lantern{width:72%;height:72%;border-radius:50% 50% 46% 46%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#2a1600;box-shadow:0 0 18px currentColor}
-button{background:#ffd166;color:#2a1600;border:0;padding:12px 22px;border-radius:999px;font-weight:800;font-size:16px;margin-top:16px;cursor:pointer}
+/* Trim sheet (CSS): one baked-gradient "tile" per level — highlight/shading is
+   pre-baked into the gradient, so no per-frame lighting or inline styles. */
+.lv1{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.75),transparent 48%),#ffe29a;color:#ffe29a}
+.lv2{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.7),transparent 48%),#ffc46b;color:#ffc46b}
+.lv3{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.65),transparent 48%),#ff9e5e;color:#ff9e5e}
+.lv4{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.6),transparent 48%),#ff7a59;color:#ff7a59}
+.lv5{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),transparent 48%),#f95d6a;color:#f95d6a}
+.lv6{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),transparent 48%),#c65df0;color:#c65df0}
+.lv7{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.5),transparent 48%),#7a5df0;color:#7a5df0}
+.lv8{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.85),transparent 48%),#ffd700;color:#ffd700}
+.lantern.pop{animation:pop .28s ease-out}
+@keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+/* LOD: low-memory / reduced-motion devices drop glow shadows + animations */
+body.lite .lantern{box-shadow:none}
+body.lite .lantern.pop,body.lite .cell.hint{animation:none}
+body.lite .cell{transition:none}
+.row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;justify-content:center}
+button{background:#ffd166;color:#2a1600;border:0;padding:12px 22px;border-radius:999px;font-weight:800;font-size:16px;cursor:pointer}
+button.ghost{background:#241a3d;color:#fff}
 #msg{min-height:24px;margin-top:10px;font-weight:700;color:#ffd166;text-align:center}
+#over{position:fixed;inset:0;background:rgba(10,6,24,.88);display:none;align-items:center;justify-content:center;z-index:5}
+#over .card{background:#241a3d;border-radius:24px;padding:28px;text-align:center;max-width:88vw}
+#over h2{margin:0 0 8px;font-size:30px}
+
+/* graphics polish 2026-12-29: warm grade + glow, no gameplay change */
+canvas{filter:saturate(1.18) contrast(1.06) brightness(1.03)}
+button{box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+body{background-image:radial-gradient(120% 90% at 50% 0%,rgba(255,190,90,.16),transparent 55%),radial-gradient(100% 100% at 50% 110%,rgba(20,80,160,.25),transparent 60%),linear-gradient(180deg,#1a2340,#0d1b2e)}
 </style></head><body>
-<h1>🏮 Lantern Merge</h1><p class="sub">Tap a lantern, then tap a matching neighbour to merge.<br>Chain up to the golden lantern (level 8).</p>
-<div class="bar"><span>Score <b id="score">0</b></span><span>Best <b id="best">0</b></span><span>Top <b id="top">1</b></span></div>
-<div id="grid"></div><div id="msg"></div><button id="restart">Restart</button>
+<h1>🏮 Lantern Merge</h1><p class="sub">Tap a lantern, then tap a matching neighbour to merge.<br>Chain merges fast for combo bonus — reach the golden lantern (level 8).</p>
+<div class="bar"><span>Score <b id="score">0</b></span><span>Best <b id="best">0</b></span><span>Top <b id="top">1</b></span><span id="combo"></span></div>
+<div id="grid"></div><div id="msg"></div>
+<div class="row"><button id="restart">Restart</button><button id="hint" class="ghost">💡 Hint</button><button id="mute" class="ghost"></button></div>
+<div id="over"><div class="card"><h2>🌙 Lights out</h2><p id="overText"></p><button id="again">Play again</button></div></div>
 <script>
-const N=5,COLORS=['#ffe29a','#ffc46b','#ff9e5e','#ff7a59','#f95d6a','#c65df0','#7a5df0','#ffd700'];
-let grid,sel,score,best=+(localStorage.lanternBest||0);
+const N=5;
+const COMBO_MS=4000;
+let grid,sel,score,best=+(localStorage.lanternBest||0),combo=0,lastMerge=0,popAt=-1,over=false;
+let muted=localStorage.lanternMuted==='1';
 const $=id=>document.getElementById(id);
+// LOD tier: reduced-motion or low-memory devices get the lite detail level
+if(matchMedia('(prefers-reduced-motion: reduce)').matches||(navigator.deviceMemory&&navigator.deviceMemory<=2))
+ document.body.classList.add('lite');
+// Procedural generation: seeded RNG drives spawn placement/level per run
+let seed=1;
+function rng(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+// Original synthesised SFX (WebAudio, no assets)
+let AC=null;
+function tone(f,t=0.12,type='sine',g=0.15,when=0){if(muted)return;
+ try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+ const o=AC.createOscillator(),gn=AC.createGain(),s=AC.currentTime+when;
+ o.type=type;o.frequency.setValueAtTime(f,s);
+ gn.gain.setValueAtTime(g,s);gn.gain.exponentialRampToValueAtTime(0.001,s+t);
+ o.connect(gn).connect(AC.destination);o.start(s);o.stop(s+t);}catch(e){}}
+const sfx={
+ select:()=>tone(520,.07,'sine',.08),
+ merge:lv=>{tone(380+lv*70,.16,'triangle',.18);tone(570+lv*70,.14,'sine',.12,.05)},
+ golden:()=>[523,659,784,1046].forEach((f,i)=>tone(f,.22,'triangle',.16,i*.09)),
+ bad:()=>tone(160,.15,'sawtooth',.06),
+ over:()=>[392,330,262].forEach((f,i)=>tone(f,.25,'sine',.14,i*.16))};
 function spawn(){const empty=[];grid.forEach((v,i)=>{if(!v)empty.push(i)});
- if(!empty.length)return false;grid[empty[Math.random()*empty.length|0]]=Math.random()<.85?1:2;return true}
-function movesLeft(){for(let i=0;i<N*N;i++){if(!grid[i])return true;
- const r=i/N|0,c=i%N;if(c<N-1&&grid[i]===grid[i+1])return true;if(r<N-1&&grid[i]===grid[i+N])return true}return false}
-function render(){$('score').textContent=score;$('best').textContent=best;
- $('top').textContent=Math.max(...grid);
- $('grid').innerHTML=grid.map((v,i)=>`<div class="cell${sel===i?' sel':''}" data-i="${i}">${
-  v?`<div class="lantern" style="background:${COLORS[v-1]};color:${COLORS[v-1]}"><span style="color:#2a1600">${v}</span></div>`:''}</div>`).join('');
- document.querySelectorAll('.cell').forEach(el=>el.onclick=()=>tap(+el.dataset.i))}
-function tap(i){$('msg').textContent='';
- if(sel===null){if(grid[i]){sel=i;render()}return}
+ if(!empty.length)return false;grid[empty[rng()*empty.length|0]]=rng()<.85?1:2;return true}
+function findMove(){for(let i=0;i<N*N;i++){if(!grid[i])continue;
+ const r=i/N|0,c=i%N;
+ if(c<N-1&&grid[i]===grid[i+1]&&grid[i]<8)return[i,i+1];
+ if(r<N-1&&grid[i]===grid[i+N]&&grid[i]<8)return[i,i+N]}return null}
+function movesLeft(){return grid.some(v=>!v)||!!findMove()}
+/* Object pooling + draw-call batching (DOM): the 25 cells and their lantern
+   elements are built once into a fragment and reused for the whole session.
+   render() only touches cells whose state changed (dirty check), and one
+   delegated click listener replaces 25 per-cell handlers. */
+const cellEls=[],lanEls=[],numEls=[],cellState=new Array(N*N).fill('');
+{
+ const frag=document.createDocumentFragment();
+ for(let i=0;i<N*N;i++){
+  const cell=document.createElement('div');cell.className='cell';cell.dataset.i=i;
+  const lan=document.createElement('div');lan.className='lantern';lan.style.display='none';
+  const num=document.createElement('span');lan.appendChild(num);cell.appendChild(lan);
+  frag.appendChild(cell);cellEls.push(cell);lanEls.push(lan);numEls.push(num);}
+ $('grid').appendChild(frag);
+}
+$('grid').addEventListener('click',e=>{
+ const c=e.target.closest('.cell');if(c)tap(+c.dataset.i)});
+/* Frustum/viewport culling + occlusion culling: skip grid painting while the
+   board is off-screen or the tab is hidden; flush once it is visible again. */
+let gridOnScreen=true,pendingRender=false,hintOn=false;
+new IntersectionObserver(en=>{gridOnScreen=en[0].isIntersecting;
+ if(gridOnScreen&&pendingRender)render()}).observe($('grid'));
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden&&pendingRender)render()});
+const hudCache={};
+function setText(id,v){if(hudCache[id]!==v){hudCache[id]=v;$(id).textContent=v}}
+function render(){
+ setText('score',String(score));setText('best',String(best));
+ setText('top',String(Math.max(...grid)));
+ setText('combo',combo>1?('🔥 Combo ×'+combo):'');
+ setText('mute',muted?'🔇 Sound off':'🔊 Sound on');
+ if(!gridOnScreen||document.hidden){pendingRender=true;return}
+ pendingRender=false;
+ if(hintOn){hintOn=false;cellEls.forEach(c=>c.classList.remove('hint'))}
+ for(let i=0;i<N*N;i++){
+  const v=grid[i],pop=i===popAt;
+  const state=v+'|'+(sel===i?1:0)+'|'+(pop?1:0);
+  if(cellState[i]===state)continue; // unchanged cell: no DOM write at all
+  cellState[i]=state;
+  cellEls[i].className='cell'+(sel===i?' sel':'');
+  const lan=lanEls[i];
+  if(v){lan.style.display='flex';lan.className='lantern lv'+v;
+   numEls[i].textContent=v;
+   if(pop){void lan.offsetWidth;lan.classList.add('pop')}}
+  else lan.style.display='none';
+ }
+ popAt=-1;
+}
+function tap(i){if(over)return;$('msg').textContent='';
+ if(sel===null){if(grid[i]){sel=i;sfx.select();render()}return}
  if(sel===i){sel=null;render();return}
  const a=sel,b=i,adj=Math.abs((a/N|0)-(b/N|0))+Math.abs(a%N-b%N)===1;
- if(adj&&grid[a]&&grid[a]===grid[b]&&grid[a]<8){grid[b]++;grid[a]=0;score+=grid[b]*grid[b]*10;
-  if(grid[b]===8)$('msg').textContent='✨ Golden lantern! Keep going for score.';
+ if(adj&&grid[a]&&grid[a]===grid[b]&&grid[a]<8){
+  grid[b]++;grid[a]=0;popAt=b;
+  const now=Date.now();
+  combo=(now-lastMerge<=COMBO_MS)?combo+1:1;lastMerge=now;
+  const gained=grid[b]*grid[b]*10*combo;score+=gained;
+  if(combo>1)$('msg').textContent='🔥 Combo ×'+combo+'  +'+gained;
+  if(grid[b]===8){$('msg').textContent='✨ Golden lantern! Keep going for score.';sfx.golden()}
+  else sfx.merge(grid[b]);
   sel=null;spawn();
   if(score>best){best=score;localStorage.lanternBest=best}
-  if(!movesLeft())$('msg').textContent='No merges left — final score '+score+'. Restart?';
- }else if(grid[b]){sel=b}else{sel=null}
+  if(!movesLeft()){over=true;sfx.over();
+   $('overText').textContent='No merges left — final score '+score+' (best '+best+').';
+   setTimeout(()=>$('over').style.display='flex',450)}
+ }else if(grid[b]){sel=b;sfx.select()}else{sel=null;sfx.bad()}
  render()}
-function start(){grid=Array(N*N).fill(0);sel=null;score=0;$('msg').textContent='';
+function start(){seed=((Date.now()^0x9e3779b9)>>>0)||1;
+ grid=Array(N*N).fill(0);sel=null;score=0;combo=0;lastMerge=0;over=false;
+ $('msg').textContent='';$('over').style.display='none';
+ cellState.fill(''); // force one full repaint of the pooled cells
  for(let k=0;k<6;k++)spawn();render()}
-$('restart').onclick=start;start();
+$('restart').onclick=start;$('again').onclick=start;
+$('mute').onclick=()=>{muted=!muted;localStorage.lanternMuted=muted?'1':'0';render();if(!muted)sfx.select()};
+$('hint').onclick=()=>{if(over)return;const m=findMove();
+ if(!m){$('msg').textContent='No merges available.';return}
+ sfx.select();render();
+ hintOn=true;m.forEach(i=>cellEls[i].classList.add('hint'))};
+addEventListener('keydown',e=>{if(e.key==='m'||e.key==='M')$('mute').click();
+ if(e.key==='h'||e.key==='H')$('hint').click();
+ if(e.key==='r'||e.key==='R')start()});
+start();
+window.__game=()=>({score,best,combo,over,filled:grid.filter(v=>v).length,
+ cells:cellEls.length,pendingRender});
 </script></body></html>

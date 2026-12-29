@@ -160,7 +160,7 @@
       <div><b>F</b> hit / pickup &nbsp; <b>Q</b> weapon &nbsp; <b>B</b> shop / venue</div><div><b>Hold C</b> grapple swing &nbsp; <b>E</b> climb pipe/ladder/tree</div><div><b>Z</b> smoke bomb &nbsp; <b>Y</b> agent vision &nbsp; <b>Tab</b> phone/venues</div><div><b>M</b> full map &nbsp; <b>P</b> pause &nbsp; <b>N</b> mute</div><div><b>E</b> enter / steal any car</div>
       <div>📱 Joystick + buttons on touch screens</div>
     </div>
-    <button class="bigBtn" id="btnStart">▶ START CHAPTER 1</button>
+    <button class="bigBtn" id="btnStart" disabled>⏳ LOADING CITY…</button>
   </div>
 </div>
 
@@ -172,12 +172,12 @@
   </div>
 </div>
 
+<link rel="modulepreload" href="./lib/three.module.min.js">
 <script type="importmap">
-{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.min.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/"}}
 </script>
 <script type="module">
 import * as THREE from 'three';
-import {Reflector} from 'three/addons/objects/Reflector.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -208,10 +208,11 @@ const $=id=>document.getElementById(id);
 
 // ---------------- renderer / scene ----------------
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25)); // perf: playable first, adaptive quality can raise
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate=false; renderer.shadowMap.needsUpdate=true; // perf: shadow refresh throttled in updateOpt
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.2;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -227,9 +228,9 @@ const hemi=new THREE.HemisphereLight(0xd8ecff,0x9a6a48,0.95); // warm ground bou
 scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffe3b0,2.75); // warm Indian sunlight
 sun.castShadow=true;
-sun.shadow.mapSize.set(3072,3072); sun.shadow.normalBias=0.035; sun.shadow.radius=3;
-sun.shadow.camera.left=-75; sun.shadow.camera.right=75;
-sun.shadow.camera.top=75; sun.shadow.camera.bottom=-75;
+sun.shadow.mapSize.set(2048,2048); sun.shadow.normalBias=0.035; sun.shadow.radius=3;
+sun.shadow.camera.left=-60; sun.shadow.camera.right=60;
+sun.shadow.camera.top=60; sun.shadow.camera.bottom=-60;
 sun.shadow.camera.near=1; sun.shadow.camera.far=320;
 sun.shadow.bias=-0.0006;
 scene.add(sun); scene.add(sun.target);
@@ -264,7 +265,7 @@ const GEO={
 const matCache=new Map();
 function mat(color,rough=0.85,metal=0){
   const k=color+'|'+rough+'|'+metal;
-  if(!matCache.has(k)) matCache.set(k,new THREE.MeshPhysicalMaterial({color,roughness:rough,metalness:metal,clearcoat:metal>.4?.55:.14,clearcoatRoughness:.5,envMapIntensity:.75}));
+  if(!matCache.has(k)) matCache.set(k,metal>.4?new THREE.MeshPhysicalMaterial({color,roughness:rough,metalness:metal,clearcoat:.55,clearcoatRoughness:.5,envMapIntensity:.9}):new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal,envMapIntensity:.65})); // perf: clearcoat shader only on metal
   return matCache.get(k);
 }
 function box(parent,material,sx,sy,sz,x,y,z,shadow=true){
@@ -2545,7 +2546,7 @@ addEventListener('resize',()=>{
 // ================= MAJOR IMPROVEMENT PASS =================
 // Seated player, crash FX/sound, guns, Bajrang Dal patrols, GF passenger/date,
 // bigger districts, interiors, phone menu, jobs/races/properties, adaptive quality.
-const enh={t:0,fps:60,quality:2,combo:0,comboT:0,aim:false,ammo:{pistol:12,rifle:30},reserve:{pistol:48,rifle:90},reload:0,romance:35,dateMode:false,hideT:0,spottedCd:0,race:null,job:null,properties:0,clothes:0,garage:[],settings:{quality:'auto',music:true},bust:0,roadblockCd:0};
+const enh={t:0,fps:60,quality:1,combo:0,comboT:0,aim:false,ammo:{pistol:12,rifle:30},reserve:{pistol:48,rifle:90},reload:0,romance:35,dateMode:false,hideT:0,spottedCd:0,race:null,job:null,properties:0,clothes:0,garage:[],settings:{quality:'auto',music:true},bust:0,roadblockCd:0};
 function enhEl(id,html,css){let e=document.getElementById(id);if(!e){e=document.createElement('div');e.id=id;e.innerHTML=html;e.style.cssText=css;document.body.appendChild(e);}return e;}
 const crosshair=enhEl('crosshair','＋','position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;font-size:30px;color:#ffd94d;text-shadow:0 2px 8px #000;display:none;pointer-events:none');
 const bustHud=enhEl('bustHud','🚩 PATROL CATCHING YOU<div style="height:10px;background:#ffffff33;border-radius:99px;overflow:hidden"><i id="bustBar" style="display:block;height:100%;width:0;background:#f97316"></i></div>','position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:21;width:min(360px,80vw);text-align:center;font-weight:900;text-shadow:0 2px 8px #000;display:none;pointer-events:none');
@@ -2569,7 +2570,7 @@ phone.addEventListener('click',e=>{const a=e.target.dataset?.phone;if(!a)return;
  if(a==='settings'){enh.settings.quality=enh.settings.quality==='auto'?'high':enh.settings.quality==='high'?'low':'auto';applyQuality(enh.settings.quality==='low'?0:2);toast('⚙️ Quality '+enh.settings.quality);}
  if(a==='interior')enterNearestInterior();
  updateHUD();updateVitals();});
-function applyQuality(q){enh.quality=q;renderer.setPixelRatio(Math.min(devicePixelRatio||1,q===2?2:q===1?1.35:.85));sun.castShadow=q>0;clouds.visible=q>0;scene.fog.far=q===2?330:q===1?260:190;}
+function applyQuality(q){enh.quality=q;const pr=Math.min(devicePixelRatio||1,q===2?1.5:q===1?1.25:.8);renderer.setPixelRatio(pr);renderer.setSize(innerWidth,innerHeight);if(window.__rangGfx?.composer){window.__rangGfx.composer.setPixelRatio(pr);window.__rangGfx.composer.setSize(innerWidth,innerHeight);}sun.castShadow=q>0;clouds.visible=q>0;scene.fog.far=q===2?330:q===1?260:190;}
 
 // ---- seated player + GF passenger (never replaced by vehicle) ----
 let seatTransition=null;
@@ -2874,8 +2875,8 @@ function updateEnhancements(dt,t){
  // adaptive quality / performance
  enh.fps=lerp(enh.fps,1/Math.max(dt,.001),.04);
  if(enh.settings.quality==='auto'&&Math.floor(t*2)!==Math.floor((t-dt)*2)){
-  if(enh.fps<38&&enh.quality>0)applyQuality(enh.quality-1);
-  else if(enh.fps>57&&enh.quality<2)applyQuality(enh.quality+1);
+  if(enh.fps<45&&enh.quality>0)applyQuality(enh.quality-1);
+  else if(enh.fps>58&&enh.quality<1)applyQuality(enh.quality+1); // auto caps at balanced; high is manual
  }
  // distance culling (bigger map performance)
  if(Math.floor(t*2)!==Math.floor((t-dt)*2)){
@@ -4823,12 +4824,7 @@ const gotham={cloths:[],searchlights:[],fogSprites:[],puddles:[],ripples:[]};
   // planar-reflection puddles (real Reflector) + ripple rings in rain
   const puddleSpots=[[6,20],[-24,6],[26,-26],[-6,-34]];
   for(const [x,z] of puddleSpots){
-    try{
-      const refl=new Reflector(new THREE.CircleGeometry(rand(3.2,4.6),36),{
-        clipBias:.003,textureWidth:512,textureHeight:512,color:0x8899aa});
-      refl.rotation.x=-Math.PI/2;refl.position.set(x,.26,z);scene.add(refl);
-      gotham.puddles.push(refl);
-    }catch(e){
+    { // perf: glossy disc instead of Reflector (4 reflectors = scene rendered 5x/frame)
       const disc=new THREE.Mesh(new THREE.CircleGeometry(3.8,36),
         new THREE.MeshStandardMaterial({color:0x9fc4dd,roughness:.05,metalness:.92,transparent:true,opacity:.82}));
       disc.rotation.x=-Math.PI/2;disc.position.set(x,.26,z);scene.add(disc);gotham.puddles.push(disc);
@@ -5236,7 +5232,7 @@ document.body.appendChild(grain);
 const grainCtx=grain.getContext('2d');let grainTick=0;
 function drawGrain(){const img=grainCtx.createImageData(128,128);for(let i=0;i<img.data.length;i+=4){const v=Math.random()*255;img.data[i]=img.data[i+1]=img.data[i+2]=v;img.data[i+3]=255;}grainCtx.putImageData(img,0,0);}
 // sharper shadows + richer light
-sun.shadow.mapSize.set(4096,4096);
+sun.shadow.mapSize.set(2048,2048); // perf cap
 sun.shadow.camera.left=-58;sun.shadow.camera.right=58;sun.shadow.camera.top=58;sun.shadow.camera.bottom=-58;
 sun.shadow.camera.updateProjectionMatrix();sun.shadow.radius=2;sun.shadow.normalBias=.025;
 hemi.intensity=Math.max(hemi.intensity,1.05);
@@ -5336,7 +5332,7 @@ updateEnhancements=function(dt,t){
   rim2Light.target.position.copy(focus);
   heroGlow.position.set(focus.x,focus.y+3.2,focus.z);
   heroGlow.intensity=(timeOfDay>17.5||timeOfDay<6.5)?16:6;
-  grainTick+=dt;if(grainTick>.12){grainTick=0;drawGrain();}
+  grainTick+=dt;if(grainTick>.25){grainTick=0;drawGrain();}
 };
 window.__rangCampaign={CAMPAIGN,SYSTEM_WHY,showStoryBeat,startTutorial,get tutStep(){return tutStep;},updateObjectiveHUD};
 
@@ -5998,7 +5994,7 @@ const gfx={instanced:0,models:0,pbrMaps:0,verletRopes:[],bloom:null,composer:nul
   try{
     const composer=new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene,camera));
-    const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.52,.72,.82);
+    const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth/2,innerHeight/2),.52,.72,.82); // perf: half-res bloom
     composer.addPass(bloom);
     const gradePass=new ShaderPass({uniforms:{tDiffuse:{value:null},uMotion:{value:0},uDir:{value:new THREE.Vector2(0,0)},uTime:{value:0},uNight:{value:0}},
       vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -6043,7 +6039,7 @@ function updateGfx(dt,t){
   gfx.prevCam.copy(camera.position);gfx.prevYaw=camYaw;
 }
 function renderFrame(dt,t){updateGfx(dt||0.016,t||0);if(gfx.composer&&enh.quality>0)gfx.composer.render();else renderer.render(scene,camera);}
-window.__rangGfx=gfx;
+window.__rangGfx=gfx;window.__rangRenderer=renderer;window.__rangScene=scene;
 
 
 // ================= OPTIMISATION PACK =================
@@ -6147,7 +6143,7 @@ const r=Math.max(sz.x,sz.y,sz.z)/2;if(r>16)continue; // ground/roads/landmarks a
 cullRegistry.push({o,x:c.x,z:c.z,r})}
 let _optT=0,_shadowT=0;
 function updateOpt(dt){_optT+=dt;_shadowT+=dt;
-if(_shadowT>.06){_shadowT=0;if(enh.quality>0)renderer.shadowMap.needsUpdate=true}
+if(_shadowT>.12){_shadowT=0;if(enh.quality>0)renderer.shadowMap.needsUpdate=true}
 if(_optT<.3)return;_optT=0;
 camera.getWorldDirection(_camDir);let culled=0;
 for(const e of cullRegistry){const dx=e.x-camera.position.x,dz=e.z-camera.position.z;
@@ -6195,7 +6191,7 @@ function animate(){
     updateAmbient(dt,t);
     updateEnhancements(dt,t);
     mapTick+=dt;
-    if(mapTick>0.033){ mapTick=0; drawMinimap(); if(fullMapOpen)drawFullMap(); }
+    if(mapTick>0.1){ mapTick=0; drawMinimap(); if(fullMapOpen)drawFullMap(); }
   }else{
     // gentle menu orbit behind the start screen
     if(!started){
@@ -6207,8 +6203,9 @@ function animate(){
     }
   }
   updateCamera(dt);
-  renderFrame(dt,t);
+  if(started||now-(window.__menuRenderT||0)>33){window.__menuRenderT=now;renderFrame(dt,t);} // perf: menu orbit 30fps
 }
+{const lowDevice=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4||matchMedia('(pointer:coarse)').matches;if(lowDevice)applyQuality(0);const b=$('btnStart');if(b){b.disabled=false;b.textContent='▶ START CHAPTER 1';}window.__rangReady=performance.now();}
 animate();
 </script>
 </body>

@@ -111,7 +111,7 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
+renderer.toneMappingExposure = 1.22; // graphics polish 2026-12-29 warm grade
 document.getElementById('game').appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
