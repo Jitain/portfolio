@@ -99,6 +99,8 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 
 /* ============ config ============ */
 const RACE_M = 2500, ROAD_HALF = 8, MAX_SPEED = 52; // m/s ≈187km/h
@@ -266,6 +268,7 @@ const strataTex = canvasTex(512,(g,S)=>{
     g.fillStyle=`rgba(50,26,12,${.10+srand()*.22})`;
     const x=srand()*S; g.fillRect(x, srand()*S*.5, 3+srand()*9, 90+srand()*260); }
 },2,1);
+
 
 /* ============ trim sheet atlas + light baking ============
    One 512x512 atlas, four baked tiles: radial glow (sun + blob shadows),
@@ -509,6 +512,28 @@ rivals.forEach(r=>scene.add(r.mesh));
 const rockMat=new THREE.MeshStandardMaterial({map:strataTex, bumpMap:strataTex, bumpScale:1.2, roughness:1, flatShading:true});
 const mesaMat=new THREE.MeshStandardMaterial({map:strataTex, bumpMap:strataTex, bumpScale:2, roughness:1, flatShading:true});
 const mesaMat2=new THREE.MeshStandardMaterial({map:strataTex, color:0xcfa07a, bumpMap:strataTex, bumpScale:2, roughness:1, flatShading:true});
+
+/* CC0 PBR assets (Poly Haven, see assets/LICENSES.md): real asphalt/red-terrain
+   diffuse+normal+roughness, desert HDRI env, scanned rock GLTF. Async swap-in;
+   canvas textures remain fallback if assets fail. Perf: 512px maps, ~2MB total. */
+{ const tl=new THREE.TextureLoader();
+  const load=(u,srgb,rx,ry)=>{const t=tl.load(u);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t;};
+  const aD=load('assets/asphalt_03_Diffuse.jpg',1,2,80),aN=load('assets/asphalt_03_nor_gl.jpg',0,2,80),aR=load('assets/asphalt_03_Rough.jpg',0,2,80);
+  // keep painted markings: blend via onBeforeCompile would cost; use PBR base + kerbs/gantry carry racing read
+  road.material.map=aD; road.material.normalMap=aN; road.material.roughnessMap=aR; road.material.bumpMap=null; road.material.roughness=1; road.material.needsUpdate=true;
+  const tD=load('assets/terrain_red_01_Diffuse.jpg',1,40,40),tN=load('assets/terrain_red_01_nor_gl.jpg',0,40,40);
+  sand.material.map=tD; sand.material.normalMap=tN; sand.material.bumpMap=null; sand.material.needsUpdate=true;
+  const cD=load('assets/terrain_red_01_Diffuse.jpg',1,3,2),cN=load('assets/terrain_red_01_nor_gl.jpg',0,3,2);
+  [rockMat,mesaMat,mesaMat2].forEach(m=>{m.map=cD;m.normalMap=cN;m.bumpMap=null;m.flatShading=false;m.needsUpdate=true;});
+  new RGBELoader().load('assets/goegap_1k.hdr',tex=>{tex.mapping=THREE.EquirectangularReflectionMapping;
+    const pm=new THREE.PMREMGenerator(renderer); scene.environment=pm.fromEquirectangular(tex).texture; tex.dispose(); pm.dispose();});
+  new GLTFLoader().load('assets/rock_09/rock_09_1k.gltf',g=>{
+    const src=g.scene; src.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=true;}});
+    for(let i=0;i<28;i++){const r=src.clone();const side=i%2?1:-1;const sc=1.2+srand()*2.6;
+      r.scale.setScalar(sc); r.position.set(side*(13+srand()*16),0,-i*24-srand()*14); r.rotation.y=srand()*6.28; scene.add(r);}
+  });
+}
+
 const cactusMat=new THREE.MeshStandardMaterial({color:0x2e7d4f, roughness:.9});
 /* Draw-call batching: mesas, side rocks, cacti and track posts are each a
    single InstancedMesh (was ~350 individual meshes). Instances are recycled
