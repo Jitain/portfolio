@@ -1,45 +1,225 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<title>Agent Ops — Private Dashboard</title>
+<title>Agent Ops — Live Floor</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:#0b1020;color:#e8ecf8}
-header{padding:28px 5vw 8px}h1{margin:0;font-size:clamp(26px,4vw,44px)} .sub{color:#9aa7c7}
-main{padding:16px 5vw 48px;display:grid;gap:22px}section{background:#131a30;border:1px solid #26325a;border-radius:16px;padding:18px}
-h2{margin:0 0 14px;font-size:20px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
-.card{background:#0e1528;border:1px solid #26325a;border-radius:12px;padding:14px}.role{color:#8fd0ff;font-size:13px}
-.bar{height:8px;background:#26325a;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:#4ade80}
-.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;background:#26325a}
-.done{background:#14532d}.running{background:#1e3a8a}.blocked{background:#7f1d1d}.needs-jitain{background:#713f12}.held{background:#713f12}.scheduled{background:#334155}
-table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px;border-bottom:1px solid #26325a;text-align:left;vertical-align:top}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}li{margin:6px 0}.small{color:#9aa7c7;font-size:13px}
-.org{text-align:center}.org .card{display:inline-block;min-width:200px;margin:6px}.arrow{color:#8fd0ff;font-size:20px}
-@media(max-width:640px){table{font-size:12px}td,th{padding:6px}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;color:#eef2ff;background:#070b1a;overflow-x:hidden}
+.bg{position:fixed;inset:0;z-index:-2;background:radial-gradient(900px 500px at 15% 0%,#1d2b6b66,transparent),radial-gradient(800px 500px at 90% 20%,#6b1d5a55,transparent),linear-gradient(180deg,#070b1a,#0b1230 55%,#070b1a)}
+.stars{position:fixed;inset:-50%;z-index:-1;background-image:radial-gradient(2px 2px at 20px 30px,#ffffff88,transparent),radial-gradient(1.5px 1.5px at 130px 90px,#8fd0ff99,transparent),radial-gradient(2px 2px at 260px 160px,#ffd16677,transparent);background-size:340px 240px;animation:drift 46s linear infinite;opacity:.7}
+@keyframes drift{to{transform:translate3d(340px,240px,0)}}
+header{padding:34px 5vw 6px;text-align:center}
+h1{margin:0;font-size:clamp(34px,6vw,64px);letter-spacing:-.02em;background:linear-gradient(90deg,#8fd0ff,#c4b5fd,#fda4af,#fde68a,#8fd0ff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s linear infinite}
+@keyframes shine{to{background-position:300% 0}}
+.sub{color:#aab7dd}.live{display:inline-flex;gap:8px;align-items:center;background:#ffffff14;border:1px solid #ffffff2a;padding:6px 14px;border-radius:99px}
+.dot{width:10px;height:10px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 0 #4ade8088;animation:pulse 1.6s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 12px transparent}100%{box-shadow:0 0 0 0 transparent}}
+main{padding:18px 5vw 56px;display:grid;gap:26px;max-width:1280px;margin:auto}
+section{background:linear-gradient(160deg,#141d3ddd,#0d1530dd);border:1px solid #2b3a6e;border-radius:22px;padding:22px;box-shadow:0 18px 50px #0008;backdrop-filter:blur(6px);animation:rise .8s both}
+section:nth-child(2){animation-delay:.08s}section:nth-child(3){animation-delay:.16s}section:nth-child(4){animation-delay:.24s}section:nth-child(5){animation-delay:.32s}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+h2{margin:0 0 16px;font-size:clamp(20px,3vw,28px)}
+/* stage */
+.stage{position:relative;padding:10px 0 4px}
+.lead{text-align:center}
+.connector{width:4px;height:44px;margin:2px auto;background:repeating-linear-gradient(180deg,#8fd0ff 0 8px,transparent 8px 16px);animation:flow 1s linear infinite;border-radius:4px}
+@keyframes flow{to{background-position:0 16px}}
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.actor{background:linear-gradient(170deg,#1a2650,#0e1738);border:1px solid #35498c;border-radius:20px;padding:18px 14px 14px;text-align:center;position:relative;transition:transform .35s,box-shadow .35s}
+.actor:hover{transform:translateY(-6px) scale(1.02);box-shadow:0 16px 40px #000a,0 0 0 1px #8fd0ff55}
+.actor.hero{max-width:340px;margin:auto;border-color:#8fd0ff;box-shadow:0 0 34px #3b82f655}
+.bubble{position:relative;background:#f8fafc;color:#172554;border-radius:14px;padding:9px 12px;font-size:13px;font-weight:600;min-height:52px;display:flex;align-items:center;justify-content:center;animation:bob 3.2s ease-in-out infinite}
+.bubble:after{content:"";position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);border:9px solid transparent;border-top-color:#f8fafc;border-bottom:0}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.avatar{height:128px;display:flex;align-items:flex-end;justify-content:center;margin-top:10px}
+.avatar svg{height:128px;overflow:visible}
+.body{animation:sway 2.6s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes sway{0%,100%{transform:rotate(-2deg) translateY(0)}50%{transform:rotate(2deg) translateY(-4px)}}
+.armL{animation:wave 1.8s ease-in-out infinite;transform-origin:88% 12%}
+@keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-26deg)}}
+.armR{animation:type .55s ease-in-out infinite alternate;transform-origin:12% 12%}
+@keyframes type{from{transform:rotate(0)}to{transform:rotate(14deg)}}
+.legL{animation:step .8s ease-in-out infinite alternate;transform-origin:50% 0}
+.legR{animation:step .8s ease-in-out infinite alternate-reverse;transform-origin:50% 0}
+@keyframes step{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.eye{animation:blink 4.4s infinite;transform-origin:center}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.glow{filter:drop-shadow(0 0 10px #8fd0ffaa)}
+.floor{height:14px;margin:2px 18px 8px;border-radius:50%;background:radial-gradient(closest-side,#3b82f655,transparent);animation:floorp 2.6s ease-in-out infinite}
+@keyframes floorp{50%{transform:scaleX(.86);opacity:.7}}
+.name{font-size:21px;font-weight:800;margin-top:4px}.role{color:#8fd0ff;font-size:13px}
+.pill{display:inline-block;padding:3px 11px;border-radius:99px;font-size:12px;font-weight:700;background:#26325a}
+.done{background:#14532d}.running{background:#1e40af}.blocked{background:#7f1d1d}.needs-decision{background:#713f12}.held{background:#713f12}.scheduled{background:#334155}
+.bar{height:10px;background:#1e2a52;border-radius:99px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#22d3ee,#4ade80,#fde68a);background-size:200% 100%;animation:shine 2.4s linear infinite;transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+.small{color:#9aa7c7;font-size:13px}
+.counters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+.counter{background:#0b1330;border:1px solid #2b3a6e;border-radius:16px;padding:14px;text-align:center}
+.counter b{font-size:34px;display:block;background:linear-gradient(90deg,#8fd0ff,#fda4af);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:#0e1738;border:1px solid #2b3a6e;border-radius:16px;padding:16px;animation:rise .7s both}
+li{margin:7px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 8px;border-bottom:1px solid #22315f;text-align:left;vertical-align:top}
+tbody tr{transition:background .25s,transform .25s}tbody tr:hover{background:#1a2650}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.marquee{overflow:hidden;white-space:nowrap;border-block:1px solid #2b3a6e;padding:9px 0;color:#a5c8ff;font-weight:700}
+.marquee span{display:inline-block;padding-left:100%;animation:scroll 26s linear infinite}
+@keyframes scroll{to{transform:translateX(-100%)}}
+/* Jira board */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.chip{cursor:pointer;border:1px solid #35498c;background:#0e1738;color:#c7d2fe;border-radius:99px;padding:6px 13px;font-weight:700;font-size:13px;transition:all .25s}
+.chip:hover{transform:translateY(-2px)}.chip.on{background:linear-gradient(90deg,#2563eb,#7c3aed);color:#fff;border-color:#8fd0ff;box-shadow:0 6px 18px #2563eb66}
+.chip .n{opacity:.75;font-weight:600}
+.board{display:grid;grid-template-columns:repeat(5,minmax(215px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}
+.col{background:#0a1128cc;border:1px solid #22315f;border-radius:16px;padding:12px;min-height:180px}
+.col h3{margin:2px 0 4px;font-size:13px;letter-spacing:.08em;display:flex;justify-content:space-between;align-items:center}
+.wip{background:#26325a;border-radius:99px;padding:2px 10px;font-size:12px}
+.colbar{height:5px;border-radius:99px;margin:8px 0 12px;background:#1e2a52;overflow:hidden}.colbar i{display:block;height:100%;width:0;transition:width 1.2s}
+.c-todo .colbar i{background:#94a3b8}.c-inprogress .colbar i{background:#38bdf8}.c-inreview .colbar i{background:#c084fc}.c-blocked .colbar i{background:#f87171}.c-done .colbar i{background:#4ade80}
+.issue{background:linear-gradient(165deg,#182452,#0e1738);border:1px solid #2b3a6e;border-left:5px solid #64748b;border-radius:13px;padding:11px 12px;margin:0 0 10px;animation:cardin .55s both;transition:transform .25s,box-shadow .25s;cursor:default}
+.issue:hover{transform:translateY(-4px) rotate(-.4deg);box-shadow:0 14px 30px #0009}
+@keyframes cardin{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+.issue .key{font-size:11px;font-weight:800;color:#8fd0ff;letter-spacing:.05em}
+.issue .ttl{font-weight:700;margin:4px 0 7px;line-height:1.3}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11px}
+.tag{background:#26325a;border-radius:6px;padding:2px 7px;color:#c7d2fe}
+.pts{background:#f8fafc;color:#172554;border-radius:99px;padding:1px 8px;font-weight:800}
+.pri-Highest{color:#f87171}.pri-High{color:#fb923c}.pri-Medium{color:#fde68a}.pri-Low{color:#94a3b8}
+.issue.p-Highest{border-left-color:#ef4444}.issue.p-High{border-left-color:#f97316}.issue.p-Medium{border-left-color:#eab308}.issue.p-Low{border-left-color:#64748b}
+.mini{display:inline-flex;align-items:center;gap:5px;font-weight:700}
+.mini .face{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;animation:bob 2.6s ease-in-out infinite}
+.prog{height:7px;background:#1e2a52;border-radius:99px;overflow:hidden;margin:9px 0 4px}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#4ade80);transition:width 1.3s cubic-bezier(.2,.8,.2,1)}
+.subs{margin:8px 0 2px;padding:0;list-style:none;font-size:12px;color:#aab7dd}
+.subs li{margin:4px 0}.subs .ck{display:inline-block;width:15px;text-align:center}
+.subs .sdone{color:#86efac;text-decoration:line-through;opacity:.75}.subs .sblocked{color:#fca5a5}.subs .sinprogress{color:#7dd3fc}
+details.epic{background:#0a1128cc;border:1px solid #2b3a6e;border-radius:16px;padding:14px 16px;margin:0 0 12px}
+details.epic>summary{cursor:pointer;font-weight:800;font-size:17px;list-style:none}
+details.story{margin:10px 0 0 14px;border-left:3px solid #35498c;padding:6px 0 6px 14px}
+details.story>summary{cursor:pointer;font-weight:700;color:#c7d2fe;list-style:none}
+.tree-task{margin:8px 0 0 12px;background:#0e1738;border:1px solid #22315f;border-radius:11px;padding:9px 12px}
+.rollup{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:12px;color:#9aa7c7}
+.rollup .prog{flex:1;margin:0}
+.empty{color:#64748b;font-size:13px;text-align:center;padding:18px 0}
+@media(max-width:640px){table{font-size:12px}td,th{padding:6px}.avatar,.avatar svg{height:108px}section{padding:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style></head><body>
-<header><h1>🏢 Agent Ops</h1><p class="sub" id="updated">Loading…</p>
-<p class="small">Unlisted page — no homepage link. Anyone with this URL can view it, so it holds titles &amp; status only.</p></header>
+<div class="bg"></div><div class="stars"></div>
+<header><h1>🎬 Agent Ops — Live Floor</h1>
+<p><span class="live"><span class="dot"></span><span id="updated">Loading the floor…</span></span></p>
+<p class="sub">Unlisted page — no homepage link. Titles &amp; status only.</p></header>
+<div class="marquee"><span id="ticker">ATM trap live ✦ EP67 pizza live ✦ 4 applications submitted ✦ narration acting approved ✦ ghost pack ready ✦ credits at weekly limit ✦&nbsp;</span></div>
 <main>
-<section><h2>Organisation</h2><div class="org" id="org"></div><div class="grid" id="agents"></div></section>
+<section><h2>🏢 The Team — on stage</h2><div class="stage" id="stage"></div><div class="counters" id="counters"></div></section>
 <section><h2>☀️ Morning Brief</h2><div class="cols" id="brief"></div></section>
-<section><h2>📋 Task Board — every workstream</h2><div style="overflow:auto"><table id="board"></table></div></section>
+<section><h2>🗂️ Board — EPIC › STORY › TASK › SUBTASK</h2>
+<div class="chips" id="epicChips"></div>
+<div class="chips" id="assigneeChips"></div>
+<div class="board" id="jiraBoard"></div>
+<h2 style="margin-top:26px">🌳 Hierarchy — epics, stories, tasks, subtasks</h2>
+<div id="tree"></div></section>
 <section><h2>🕐 Scheduled Tasks &amp; Latest Status</h2><div style="overflow:auto"><table id="schedule"></table></div></section>
 <section><h2>❤️ Health</h2><div class="grid" id="health"></div></section>
 </main>
 <script>
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const skins={Jarvis:['#2563eb','#0ea5e9','#fbbf24','🎧'],Ultron:['#dc2626','#7c3aed','#f8fafc','🤖'],Bertie:['#059669','#14b8a6','#fde68a','🌿']};
+function actorSVG(name,i){
+ const c=skins[name]||['#475569','#64748b','#e2e8f0','✨'];
+ const delay=(i*0.35).toFixed(2);
+ return `<svg viewBox="0 0 120 140" role="img" aria-label="${esc(name)} animated actor">
+ <g class="body" style="animation-delay:${delay}s">
+  <g class="legL" style="animation-delay:${delay}s"><rect x="46" y="104" width="11" height="30" rx="5" fill="#1e293b"/></g>
+  <g class="legR" style="animation-delay:${delay}s"><rect x="63" y="104" width="11" height="30" rx="5" fill="#334155"/></g>
+  <rect x="38" y="58" width="44" height="52" rx="16" fill="${c[0]}"/>
+  <rect x="38" y="58" width="44" height="18" rx="9" fill="${c[1]}"/>
+  <circle cx="60" cy="88" r="7" fill="${c[2]}" class="glow"/>
+  <g class="armL" style="animation-delay:${delay}s"><rect x="16" y="62" width="12" height="38" rx="6" fill="${c[0]}" transform="rotate(24 28 62)"/></g>
+  <g class="armR" style="animation-delay:${delay}s"><rect x="92" y="62" width="12" height="38" rx="6" fill="${c[0]}" transform="rotate(-24 92 62)"/></g>
+  <circle cx="60" cy="36" r="24" fill="#fde8d7"/>
+  <path d="M36 34a24 24 0 0 1 48 0l0-6a24 18 0 0 0-48 0z" fill="#1f2937"/>
+  <g class="eye"><circle cx="51" cy="38" r="3.2" fill="#111827"/><circle cx="69" cy="38" r="3.2" fill="#111827"/></g>
+  <path d="M51 49q9 7 18 0" stroke="#b45309" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <circle cx="44" cy="46" r="4" fill="#fda4af88"/><circle cx="76" cy="46" r="4" fill="#fda4af88"/>
+  <text x="60" y="16" text-anchor="middle" font-size="17">${c[3]}</text>
+ </g></svg>`;
+}
+function actorCard(a,i,hero){
+ return `<div class="actor ${hero?'hero':''}">
+ <div class="bubble" style="animation-delay:${(i*.4).toFixed(1)}s">“${esc(a.task)}”</div>
+ <div class="avatar">${actorSVG(a.name,i)}</div><div class="floor"></div>
+ <div class="name">${esc(a.name)}</div><div class="role">${esc(a.role)}</div>
+ <p><span class="pill">${esc(a.status)}</span></p>
+ <div class="bar"><i data-w="${a.load}"></i></div>
+ <p class="small">Bandwidth load <b class="loadnum" data-n="${a.load}">0</b>% · ${esc(a.updated)}</p></div>`;
+}
+function countUp(el,target,suffix=''){
+ const t0=performance.now(),dur=1300;
+ const tick=t=>{const p=Math.min(1,(t-t0)/dur);el.textContent=Math.round(target*(1-Math.pow(1-p,3)))+suffix;if(p<1)requestAnimationFrame(tick)};
+ requestAnimationFrame(tick);
+}
+const COLS=[['todo','TO DO'],['inprogress','IN PROGRESS'],['inreview','IN REVIEW'],['blocked','BLOCKED'],['done','DONE']];
+const FACES={Jarvis:['🎧','#2563eb'],Ultron:['🤖','#dc2626'],Bertie:['🌿','#059669']};
+const subPct=t=>t.subtasks.length?Math.round(100*t.subtasks.filter(s=>s.status==='done').length/t.subtasks.length):0;
+const ck=s=>({done:'✅',blocked:'⛔',inprogress:'🔄',inreview:'👀',todo:'⬜'}[s]||'⬜');
+function issueCard(t,i){
+ const f=FACES[t.assignee]||['✨','#475569'],pct=subPct(t);
+ return `<article class="issue p-${t.priority}" style="animation-delay:${(i*.07).toFixed(2)}s">
+ <div class="key">${esc(t.epicKey)} › ${esc(t.storyKey)} › ${esc(t.key)}</div>
+ <div class="ttl">${esc(t.title)}</div>
+ <div class="meta"><span class="mini"><span class="face" style="background:${f[1]}">${f[0]}</span>${esc(t.assignee)}</span>
+ <span class="pri-${t.priority}">⬆ ${t.priority}</span><span class="pts">${t.points} pts</span>
+ ${t.labels.map(l=>`<span class="tag">${esc(l)}</span>`).join('')}</div>
+ <div class="prog"><i data-w="${pct}"></i></div>
+ <div class="small">${t.subtasks.filter(s=>s.status==='done').length}/${t.subtasks.length} subtasks · ${pct}%</div>
+ <ul class="subs">${t.subtasks.map(s=>`<li class="s${s.status}"><span class="ck">${ck(s.status)}</span>${esc(s.key)} ${esc(s.title)}</li>`).join('')}</ul>
+ <p class="small">Next: ${esc(t.next)}<br>Updated ${esc(t.updated)}</p></article>`;
+}
+function renderJira(d){
+ let fEpic='All',fWho='All';
+ const epics=['All',...d.epics.map(e=>e.name)],whos=['All','Jarvis','Ultron','Bertie'];
+ const chip=(v,cur,kind,n)=>`<button class="chip ${v===cur?'on':''}" data-kind="${kind}" data-v="${esc(v)}">${esc(v)} <span class="n">${n}</span></button>`;
+ function draw(){
+  epicChips.innerHTML=epics.map(e=>chip(e,fEpic,'epic',e==='All'?d.issues.length:d.issues.filter(t=>t.epic===e).length)).join('');
+  assigneeChips.innerHTML=whos.map(w=>chip(w,fWho,'who',w==='All'?d.issues.length:d.issues.filter(t=>t.assignee===w).length)).join('');
+  const list=d.issues.filter(t=>(fEpic==='All'||t.epic===fEpic)&&(fWho==='All'||t.assignee===fWho));
+  jiraBoard.innerHTML=COLS.map(([k,label])=>{
+   const cards=list.filter(t=>t.status===k);
+   return `<div class="col c-${k}"><h3>${label}<span class="wip">${cards.length} WIP</span></h3>
+   <div class="colbar"><i data-w="${list.length?Math.round(100*cards.length/list.length):0}"></i></div>
+   ${cards.length?cards.map(issueCard).join(''):'<div class="empty">No issues</div>'}</div>`;
+  }).join('');
+  document.querySelectorAll('#jiraBoard .prog i,#jiraBoard .colbar i').forEach(b=>requestAnimationFrame(()=>b.style.width=b.dataset.w+'%'));
+  document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{c.dataset.kind==='epic'?fEpic=c.dataset.v:fWho=c.dataset.v;draw()});
+ }
+ draw();
+ const roll=tasks=>{const s=tasks.flatMap(t=>t.subtasks);return s.length?Math.round(100*s.filter(x=>x.status==='done').length/s.length):0};
+ tree.innerHTML=d.epics.map(e=>{
+  const et=e.stories.flatMap(s=>s.tasks),ep=roll(et);
+  return `<details class="epic" open><summary>🟪 ${esc(e.key)} · ${esc(e.name)} <span class="pri-${e.priority}">⬆ ${e.priority}</span></summary>
+  <div class="rollup"><div class="prog"><i data-w="${ep}"></i></div><span>${ep}% · ${et.length} tasks · lead ${esc(e.lead)}</span></div>
+  ${e.stories.map(s=>{const sp=roll(s.tasks);return `<details class="story" open><summary>🟩 ${esc(s.key)} · ${esc(s.name)}</summary>
+   <div class="rollup"><div class="prog"><i data-w="${sp}"></i></div><span>${sp}% story rollup</span></div>
+   ${s.tasks.map(t=>`<div class="tree-task"><b>${esc(t.key)}</b> ${esc(t.title)} <span class="pill">${esc(t.status)}</span>
+    <ul class="subs">${t.subtasks.map(x=>`<li class="s${x.status}"><span class="ck">${ck(x.status)}</span>${esc(x.key)} ${esc(x.title)}</li>`).join('')}</ul></div>`).join('')}
+  </details>`}).join('')}</details>`;
+ }).join('');
+ document.querySelectorAll('#tree .prog i').forEach(b=>requestAnimationFrame(()=>b.style.width=b.dataset.w+'%'));
+}
 fetch('data.json?v='+Date.now()).then(r=>r.json()).then(d=>{
- updated.textContent='Updated '+d.updated+' · '+d.note;
- org.innerHTML=`<div class="card"><b>Jitain</b><div class="role">CEO</div></div><div class="arrow">↓</div>
- <div class="card"><b>Jarvis</b><div class="role">Team Lead / Orchestrator</div></div><div class="arrow">↓&nbsp;&nbsp;&nbsp;↔ other team</div>`;
- agents.innerHTML=d.agents.map(a=>`<div class="card"><b>${esc(a.name)}</b><div class="role">${esc(a.role)}</div>
- <p><span class="pill">${esc(a.status)}</span></p><p>${esc(a.task)}</p>
- <div class="bar"><i style="width:${a.load}%"></i></div><p class="small">Load ${a.load}% · ${esc(a.updated)}</p></div>`).join('');
- brief.innerHTML=[['✅ Done',d.brief.done],['⛔ Blocked',d.brief.blocked],['🙋 Needs Jitain',d.brief.needs]]
- .map(([t,x])=>`<div class="card"><b>${t}</b><ul>${x.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`).join('');
- board.innerHTML='<tr><th>Work</th><th>Owner</th><th>Status</th><th>Next step</th><th>Updated</th></tr>'+
- d.board.map(t=>`<tr><td>${esc(t.title)}</td><td>${esc(t.owner)}</td><td><span class="pill ${esc(t.status)}">${esc(t.status)}</span></td><td>${esc(t.next)}</td><td>${esc(t.updated)}</td></tr>`).join('');
+ updated.textContent='LIVE · Updated '+d.updated;
+ const lead=d.agents[0],team=d.agents.slice(1);
+ stage.innerHTML=`<div class="lead">${actorCard(lead,0,true)}</div><div class="connector"></div>
+ <div class="team">${team.map((a,i)=>actorCard(a,i+1,false)).join('')}</div>`;
+ const done=d.schedule.filter(j=>j.status==='done').length,held=d.schedule.filter(j=>j.status==='held').length;
+ counters.innerHTML=[[d.schedule.length,'scheduled tasks'],[done,'done today'],[held,'held at gate'],[d.board.length,'workstreams'],[15,'video credits used']]
+ .map(([n,l])=>`<div class="counter"><b data-n="${n}">0</b>${l}</div>`).join('');
+ document.querySelectorAll('.bar i').forEach(b=>requestAnimationFrame(()=>b.style.width=b.dataset.w+'%'));
+ document.querySelectorAll('.loadnum,.counter b').forEach(el=>countUp(el,+el.dataset.n));
+ brief.innerHTML=[['✅ Done',d.brief.done],['⛔ Blocked',d.brief.blocked],['🙋 Needs decision',d.brief.needs]]
+ .map(([t,x],i)=>`<div class="card" style="animation-delay:${i*.12}s"><b>${t}</b><ul>${x.map(v=>`<li>${esc(v)}</li>`).join('')}</ul></div>`).join('');
+ renderJira(d);
  schedule.innerHTML='<tr><th>Scheduled task</th><th>When</th><th>Status</th><th>Latest</th></tr>'+
  d.schedule.map(j=>`<tr><td>${esc(j.name)}</td><td>${esc(j.schedule)}</td><td><span class="pill ${esc(j.status)}">${esc(j.status)}</span></td><td>${esc(j.last)}</td></tr>`).join('');
- health.innerHTML=d.health.map(h=>`<div class="card"><div class="role">${esc(h.label)}</div><b>${esc(h.value)}</b></div>`).join('');
+ health.innerHTML=d.health.map((h,i)=>`<div class="card" style="animation-delay:${i*.08}s"><div class="role">${esc(h.label)}</div><b>${esc(h.value)}</b></div>`).join('');
 }).catch(e=>{updated.textContent='Could not load data.json: '+e});
 </script></body></html>
