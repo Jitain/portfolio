@@ -1,34 +1,26 @@
 {
- "updated": "2026-12-31 12:20 Europe/London",
+ "updated": "2026-12-31 13:20 Europe/London",
  "note": "Sanitised snapshot. Titles/status only. Update data.json, commit, push.",
  "agents": [
-  {
-   "name": "Jitain",
-   "role": "CEO / Owner",
-   "status": "deciding",
-   "task": "Verdicts: NAAM remake scope, ghost story, dashboard link",
-   "load": 20,
-   "updated": "12:17"
-  },
   {
    "name": "Jarvis",
    "role": "Team Lead / Orchestrator",
    "status": "running",
-   "task": "Coordinating channels, jobs, Ultron + Bertie follow-ups",
+   "task": "Orchestrating channels, jobs, dashboard upgrade, follow-ups",
    "load": 85,
-   "updated": "12:20"
+   "updated": "13:15"
   },
   {
    "name": "Ultron",
    "role": "Junior Builder (reports to Jarvis)",
-   "status": "idle \u2014 packs delivered",
-   "task": "Next: NAAM remake if assigned / advance packs EP134-139 done",
-   "load": 30,
-   "updated": "10:29 check-in, credits 15/15"
+   "status": "blocked — credits",
+   "task": "13VI SEEDHI full-motion pack ready — credits blocked; advance packs delivered",
+   "load": 45,
+   "updated": "12:29 check-in, credits 15/15"
   },
   {
    "name": "Bertie",
-   "role": "Other Team (Eshima's Muse)",
+   "role": "Other Team",
    "status": "awaiting reply",
    "task": "Founder's Associate check for Eshima; Gumroad setup follow-up",
    "load": 40,
@@ -40,7 +32,7 @@
    "status": "placeholder",
    "task": "Align under Jarvis when added",
    "load": 0,
-   "updated": "\u2014"
+   "updated": "—"
   },
   {
    "name": "Agent Slot 5",
@@ -48,7 +40,7 @@
    "status": "placeholder",
    "task": "Align under Jarvis when added",
    "load": 0,
-   "updated": "\u2014"
+   "updated": "—"
   }
  ],
  "brief": {
@@ -61,8 +53,8 @@
    "Ultron advance packs received"
   ],
   "blocked": [
-   "Dream story slots held \u2014 NAAM voice/visual alignment remake",
-   "Trending videos held \u2014 narration/generation gates",
+   "Dream story slots held — NAAM voice/visual alignment remake",
+   "Trending videos held — narration/generation gates",
    "Video credits at weekly limit (Ultron 15)"
   ],
   "needs": [
@@ -74,84 +66,84 @@
  "board": [
   {
    "title": "Job applications (twice daily)",
-   "owner": "Jarvis",
+   "lead": "Jarvis",
    "status": "running",
    "next": "Evening run; watch replies",
    "updated": "31 Dec 11:33"
   },
   {
    "title": "@human.developer reels (5/day)",
-   "owner": "Jarvis",
+   "lead": "Jarvis",
    "status": "running",
    "next": "ATM + pizza Part 2 tomorrow",
    "updated": "31 Dec 11:36"
   },
   {
    "title": "@dream.scroller stories (5/day)",
-   "owner": "Jarvis / Ultron",
+   "lead": "Jarvis / Ultron",
    "status": "blocked",
    "next": "NAAM remake aligned voice+visual",
    "updated": "31 Dec 11:41"
   },
   {
    "title": "Trending/news videos (10/day)",
-   "owner": "Jarvis",
+   "lead": "Jarvis",
    "status": "blocked",
    "next": "Narration approval + generation route",
    "updated": "31 Dec 11:00"
   },
   {
    "title": "Ghost series studio",
-   "owner": "Jarvis",
-   "status": "needs-jitain",
-   "next": "Story approval, then full-motion build",
+   "lead": "Jarvis",
+   "status": "needs-decision",
+   "next": "Story approval, then full-motion build (credits)",
    "updated": "31 Dec 12:17"
   },
   {
    "title": "Games catalogue (daily improve, weekly new)",
-   "owner": "Jarvis / Ultron",
+   "lead": "Jarvis / Ultron",
    "status": "running",
    "next": "Sofa Smash; publish fixes need go",
    "updated": "30 Dec"
   },
   {
    "title": "Daily GitHub project",
-   "owner": "Jarvis",
+   "lead": "Jarvis",
    "status": "running",
    "next": "Next increment this evening",
    "updated": "30 Dec"
   },
   {
    "title": "Gumroad digital packs",
-   "owner": "Bertie (other team)",
-   "status": "needs-jitain",
+   "lead": "Bertie (other team)",
+   "status": "needs-decision",
    "next": "Account setup + listing approval",
    "updated": "31 Dec"
   },
   {
    "title": "Founder's Associate follow-up",
-   "owner": "Bertie (other team)",
+   "lead": "Bertie (other team)",
    "status": "running",
-   "next": "Await outcome for Eshima; Jarvis applied for Jitain",
+   "next": "Await outcome; application sent",
    "updated": "31 Dec"
   },
   {
    "title": "Household admin",
-   "owner": "Jarvis",
+   "lead": "Jarvis",
    "status": "running",
    "next": "Heating check 5 Jan; bill decision owed",
    "updated": "31 Dec"
   },
   {
    "title": "Agent-ops dashboard",
-   "owner": "Jarvis",
+   "lead": "Jarvis",
    "status": "running",
-   "next": "This page \u2014 unlisted, no homepage link",
-   "updated": "31 Dec 12:20"
+   "next": "Animated actor dashboard — unlisted, no homepage link",
+   "updated": "31 Dec 13:15"
   },
   {
    "title": "Ultron advance buffer",
-   "owner": "Ultron",
+   "lead": "Ultron",
    "status": "done",
    "next": "Assign by bandwidth: remake first if directed",
    "updated": "31 Dec 10:29"
@@ -164,11 +156,11 @@
   },
   {
    "label": "Dream stories today",
-   "value": "0 live \u2014 slots held at quality gate"
+   "value": "0 live — slots held at quality gate"
   },
   {
    "label": "Trending today",
-   "value": "0 uploaded \u2014 packs ready, held"
+   "value": "0 uploaded — packs ready, held"
   },
   {
    "label": "Ultron video credits",
@@ -180,7 +172,7 @@
   },
   {
    "label": "Data freshness",
-   "value": "Snapshot 31 Dec 12:20, stale after that until data.json update"
+   "value": "Snapshot 31 Dec 13:15, stale after that until data.json update"
   }
  ],
  "schedule": [
@@ -188,7 +180,7 @@
    "name": "ultron-checkin",
    "schedule": "Every 2h",
    "status": "done",
-   "last": "done \u2014 packs received, credits 15"
+   "last": "done — packs received, credits 15"
   },
   {
    "name": "daily-github-projects-chatgpt",
@@ -206,13 +198,13 @@
    "name": "dream-scroller-daily-0940",
    "schedule": "Daily 09:40",
    "status": "held",
-   "last": "held \u2014 no gate-passed reel"
+   "last": "held — no gate-passed reel"
   },
   {
    "name": "dream-scroller-daily-1140",
    "schedule": "Daily 11:40",
    "status": "held",
-   "last": "held \u2014 NAAM verdict owed"
+   "last": "held — NAAM verdict owed"
   },
   {
    "name": "dream-scroller-daily-1340",
@@ -230,67 +222,67 @@
    "name": "dream-scroller-daily-5",
    "schedule": "Daily 07:40",
    "status": "held",
-   "last": "held \u2014 narration verdict"
+   "last": "held — narration verdict"
   },
   {
    "name": "dream-trending-0630",
    "schedule": "Daily 06:30",
    "status": "held",
-   "last": "held \u2014 narration sample / generation gate"
+   "last": "held — narration sample / generation gate"
   },
   {
    "name": "dream-trending-0800",
    "schedule": "Daily 08:00",
    "status": "held",
-   "last": "held \u2014 narration sample / generation gate"
+   "last": "held — narration sample / generation gate"
   },
   {
    "name": "dream-trending-0930",
    "schedule": "Daily 09:30",
    "status": "held",
-   "last": "held \u2014 narration sample / generation gate"
+   "last": "held — narration sample / generation gate"
   },
   {
    "name": "dream-trending-1100",
    "schedule": "Daily 11:00",
    "status": "held",
-   "last": "held \u2014 narration sample / generation gate"
+   "last": "held — narration sample / generation gate"
   },
   {
    "name": "dream-trending-1230",
    "schedule": "Daily 12:30",
    "status": "held",
-   "last": "held \u2014 narration sample / generation gate"
+   "last": "held — narration sample / generation gate"
   },
   {
    "name": "dream-trending-1400",
    "schedule": "Daily 14:00",
    "status": "held",
-   "last": "held \u2014 narration sample / generation gate"
+   "last": "held — narration sample / generation gate"
   },
   {
    "name": "dream-trending-1530",
    "schedule": "Daily 15:30",
    "status": "held",
-   "last": "held \u2014 narration sample / generation gate"
+   "last": "held — narration sample / generation gate"
   },
   {
    "name": "dream-trending-1700",
    "schedule": "Daily 17:00",
    "status": "held",
-   "last": "held \u2014 narration sample / generation gate"
+   "last": "held — narration sample / generation gate"
   },
   {
    "name": "dream-trending-1830",
    "schedule": "Daily 18:30",
    "status": "held",
-   "last": "held \u2014 narration sample / generation gate"
+   "last": "held — narration sample / generation gate"
   },
   {
    "name": "dream-trending-2000",
    "schedule": "Daily 20:00",
    "status": "held",
-   "last": "held \u2014 narration sample / generation gate"
+   "last": "held — narration sample / generation gate"
   },
   {
    "name": "dream-youtube-longform",
@@ -302,7 +294,7 @@
    "name": "daily-human-developer-reel",
    "schedule": "Daily 11:00",
    "status": "done",
-   "last": "done \u2014 EP67 pizza live 11:36"
+   "last": "done — EP67 pizza live 11:36"
   },
   {
    "name": "human-developer-daily-retrospect",
@@ -314,13 +306,13 @@
    "name": "human-developer-reel-0900",
    "schedule": "Daily 07:00",
    "status": "held",
-   "last": "held \u2014 sample-first revert"
+   "last": "held — sample-first revert"
   },
   {
    "name": "human-developer-reel-1200",
    "schedule": "Daily 09:00",
    "status": "held",
-   "last": "held \u2014 EP66 concept rejected"
+   "last": "held — EP66 concept rejected"
   },
   {
    "name": "human-developer-reel-1800",
@@ -344,7 +336,7 @@
    "name": "daily-job-applications-replies",
    "schedule": "Daily 10:32",
    "status": "done",
-   "last": "done \u2014 4 submitted, 1 rejection"
+   "last": "done — 4 submitted, 1 rejection"
   },
   {
    "name": "job-applications-evening",
@@ -357,6 +349,1622 @@
    "schedule": "Daily 20:13",
    "status": "scheduled",
    "last": "see board / logs"
+  }
+ ],
+ "epics": [
+  {
+   "key": "EPIC-1",
+   "name": "Jobs",
+   "prefix": "JOB",
+   "priority": "Highest",
+   "lead": "Jarvis",
+   "stories": [
+    {
+     "key": "JOB-S1",
+     "name": "Sponsorship applications twice daily",
+     "status": "running",
+     "tasks": [
+      {
+       "key": "JOB-1",
+       "title": "Morning applications run",
+       "status": "done",
+       "assignee": "Jarvis",
+       "priority": "Highest",
+       "points": 5,
+       "labels": [
+        "applications"
+       ],
+       "next": "Evening run; watch replies",
+       "updated": "31 Dec 11:33",
+       "epic": "Jobs",
+       "story": "Sponsorship applications twice daily",
+       "storyKey": "JOB-S1",
+       "epicKey": "EPIC-1",
+       "subtasks": [
+        {
+         "key": "JOB-1.1",
+         "title": "Tailor CVs to JDs",
+         "status": "done"
+        },
+        {
+         "key": "JOB-1.2",
+         "title": "Submit + confirm 4 roles",
+         "status": "done"
+        },
+        {
+         "key": "JOB-1.3",
+         "title": "Check replies inbox",
+         "status": "done"
+        },
+        {
+         "key": "JOB-1.4",
+         "title": "Evening run",
+         "status": "todo"
+        }
+       ]
+      },
+      {
+       "key": "JOB-2",
+       "title": "Watch interview replies",
+       "status": "inprogress",
+       "assignee": "Jarvis",
+       "priority": "High",
+       "points": 3,
+       "labels": [
+        "replies"
+       ],
+       "next": "No chase without decision",
+       "updated": "31 Dec",
+       "epic": "Jobs",
+       "story": "Sponsorship applications twice daily",
+       "storyKey": "JOB-S1",
+       "epicKey": "EPIC-1",
+       "subtasks": [
+        {
+         "key": "JOB-2.1",
+         "title": "Wise reply watch",
+         "status": "inprogress"
+        },
+        {
+         "key": "JOB-2.2",
+         "title": "Zango reply watch",
+         "status": "inprogress"
+        },
+        {
+         "key": "JOB-2.3",
+         "title": "Founder's Associate reply watch",
+         "status": "inprogress"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "EPIC-2",
+   "name": "Human Developer",
+   "prefix": "HD",
+   "priority": "High",
+   "lead": "Jarvis",
+   "stories": [
+    {
+     "key": "HD-S1",
+     "name": "Trap-format reels",
+     "status": "running",
+     "tasks": [
+      {
+       "key": "HD-1",
+       "title": "ATM trap Part 1",
+       "status": "done",
+       "assignee": "Jarvis",
+       "priority": "High",
+       "points": 5,
+       "labels": [
+        "reel",
+        "trap"
+       ],
+       "next": "Part 2 tomorrow: refund vanishes",
+       "updated": "31 Dec 10:05",
+       "epic": "Human Developer",
+       "story": "Trap-format reels",
+       "storyKey": "HD-S1",
+       "epicKey": "EPIC-2",
+       "subtasks": [
+        {
+         "key": "HD-1.1",
+         "title": "Build sample",
+         "status": "done"
+        },
+        {
+         "key": "HD-1.2",
+         "title": "QA frames",
+         "status": "done"
+        },
+        {
+         "key": "HD-1.3",
+         "title": "Post + verify live",
+         "status": "done"
+        },
+        {
+         "key": "HD-1.4",
+         "title": "Beginner comment",
+         "status": "done"
+        }
+       ]
+      },
+      {
+       "key": "HD-2",
+       "title": "EP67 free-pizza coupon",
+       "status": "done",
+       "assignee": "Jarvis",
+       "priority": "High",
+       "points": 5,
+       "labels": [
+        "reel"
+       ],
+       "next": "Part 2 tomorrow: winner crashes",
+       "updated": "31 Dec 11:36",
+       "epic": "Human Developer",
+       "story": "Trap-format reels",
+       "storyKey": "HD-S1",
+       "epicKey": "EPIC-2",
+       "subtasks": [
+        {
+         "key": "HD-2.1",
+         "title": "Build diagram reel",
+         "status": "done"
+        },
+        {
+         "key": "HD-2.2",
+         "title": "QA + predictor",
+         "status": "done"
+        },
+        {
+         "key": "HD-2.3",
+         "title": "Post + comment",
+         "status": "done"
+        }
+       ]
+      },
+      {
+       "key": "HD-3",
+       "title": "ATM + pizza Part 2s",
+       "status": "todo",
+       "assignee": "Jarvis",
+       "priority": "Highest",
+       "points": 8,
+       "labels": [
+        "reel",
+        "part2"
+       ],
+       "next": "Build + post tomorrow",
+       "updated": "31 Dec",
+       "epic": "Human Developer",
+       "story": "Trap-format reels",
+       "storyKey": "HD-S1",
+       "epicKey": "EPIC-2",
+       "subtasks": [
+        {
+         "key": "HD-3.1",
+         "title": "ATM Part 2 script",
+         "status": "todo"
+        },
+        {
+         "key": "HD-3.2",
+         "title": "Pizza Part 2 script",
+         "status": "todo"
+        },
+        {
+         "key": "HD-3.3",
+         "title": "Render + QA",
+         "status": "todo"
+        },
+        {
+         "key": "HD-3.4",
+         "title": "Post both",
+         "status": "todo"
+        }
+       ]
+      },
+      {
+       "key": "HD-4",
+       "title": "EP65/EP66 held builds",
+       "status": "blocked",
+       "assignee": "Jarvis",
+       "priority": "Medium",
+       "points": 2,
+       "labels": [
+        "held"
+       ],
+       "next": "Concept rejected — do not post",
+       "updated": "31 Dec 09:53",
+       "epic": "Human Developer",
+       "story": "Trap-format reels",
+       "storyKey": "HD-S1",
+       "epicKey": "EPIC-2",
+       "subtasks": [
+        {
+         "key": "HD-4.1",
+         "title": "EP65 GP hold",
+         "status": "done"
+        },
+        {
+         "key": "HD-4.2",
+         "title": "EP66 charger concept dead",
+         "status": "done"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "EPIC-3",
+   "name": "Dream Scroller",
+   "prefix": "DS",
+   "priority": "High",
+   "lead": "Jarvis",
+   "stories": [
+    {
+     "key": "DS-S1",
+     "name": "Faced-drama stories 5/day",
+     "status": "blocked",
+     "tasks": [
+      {
+       "key": "DS-1",
+       "title": "NAAM Part 1 remake aligned voice+visual",
+       "status": "blocked",
+       "assignee": "Ultron",
+       "priority": "Highest",
+       "points": 8,
+       "labels": [
+        "story",
+        "narration"
+       ],
+       "next": "Remake from scratch, aligned",
+       "updated": "31 Dec 11:41",
+       "epic": "Dream Scroller",
+       "story": "Faced-drama stories 5/day",
+       "storyKey": "DS-S1",
+       "epicKey": "EPIC-3",
+       "subtasks": [
+        {
+         "key": "DS-1.1",
+         "title": "Narration acting approved",
+         "status": "done"
+        },
+        {
+         "key": "DS-1.2",
+         "title": "Full reel built",
+         "status": "done"
+        },
+        {
+         "key": "DS-1.3",
+         "title": "Voice/visual alignment fix",
+         "status": "blocked"
+        },
+        {
+         "key": "DS-1.4",
+         "title": "Post after verdict",
+         "status": "todo"
+        }
+       ]
+      },
+      {
+       "key": "DS-2",
+       "title": "Story slots today",
+       "status": "blocked",
+       "assignee": "Jarvis",
+       "priority": "High",
+       "points": 5,
+       "labels": [
+        "slots"
+       ],
+       "next": "Fill only gate-passed reels",
+       "updated": "31 Dec",
+       "epic": "Dream Scroller",
+       "story": "Faced-drama stories 5/day",
+       "storyKey": "DS-S1",
+       "epicKey": "EPIC-3",
+       "subtasks": [
+        {
+         "key": "DS-2.1",
+         "title": "07:40 slot held",
+         "status": "done"
+        },
+        {
+         "key": "DS-2.2",
+         "title": "09:40 slot held",
+         "status": "done"
+        },
+        {
+         "key": "DS-2.3",
+         "title": "11:40 slot held",
+         "status": "done"
+        },
+        {
+         "key": "DS-2.4",
+         "title": "13:40 slot",
+         "status": "todo"
+        },
+        {
+         "key": "DS-2.5",
+         "title": "15:40 slot",
+         "status": "todo"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "EPIC-4",
+   "name": "Trending/News",
+   "prefix": "TN",
+   "priority": "Medium",
+   "lead": "Jarvis",
+   "stories": [
+    {
+     "key": "TN-S1",
+     "name": "10 trending videos/day",
+     "status": "blocked",
+     "tasks": [
+      {
+       "key": "TN-1",
+       "title": "Trending packs slots 1-5",
+       "status": "inreview",
+       "assignee": "Jarvis",
+       "priority": "Medium",
+       "points": 8,
+       "labels": [
+        "news",
+        "packs"
+       ],
+       "next": "Narration approval, then generate",
+       "updated": "31 Dec 12:30",
+       "epic": "Trending/News",
+       "story": "10 trending videos/day",
+       "storyKey": "TN-S1",
+       "epicKey": "EPIC-4",
+       "subtasks": [
+        {
+         "key": "TN-1.1",
+         "title": "Fact-check topics",
+         "status": "done"
+        },
+        {
+         "key": "TN-1.2",
+         "title": "Dense timed-beat prompts",
+         "status": "done"
+        },
+        {
+         "key": "TN-1.3",
+         "title": "Narration samples",
+         "status": "done"
+        },
+        {
+         "key": "TN-1.4",
+         "title": "Generate video",
+         "status": "blocked"
+        },
+        {
+         "key": "TN-1.5",
+         "title": "Upload + verify",
+         "status": "todo"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "EPIC-5",
+   "name": "Ghost Studio",
+   "prefix": "GH",
+   "priority": "High",
+   "lead": "Ultron",
+   "stories": [
+    {
+     "key": "GH-S1",
+     "name": "13VI SEEDHI ghost series",
+     "status": "blocked",
+     "tasks": [
+      {
+       "key": "GH-1",
+       "title": "Full-motion bhoot sample",
+       "status": "blocked",
+       "assignee": "Ultron",
+       "priority": "Highest",
+       "points": 8,
+       "labels": [
+        "ghost",
+        "full-motion"
+       ],
+       "next": "Fire pack on credit reset",
+       "updated": "31 Dec 12:19",
+       "epic": "Ghost Studio",
+       "story": "13VI SEEDHI ghost series",
+       "storyKey": "GH-S1",
+       "epicKey": "EPIC-5",
+       "subtasks": [
+        {
+         "key": "GH-1.1",
+         "title": "Story bible 5 parts",
+         "status": "done"
+        },
+        {
+         "key": "GH-1.2",
+         "title": "Preview sample",
+         "status": "done"
+        },
+        {
+         "key": "GH-1.3",
+         "title": "Full-motion pack",
+         "status": "done"
+        },
+        {
+         "key": "GH-1.4",
+         "title": "Generate beats (credits)",
+         "status": "blocked"
+        },
+        {
+         "key": "GH-1.5",
+         "title": "QA + show sample",
+         "status": "todo"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "EPIC-6",
+   "name": "Games",
+   "prefix": "GM",
+   "priority": "Medium",
+   "lead": "Jarvis",
+   "stories": [
+    {
+     "key": "GM-S1",
+     "name": "Games catalogue",
+     "status": "running",
+     "tasks": [
+      {
+       "key": "GM-1",
+       "title": "Daily game improvement",
+       "status": "inprogress",
+       "assignee": "Jarvis",
+       "priority": "Medium",
+       "points": 5,
+       "labels": [
+        "games"
+       ],
+       "next": "Sofa Smash next; QA first",
+       "updated": "30 Dec",
+       "epic": "Games",
+       "story": "Games catalogue",
+       "storyKey": "GM-S1",
+       "epicKey": "EPIC-6",
+       "subtasks": [
+        {
+         "key": "GM-1.1",
+         "title": "Street Kickoff improved",
+         "status": "done"
+        },
+        {
+         "key": "GM-1.2",
+         "title": "Sofa Smash improvement",
+         "status": "todo"
+        },
+        {
+         "key": "GM-1.3",
+         "title": "Real-device FPS check",
+         "status": "todo"
+        }
+       ]
+      },
+      {
+       "key": "GM-2",
+       "title": "Publish game fixes",
+       "status": "inreview",
+       "assignee": "Jarvis",
+       "priority": "Medium",
+       "points": 3,
+       "labels": [
+        "publish"
+       ],
+       "next": "Needs go decision",
+       "updated": "30 Dec",
+       "epic": "Games",
+       "story": "Games catalogue",
+       "storyKey": "GM-S1",
+       "epicKey": "EPIC-6",
+       "subtasks": [
+        {
+         "key": "GM-2.1",
+         "title": "Canyon/Rang/Delhi fixes local",
+         "status": "done"
+        },
+        {
+         "key": "GM-2.2",
+         "title": "Publish decision",
+         "status": "inreview"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "EPIC-7",
+   "name": "GitHub/Portfolio",
+   "prefix": "GHUB",
+   "priority": "Medium",
+   "lead": "Jarvis",
+   "stories": [
+    {
+     "key": "GHUB-S1",
+     "name": "Daily GitHub project",
+     "status": "running",
+     "tasks": [
+      {
+       "key": "GHUB-1",
+       "title": "One-prompt anime studio increments",
+       "status": "inprogress",
+       "assignee": "Jarvis",
+       "priority": "Medium",
+       "points": 3,
+       "labels": [
+        "github"
+       ],
+       "next": "Next increment evening",
+       "updated": "30 Dec",
+       "epic": "GitHub/Portfolio",
+       "story": "Daily GitHub project",
+       "storyKey": "GHUB-S1",
+       "epicKey": "EPIC-7",
+       "subtasks": [
+        {
+         "key": "GHUB-1.1",
+         "title": "Story-bible skill deepened",
+         "status": "done"
+        },
+        {
+         "key": "GHUB-1.2",
+         "title": "Beat-sheet skill deepened",
+         "status": "done"
+        },
+        {
+         "key": "GHUB-1.3",
+         "title": "Scenario-diagram mode",
+         "status": "inprogress"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "EPIC-8",
+   "name": "Gumroad/Revenue",
+   "prefix": "REV",
+   "priority": "High",
+   "lead": "Bertie",
+   "stories": [
+    {
+     "key": "REV-S1",
+     "name": "First revenue packs",
+     "status": "inreview",
+     "tasks": [
+      {
+       "key": "REV-1",
+       "title": "Gumroad account + listings",
+       "status": "inreview",
+       "assignee": "Bertie",
+       "priority": "High",
+       "points": 5,
+       "labels": [
+        "gumroad"
+       ],
+       "next": "Account setup + listing approval",
+       "updated": "31 Dec",
+       "epic": "Gumroad/Revenue",
+       "story": "First revenue packs",
+       "storyKey": "REV-S1",
+       "epicKey": "EPIC-8",
+       "subtasks": [
+        {
+         "key": "REV-1.1",
+         "title": "12 draft listings built",
+         "status": "done"
+        },
+        {
+         "key": "REV-1.2",
+         "title": "Catalogue reviewed",
+         "status": "done"
+        },
+        {
+         "key": "REV-1.3",
+         "title": "Account/payout setup",
+         "status": "inreview"
+        },
+        {
+         "key": "REV-1.4",
+         "title": "Publish go per pack",
+         "status": "todo"
+        }
+       ]
+      },
+      {
+       "key": "REV-2",
+       "title": "Founder's Associate follow-up",
+       "status": "inprogress",
+       "assignee": "Bertie",
+       "priority": "High",
+       "points": 3,
+       "labels": [
+        "follow-up"
+       ],
+       "next": "Await outcome",
+       "updated": "31 Dec",
+       "epic": "Gumroad/Revenue",
+       "story": "First revenue packs",
+       "storyKey": "REV-S1",
+       "epicKey": "EPIC-8",
+       "subtasks": [
+        {
+         "key": "REV-2.1",
+         "title": "Application sent",
+         "status": "done"
+        },
+        {
+         "key": "REV-2.2",
+         "title": "Bertie checking fit",
+         "status": "inprogress"
+        },
+        {
+         "key": "REV-2.3",
+         "title": "Outcome report",
+         "status": "todo"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "EPIC-9",
+   "name": "Household",
+   "prefix": "HOME",
+   "priority": "Low",
+   "lead": "Jarvis",
+   "stories": [
+    {
+     "key": "HOME-S1",
+     "name": "Home admin",
+     "status": "running",
+     "tasks": [
+      {
+       "key": "HOME-1",
+       "title": "Heating + curtains follow-up",
+       "status": "todo",
+       "assignee": "Jarvis",
+       "priority": "Medium",
+       "points": 2,
+       "labels": [
+        "home"
+       ],
+       "next": "Check 5 Jan",
+       "updated": "31 Dec",
+       "epic": "Household",
+       "story": "Home admin",
+       "storyKey": "HOME-S1",
+       "epicKey": "EPIC-9",
+       "subtasks": [
+        {
+         "key": "HOME-1.1",
+         "title": "Electrician chase",
+         "status": "todo"
+        },
+        {
+         "key": "HOME-1.2",
+         "title": "Curtains fit report",
+         "status": "todo"
+        }
+       ]
+      },
+      {
+       "key": "HOME-2",
+       "title": "Bills decisions",
+       "status": "inreview",
+       "assignee": "Jarvis",
+       "priority": "Low",
+       "points": 2,
+       "labels": [
+        "bills"
+       ],
+       "next": "Bill decision owed",
+       "updated": "31 Dec",
+       "epic": "Household",
+       "story": "Home admin",
+       "storyKey": "HOME-S1",
+       "epicKey": "EPIC-9",
+       "subtasks": [
+        {
+         "key": "HOME-2.1",
+         "title": "Water bill reviewed",
+         "status": "done"
+        },
+        {
+         "key": "HOME-2.2",
+         "title": "Pay decision",
+         "status": "inreview"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "EPIC-10",
+   "name": "Agent Ops",
+   "prefix": "OPS",
+   "priority": "High",
+   "lead": "Jarvis",
+   "stories": [
+    {
+     "key": "OPS-S1",
+     "name": "Ops dashboard",
+     "status": "running",
+     "tasks": [
+      {
+       "key": "OPS-1",
+       "title": "Animated actor dashboard",
+       "status": "done",
+       "assignee": "Jarvis",
+       "priority": "High",
+       "points": 5,
+       "labels": [
+        "dashboard"
+       ],
+       "next": "Jira hierarchy upgrade",
+       "updated": "31 Dec 13:15",
+       "epic": "Agent Ops",
+       "story": "Ops dashboard",
+       "storyKey": "OPS-S1",
+       "epicKey": "EPIC-10",
+       "subtasks": [
+        {
+         "key": "OPS-1.1",
+         "title": "Org stage + actors",
+         "status": "done"
+        },
+        {
+         "key": "OPS-1.2",
+         "title": "Remove name mentions",
+         "status": "done"
+        },
+        {
+         "key": "OPS-1.3",
+         "title": "Unlisted + noindex",
+         "status": "done"
+        }
+       ]
+      },
+      {
+       "key": "OPS-2",
+       "title": "Jira board + hierarchy",
+       "status": "inprogress",
+       "assignee": "Jarvis",
+       "priority": "Highest",
+       "points": 8,
+       "labels": [
+        "dashboard",
+        "jira"
+       ],
+       "next": "Push + verify live",
+       "updated": "31 Dec 13:20",
+       "epic": "Agent Ops",
+       "story": "Ops dashboard",
+       "storyKey": "OPS-S1",
+       "epicKey": "EPIC-10",
+       "subtasks": [
+        {
+         "key": "OPS-2.1",
+         "title": "Epic/story/task/subtask data",
+         "status": "inprogress"
+        },
+        {
+         "key": "OPS-2.2",
+         "title": "Board columns + filters",
+         "status": "inprogress"
+        },
+        {
+         "key": "OPS-2.3",
+         "title": "Commit + push",
+         "status": "todo"
+        },
+        {
+         "key": "OPS-2.4",
+         "title": "Verify live",
+         "status": "todo"
+        }
+       ]
+      },
+      {
+       "key": "OPS-3",
+       "title": "Ultron advance buffer",
+       "status": "done",
+       "assignee": "Ultron",
+       "priority": "Medium",
+       "points": 5,
+       "labels": [
+        "buffer"
+       ],
+       "next": "Assign by bandwidth",
+       "updated": "31 Dec 12:29",
+       "epic": "Agent Ops",
+       "story": "Ops dashboard",
+       "storyKey": "OPS-S1",
+       "epicKey": "EPIC-10",
+       "subtasks": [
+        {
+         "key": "OPS-3.1",
+         "title": "EP134-145 packs",
+         "status": "done"
+        },
+        {
+         "key": "OPS-3.2",
+         "title": "Faced-drama packs",
+         "status": "done"
+        },
+        {
+         "key": "OPS-3.3",
+         "title": "God-battles packs",
+         "status": "done"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "issues": [
+  {
+   "key": "JOB-1",
+   "title": "Morning applications run",
+   "status": "done",
+   "assignee": "Jarvis",
+   "priority": "Highest",
+   "points": 5,
+   "labels": [
+    "applications"
+   ],
+   "next": "Evening run; watch replies",
+   "updated": "31 Dec 11:33",
+   "epic": "Jobs",
+   "story": "Sponsorship applications twice daily",
+   "storyKey": "JOB-S1",
+   "epicKey": "EPIC-1",
+   "subtasks": [
+    {
+     "key": "JOB-1.1",
+     "title": "Tailor CVs to JDs",
+     "status": "done"
+    },
+    {
+     "key": "JOB-1.2",
+     "title": "Submit + confirm 4 roles",
+     "status": "done"
+    },
+    {
+     "key": "JOB-1.3",
+     "title": "Check replies inbox",
+     "status": "done"
+    },
+    {
+     "key": "JOB-1.4",
+     "title": "Evening run",
+     "status": "todo"
+    }
+   ]
+  },
+  {
+   "key": "JOB-2",
+   "title": "Watch interview replies",
+   "status": "inprogress",
+   "assignee": "Jarvis",
+   "priority": "High",
+   "points": 3,
+   "labels": [
+    "replies"
+   ],
+   "next": "No chase without decision",
+   "updated": "31 Dec",
+   "epic": "Jobs",
+   "story": "Sponsorship applications twice daily",
+   "storyKey": "JOB-S1",
+   "epicKey": "EPIC-1",
+   "subtasks": [
+    {
+     "key": "JOB-2.1",
+     "title": "Wise reply watch",
+     "status": "inprogress"
+    },
+    {
+     "key": "JOB-2.2",
+     "title": "Zango reply watch",
+     "status": "inprogress"
+    },
+    {
+     "key": "JOB-2.3",
+     "title": "Founder's Associate reply watch",
+     "status": "inprogress"
+    }
+   ]
+  },
+  {
+   "key": "HD-1",
+   "title": "ATM trap Part 1",
+   "status": "done",
+   "assignee": "Jarvis",
+   "priority": "High",
+   "points": 5,
+   "labels": [
+    "reel",
+    "trap"
+   ],
+   "next": "Part 2 tomorrow: refund vanishes",
+   "updated": "31 Dec 10:05",
+   "epic": "Human Developer",
+   "story": "Trap-format reels",
+   "storyKey": "HD-S1",
+   "epicKey": "EPIC-2",
+   "subtasks": [
+    {
+     "key": "HD-1.1",
+     "title": "Build sample",
+     "status": "done"
+    },
+    {
+     "key": "HD-1.2",
+     "title": "QA frames",
+     "status": "done"
+    },
+    {
+     "key": "HD-1.3",
+     "title": "Post + verify live",
+     "status": "done"
+    },
+    {
+     "key": "HD-1.4",
+     "title": "Beginner comment",
+     "status": "done"
+    }
+   ]
+  },
+  {
+   "key": "HD-2",
+   "title": "EP67 free-pizza coupon",
+   "status": "done",
+   "assignee": "Jarvis",
+   "priority": "High",
+   "points": 5,
+   "labels": [
+    "reel"
+   ],
+   "next": "Part 2 tomorrow: winner crashes",
+   "updated": "31 Dec 11:36",
+   "epic": "Human Developer",
+   "story": "Trap-format reels",
+   "storyKey": "HD-S1",
+   "epicKey": "EPIC-2",
+   "subtasks": [
+    {
+     "key": "HD-2.1",
+     "title": "Build diagram reel",
+     "status": "done"
+    },
+    {
+     "key": "HD-2.2",
+     "title": "QA + predictor",
+     "status": "done"
+    },
+    {
+     "key": "HD-2.3",
+     "title": "Post + comment",
+     "status": "done"
+    }
+   ]
+  },
+  {
+   "key": "HD-3",
+   "title": "ATM + pizza Part 2s",
+   "status": "todo",
+   "assignee": "Jarvis",
+   "priority": "Highest",
+   "points": 8,
+   "labels": [
+    "reel",
+    "part2"
+   ],
+   "next": "Build + post tomorrow",
+   "updated": "31 Dec",
+   "epic": "Human Developer",
+   "story": "Trap-format reels",
+   "storyKey": "HD-S1",
+   "epicKey": "EPIC-2",
+   "subtasks": [
+    {
+     "key": "HD-3.1",
+     "title": "ATM Part 2 script",
+     "status": "todo"
+    },
+    {
+     "key": "HD-3.2",
+     "title": "Pizza Part 2 script",
+     "status": "todo"
+    },
+    {
+     "key": "HD-3.3",
+     "title": "Render + QA",
+     "status": "todo"
+    },
+    {
+     "key": "HD-3.4",
+     "title": "Post both",
+     "status": "todo"
+    }
+   ]
+  },
+  {
+   "key": "HD-4",
+   "title": "EP65/EP66 held builds",
+   "status": "blocked",
+   "assignee": "Jarvis",
+   "priority": "Medium",
+   "points": 2,
+   "labels": [
+    "held"
+   ],
+   "next": "Concept rejected — do not post",
+   "updated": "31 Dec 09:53",
+   "epic": "Human Developer",
+   "story": "Trap-format reels",
+   "storyKey": "HD-S1",
+   "epicKey": "EPIC-2",
+   "subtasks": [
+    {
+     "key": "HD-4.1",
+     "title": "EP65 GP hold",
+     "status": "done"
+    },
+    {
+     "key": "HD-4.2",
+     "title": "EP66 charger concept dead",
+     "status": "done"
+    }
+   ]
+  },
+  {
+   "key": "DS-1",
+   "title": "NAAM Part 1 remake aligned voice+visual",
+   "status": "blocked",
+   "assignee": "Ultron",
+   "priority": "Highest",
+   "points": 8,
+   "labels": [
+    "story",
+    "narration"
+   ],
+   "next": "Remake from scratch, aligned",
+   "updated": "31 Dec 11:41",
+   "epic": "Dream Scroller",
+   "story": "Faced-drama stories 5/day",
+   "storyKey": "DS-S1",
+   "epicKey": "EPIC-3",
+   "subtasks": [
+    {
+     "key": "DS-1.1",
+     "title": "Narration acting approved",
+     "status": "done"
+    },
+    {
+     "key": "DS-1.2",
+     "title": "Full reel built",
+     "status": "done"
+    },
+    {
+     "key": "DS-1.3",
+     "title": "Voice/visual alignment fix",
+     "status": "blocked"
+    },
+    {
+     "key": "DS-1.4",
+     "title": "Post after verdict",
+     "status": "todo"
+    }
+   ]
+  },
+  {
+   "key": "DS-2",
+   "title": "Story slots today",
+   "status": "blocked",
+   "assignee": "Jarvis",
+   "priority": "High",
+   "points": 5,
+   "labels": [
+    "slots"
+   ],
+   "next": "Fill only gate-passed reels",
+   "updated": "31 Dec",
+   "epic": "Dream Scroller",
+   "story": "Faced-drama stories 5/day",
+   "storyKey": "DS-S1",
+   "epicKey": "EPIC-3",
+   "subtasks": [
+    {
+     "key": "DS-2.1",
+     "title": "07:40 slot held",
+     "status": "done"
+    },
+    {
+     "key": "DS-2.2",
+     "title": "09:40 slot held",
+     "status": "done"
+    },
+    {
+     "key": "DS-2.3",
+     "title": "11:40 slot held",
+     "status": "done"
+    },
+    {
+     "key": "DS-2.4",
+     "title": "13:40 slot",
+     "status": "todo"
+    },
+    {
+     "key": "DS-2.5",
+     "title": "15:40 slot",
+     "status": "todo"
+    }
+   ]
+  },
+  {
+   "key": "TN-1",
+   "title": "Trending packs slots 1-5",
+   "status": "inreview",
+   "assignee": "Jarvis",
+   "priority": "Medium",
+   "points": 8,
+   "labels": [
+    "news",
+    "packs"
+   ],
+   "next": "Narration approval, then generate",
+   "updated": "31 Dec 12:30",
+   "epic": "Trending/News",
+   "story": "10 trending videos/day",
+   "storyKey": "TN-S1",
+   "epicKey": "EPIC-4",
+   "subtasks": [
+    {
+     "key": "TN-1.1",
+     "title": "Fact-check topics",
+     "status": "done"
+    },
+    {
+     "key": "TN-1.2",
+     "title": "Dense timed-beat prompts",
+     "status": "done"
+    },
+    {
+     "key": "TN-1.3",
+     "title": "Narration samples",
+     "status": "done"
+    },
+    {
+     "key": "TN-1.4",
+     "title": "Generate video",
+     "status": "blocked"
+    },
+    {
+     "key": "TN-1.5",
+     "title": "Upload + verify",
+     "status": "todo"
+    }
+   ]
+  },
+  {
+   "key": "GH-1",
+   "title": "Full-motion bhoot sample",
+   "status": "blocked",
+   "assignee": "Ultron",
+   "priority": "Highest",
+   "points": 8,
+   "labels": [
+    "ghost",
+    "full-motion"
+   ],
+   "next": "Fire pack on credit reset",
+   "updated": "31 Dec 12:19",
+   "epic": "Ghost Studio",
+   "story": "13VI SEEDHI ghost series",
+   "storyKey": "GH-S1",
+   "epicKey": "EPIC-5",
+   "subtasks": [
+    {
+     "key": "GH-1.1",
+     "title": "Story bible 5 parts",
+     "status": "done"
+    },
+    {
+     "key": "GH-1.2",
+     "title": "Preview sample",
+     "status": "done"
+    },
+    {
+     "key": "GH-1.3",
+     "title": "Full-motion pack",
+     "status": "done"
+    },
+    {
+     "key": "GH-1.4",
+     "title": "Generate beats (credits)",
+     "status": "blocked"
+    },
+    {
+     "key": "GH-1.5",
+     "title": "QA + show sample",
+     "status": "todo"
+    }
+   ]
+  },
+  {
+   "key": "GM-1",
+   "title": "Daily game improvement",
+   "status": "inprogress",
+   "assignee": "Jarvis",
+   "priority": "Medium",
+   "points": 5,
+   "labels": [
+    "games"
+   ],
+   "next": "Sofa Smash next; QA first",
+   "updated": "30 Dec",
+   "epic": "Games",
+   "story": "Games catalogue",
+   "storyKey": "GM-S1",
+   "epicKey": "EPIC-6",
+   "subtasks": [
+    {
+     "key": "GM-1.1",
+     "title": "Street Kickoff improved",
+     "status": "done"
+    },
+    {
+     "key": "GM-1.2",
+     "title": "Sofa Smash improvement",
+     "status": "todo"
+    },
+    {
+     "key": "GM-1.3",
+     "title": "Real-device FPS check",
+     "status": "todo"
+    }
+   ]
+  },
+  {
+   "key": "GM-2",
+   "title": "Publish game fixes",
+   "status": "inreview",
+   "assignee": "Jarvis",
+   "priority": "Medium",
+   "points": 3,
+   "labels": [
+    "publish"
+   ],
+   "next": "Needs go decision",
+   "updated": "30 Dec",
+   "epic": "Games",
+   "story": "Games catalogue",
+   "storyKey": "GM-S1",
+   "epicKey": "EPIC-6",
+   "subtasks": [
+    {
+     "key": "GM-2.1",
+     "title": "Canyon/Rang/Delhi fixes local",
+     "status": "done"
+    },
+    {
+     "key": "GM-2.2",
+     "title": "Publish decision",
+     "status": "inreview"
+    }
+   ]
+  },
+  {
+   "key": "GHUB-1",
+   "title": "One-prompt anime studio increments",
+   "status": "inprogress",
+   "assignee": "Jarvis",
+   "priority": "Medium",
+   "points": 3,
+   "labels": [
+    "github"
+   ],
+   "next": "Next increment evening",
+   "updated": "30 Dec",
+   "epic": "GitHub/Portfolio",
+   "story": "Daily GitHub project",
+   "storyKey": "GHUB-S1",
+   "epicKey": "EPIC-7",
+   "subtasks": [
+    {
+     "key": "GHUB-1.1",
+     "title": "Story-bible skill deepened",
+     "status": "done"
+    },
+    {
+     "key": "GHUB-1.2",
+     "title": "Beat-sheet skill deepened",
+     "status": "done"
+    },
+    {
+     "key": "GHUB-1.3",
+     "title": "Scenario-diagram mode",
+     "status": "inprogress"
+    }
+   ]
+  },
+  {
+   "key": "REV-1",
+   "title": "Gumroad account + listings",
+   "status": "inreview",
+   "assignee": "Bertie",
+   "priority": "High",
+   "points": 5,
+   "labels": [
+    "gumroad"
+   ],
+   "next": "Account setup + listing approval",
+   "updated": "31 Dec",
+   "epic": "Gumroad/Revenue",
+   "story": "First revenue packs",
+   "storyKey": "REV-S1",
+   "epicKey": "EPIC-8",
+   "subtasks": [
+    {
+     "key": "REV-1.1",
+     "title": "12 draft listings built",
+     "status": "done"
+    },
+    {
+     "key": "REV-1.2",
+     "title": "Catalogue reviewed",
+     "status": "done"
+    },
+    {
+     "key": "REV-1.3",
+     "title": "Account/payout setup",
+     "status": "inreview"
+    },
+    {
+     "key": "REV-1.4",
+     "title": "Publish go per pack",
+     "status": "todo"
+    }
+   ]
+  },
+  {
+   "key": "REV-2",
+   "title": "Founder's Associate follow-up",
+   "status": "inprogress",
+   "assignee": "Bertie",
+   "priority": "High",
+   "points": 3,
+   "labels": [
+    "follow-up"
+   ],
+   "next": "Await outcome",
+   "updated": "31 Dec",
+   "epic": "Gumroad/Revenue",
+   "story": "First revenue packs",
+   "storyKey": "REV-S1",
+   "epicKey": "EPIC-8",
+   "subtasks": [
+    {
+     "key": "REV-2.1",
+     "title": "Application sent",
+     "status": "done"
+    },
+    {
+     "key": "REV-2.2",
+     "title": "Bertie checking fit",
+     "status": "inprogress"
+    },
+    {
+     "key": "REV-2.3",
+     "title": "Outcome report",
+     "status": "todo"
+    }
+   ]
+  },
+  {
+   "key": "HOME-1",
+   "title": "Heating + curtains follow-up",
+   "status": "todo",
+   "assignee": "Jarvis",
+   "priority": "Medium",
+   "points": 2,
+   "labels": [
+    "home"
+   ],
+   "next": "Check 5 Jan",
+   "updated": "31 Dec",
+   "epic": "Household",
+   "story": "Home admin",
+   "storyKey": "HOME-S1",
+   "epicKey": "EPIC-9",
+   "subtasks": [
+    {
+     "key": "HOME-1.1",
+     "title": "Electrician chase",
+     "status": "todo"
+    },
+    {
+     "key": "HOME-1.2",
+     "title": "Curtains fit report",
+     "status": "todo"
+    }
+   ]
+  },
+  {
+   "key": "HOME-2",
+   "title": "Bills decisions",
+   "status": "inreview",
+   "assignee": "Jarvis",
+   "priority": "Low",
+   "points": 2,
+   "labels": [
+    "bills"
+   ],
+   "next": "Bill decision owed",
+   "updated": "31 Dec",
+   "epic": "Household",
+   "story": "Home admin",
+   "storyKey": "HOME-S1",
+   "epicKey": "EPIC-9",
+   "subtasks": [
+    {
+     "key": "HOME-2.1",
+     "title": "Water bill reviewed",
+     "status": "done"
+    },
+    {
+     "key": "HOME-2.2",
+     "title": "Pay decision",
+     "status": "inreview"
+    }
+   ]
+  },
+  {
+   "key": "OPS-1",
+   "title": "Animated actor dashboard",
+   "status": "done",
+   "assignee": "Jarvis",
+   "priority": "High",
+   "points": 5,
+   "labels": [
+    "dashboard"
+   ],
+   "next": "Jira hierarchy upgrade",
+   "updated": "31 Dec 13:15",
+   "epic": "Agent Ops",
+   "story": "Ops dashboard",
+   "storyKey": "OPS-S1",
+   "epicKey": "EPIC-10",
+   "subtasks": [
+    {
+     "key": "OPS-1.1",
+     "title": "Org stage + actors",
+     "status": "done"
+    },
+    {
+     "key": "OPS-1.2",
+     "title": "Remove name mentions",
+     "status": "done"
+    },
+    {
+     "key": "OPS-1.3",
+     "title": "Unlisted + noindex",
+     "status": "done"
+    }
+   ]
+  },
+  {
+   "key": "OPS-2",
+   "title": "Jira board + hierarchy",
+   "status": "inprogress",
+   "assignee": "Jarvis",
+   "priority": "Highest",
+   "points": 8,
+   "labels": [
+    "dashboard",
+    "jira"
+   ],
+   "next": "Push + verify live",
+   "updated": "31 Dec 13:20",
+   "epic": "Agent Ops",
+   "story": "Ops dashboard",
+   "storyKey": "OPS-S1",
+   "epicKey": "EPIC-10",
+   "subtasks": [
+    {
+     "key": "OPS-2.1",
+     "title": "Epic/story/task/subtask data",
+     "status": "inprogress"
+    },
+    {
+     "key": "OPS-2.2",
+     "title": "Board columns + filters",
+     "status": "inprogress"
+    },
+    {
+     "key": "OPS-2.3",
+     "title": "Commit + push",
+     "status": "todo"
+    },
+    {
+     "key": "OPS-2.4",
+     "title": "Verify live",
+     "status": "todo"
+    }
+   ]
+  },
+  {
+   "key": "OPS-3",
+   "title": "Ultron advance buffer",
+   "status": "done",
+   "assignee": "Ultron",
+   "priority": "Medium",
+   "points": 5,
+   "labels": [
+    "buffer"
+   ],
+   "next": "Assign by bandwidth",
+   "updated": "31 Dec 12:29",
+   "epic": "Agent Ops",
+   "story": "Ops dashboard",
+   "storyKey": "OPS-S1",
+   "epicKey": "EPIC-10",
+   "subtasks": [
+    {
+     "key": "OPS-3.1",
+     "title": "EP134-145 packs",
+     "status": "done"
+    },
+    {
+     "key": "OPS-3.2",
+     "title": "Faced-drama packs",
+     "status": "done"
+    },
+    {
+     "key": "OPS-3.3",
+     "title": "God-battles packs",
+     "status": "done"
+    }
+   ]
   }
  ]
 }
