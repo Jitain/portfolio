@@ -1,0 +1,362 @@
+{
+ "updated": "2026-12-31 12:20 Europe/London",
+ "note": "Sanitised snapshot. Titles/status only. Update data.json, commit, push.",
+ "agents": [
+  {
+   "name": "Jitain",
+   "role": "CEO / Owner",
+   "status": "deciding",
+   "task": "Verdicts: NAAM remake scope, ghost story, dashboard link",
+   "load": 20,
+   "updated": "12:17"
+  },
+  {
+   "name": "Jarvis",
+   "role": "Team Lead / Orchestrator",
+   "status": "running",
+   "task": "Coordinating channels, jobs, Ultron + Bertie follow-ups",
+   "load": 85,
+   "updated": "12:20"
+  },
+  {
+   "name": "Ultron",
+   "role": "Junior Builder (reports to Jarvis)",
+   "status": "idle \u2014 packs delivered",
+   "task": "Next: NAAM remake if assigned / advance packs EP134-139 done",
+   "load": 30,
+   "updated": "10:29 check-in, credits 15/15"
+  },
+  {
+   "name": "Bertie",
+   "role": "Other Team (Eshima's Muse)",
+   "status": "awaiting reply",
+   "task": "Founder's Associate check for Eshima; Gumroad setup follow-up",
+   "load": 40,
+   "updated": "31 Dec, no outcome yet"
+  },
+  {
+   "name": "Agent Slot 4",
+   "role": "Future hire",
+   "status": "placeholder",
+   "task": "Align under Jarvis when added",
+   "load": 0,
+   "updated": "\u2014"
+  },
+  {
+   "name": "Agent Slot 5",
+   "role": "Future hire",
+   "status": "placeholder",
+   "task": "Align under Jarvis when added",
+   "load": 0,
+   "updated": "\u2014"
+  }
+ ],
+ "brief": {
+  "done": [
+   "ATM trap reel live @human.developer",
+   "EP67 free-pizza reel live + beginner comments",
+   "4 job applications submitted/confirmed",
+   "Narration acting approved (Jarvis Hindi voices)",
+   "Ghost-series sample preview built",
+   "Ultron advance packs received"
+  ],
+  "blocked": [
+   "Dream story slots held \u2014 NAAM voice/visual alignment remake",
+   "Trending videos held \u2014 narration/generation gates",
+   "Video credits at weekly limit (Ultron 15)"
+  ],
+  "needs": [
+   "NAAM: remake scope verdict",
+   "Ghost story 13VI SEEDHI go/no-go",
+   "Dashboard homepage link: later decision"
+  ]
+ },
+ "board": [
+  {
+   "title": "Job applications (twice daily)",
+   "owner": "Jarvis",
+   "status": "running",
+   "next": "Evening run; watch replies",
+   "updated": "31 Dec 11:33"
+  },
+  {
+   "title": "@human.developer reels (5/day)",
+   "owner": "Jarvis",
+   "status": "running",
+   "next": "ATM + pizza Part 2 tomorrow",
+   "updated": "31 Dec 11:36"
+  },
+  {
+   "title": "@dream.scroller stories (5/day)",
+   "owner": "Jarvis / Ultron",
+   "status": "blocked",
+   "next": "NAAM remake aligned voice+visual",
+   "updated": "31 Dec 11:41"
+  },
+  {
+   "title": "Trending/news videos (10/day)",
+   "owner": "Jarvis",
+   "status": "blocked",
+   "next": "Narration approval + generation route",
+   "updated": "31 Dec 11:00"
+  },
+  {
+   "title": "Ghost series studio",
+   "owner": "Jarvis",
+   "status": "needs-jitain",
+   "next": "Story approval, then full-motion build",
+   "updated": "31 Dec 12:17"
+  },
+  {
+   "title": "Games catalogue (daily improve, weekly new)",
+   "owner": "Jarvis / Ultron",
+   "status": "running",
+   "next": "Sofa Smash; publish fixes need go",
+   "updated": "30 Dec"
+  },
+  {
+   "title": "Daily GitHub project",
+   "owner": "Jarvis",
+   "status": "running",
+   "next": "Next increment this evening",
+   "updated": "30 Dec"
+  },
+  {
+   "title": "Gumroad digital packs",
+   "owner": "Bertie (other team)",
+   "status": "needs-jitain",
+   "next": "Account setup + listing approval",
+   "updated": "31 Dec"
+  },
+  {
+   "title": "Founder's Associate follow-up",
+   "owner": "Bertie (other team)",
+   "status": "running",
+   "next": "Await outcome for Eshima; Jarvis applied for Jitain",
+   "updated": "31 Dec"
+  },
+  {
+   "title": "Household admin",
+   "owner": "Jarvis",
+   "status": "running",
+   "next": "Heating check 5 Jan; bill decision owed",
+   "updated": "31 Dec"
+  },
+  {
+   "title": "Agent-ops dashboard",
+   "owner": "Jarvis",
+   "status": "running",
+   "next": "This page \u2014 unlisted, no homepage link",
+   "updated": "31 Dec 12:20"
+  },
+  {
+   "title": "Ultron advance buffer",
+   "owner": "Ultron",
+   "status": "done",
+   "next": "Assign by bandwidth: remake first if directed",
+   "updated": "31 Dec 10:29"
+  }
+ ],
+ "health": [
+  {
+   "label": "Human reels today",
+   "value": "2 live (ATM, EP67 pizza)"
+  },
+  {
+   "label": "Dream stories today",
+   "value": "0 live \u2014 slots held at quality gate"
+  },
+  {
+   "label": "Trending today",
+   "value": "0 uploaded \u2014 packs ready, held"
+  },
+  {
+   "label": "Ultron video credits",
+   "value": "15 used / weekly limit"
+  },
+  {
+   "label": "Job replies",
+   "value": "1 rejection today; others awaited"
+  },
+  {
+   "label": "Data freshness",
+   "value": "Snapshot 31 Dec 12:20, stale after that until data.json update"
+  }
+ ],
+ "schedule": [
+  {
+   "name": "ultron-checkin",
+   "schedule": "Every 2h",
+   "status": "done",
+   "last": "done \u2014 packs received, credits 15"
+  },
+  {
+   "name": "daily-github-projects-chatgpt",
+   "schedule": "Daily 19:42",
+   "status": "scheduled",
+   "last": "see board / logs"
+  },
+  {
+   "name": "dream-god-battles-daily",
+   "schedule": "Daily 17:40",
+   "status": "scheduled",
+   "last": "see board / logs"
+  },
+  {
+   "name": "dream-scroller-daily-0940",
+   "schedule": "Daily 09:40",
+   "status": "held",
+   "last": "held \u2014 no gate-passed reel"
+  },
+  {
+   "name": "dream-scroller-daily-1140",
+   "schedule": "Daily 11:40",
+   "status": "held",
+   "last": "held \u2014 NAAM verdict owed"
+  },
+  {
+   "name": "dream-scroller-daily-1340",
+   "schedule": "Daily 13:40",
+   "status": "scheduled",
+   "last": "see board / logs"
+  },
+  {
+   "name": "dream-scroller-daily-1540",
+   "schedule": "Daily 15:40",
+   "status": "scheduled",
+   "last": "see board / logs"
+  },
+  {
+   "name": "dream-scroller-daily-5",
+   "schedule": "Daily 07:40",
+   "status": "held",
+   "last": "held \u2014 narration verdict"
+  },
+  {
+   "name": "dream-trending-0630",
+   "schedule": "Daily 06:30",
+   "status": "held",
+   "last": "held \u2014 narration sample / generation gate"
+  },
+  {
+   "name": "dream-trending-0800",
+   "schedule": "Daily 08:00",
+   "status": "held",
+   "last": "held \u2014 narration sample / generation gate"
+  },
+  {
+   "name": "dream-trending-0930",
+   "schedule": "Daily 09:30",
+   "status": "held",
+   "last": "held \u2014 narration sample / generation gate"
+  },
+  {
+   "name": "dream-trending-1100",
+   "schedule": "Daily 11:00",
+   "status": "held",
+   "last": "held \u2014 narration sample / generation gate"
+  },
+  {
+   "name": "dream-trending-1230",
+   "schedule": "Daily 12:30",
+   "status": "held",
+   "last": "held \u2014 narration sample / generation gate"
+  },
+  {
+   "name": "dream-trending-1400",
+   "schedule": "Daily 14:00",
+   "status": "held",
+   "last": "held \u2014 narration sample / generation gate"
+  },
+  {
+   "name": "dream-trending-1530",
+   "schedule": "Daily 15:30",
+   "status": "held",
+   "last": "held \u2014 narration sample / generation gate"
+  },
+  {
+   "name": "dream-trending-1700",
+   "schedule": "Daily 17:00",
+   "status": "held",
+   "last": "held \u2014 narration sample / generation gate"
+  },
+  {
+   "name": "dream-trending-1830",
+   "schedule": "Daily 18:30",
+   "status": "held",
+   "last": "held \u2014 narration sample / generation gate"
+  },
+  {
+   "name": "dream-trending-2000",
+   "schedule": "Daily 20:00",
+   "status": "held",
+   "last": "held \u2014 narration sample / generation gate"
+  },
+  {
+   "name": "dream-youtube-longform",
+   "schedule": "Daily 18:48",
+   "status": "scheduled",
+   "last": "see board / logs"
+  },
+  {
+   "name": "daily-human-developer-reel",
+   "schedule": "Daily 11:00",
+   "status": "done",
+   "last": "done \u2014 EP67 pizza live 11:36"
+  },
+  {
+   "name": "human-developer-daily-retrospect",
+   "schedule": "Daily 21:54",
+   "status": "scheduled",
+   "last": "see board / logs"
+  },
+  {
+   "name": "human-developer-reel-0900",
+   "schedule": "Daily 07:00",
+   "status": "held",
+   "last": "held \u2014 sample-first revert"
+  },
+  {
+   "name": "human-developer-reel-1200",
+   "schedule": "Daily 09:00",
+   "status": "held",
+   "last": "held \u2014 EP66 concept rejected"
+  },
+  {
+   "name": "human-developer-reel-1800",
+   "schedule": "Daily 13:00",
+   "status": "scheduled",
+   "last": "see board / logs"
+  },
+  {
+   "name": "human-developer-reel-2100",
+   "schedule": "Daily 15:00",
+   "status": "scheduled",
+   "last": "see board / logs"
+  },
+  {
+   "name": "instagram-daily-engagement",
+   "schedule": "Daily 18:48",
+   "status": "scheduled",
+   "last": "see board / logs"
+  },
+  {
+   "name": "daily-job-applications-replies",
+   "schedule": "Daily 10:32",
+   "status": "done",
+   "last": "done \u2014 4 submitted, 1 rejection"
+  },
+  {
+   "name": "job-applications-evening",
+   "schedule": "Daily 17:18",
+   "status": "scheduled",
+   "last": "see board / logs"
+  },
+  {
+   "name": "daily-games-building",
+   "schedule": "Daily 20:13",
+   "status": "scheduled",
+   "last": "see board / logs"
+  }
+ ]
+}

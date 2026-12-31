@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Agent Ops — Private Dashboard</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:#0b1020;color:#e8ecf8}
+header{padding:28px 5vw 8px}h1{margin:0;font-size:clamp(26px,4vw,44px)} .sub{color:#9aa7c7}
+main{padding:16px 5vw 48px;display:grid;gap:22px}section{background:#131a30;border:1px solid #26325a;border-radius:16px;padding:18px}
+h2{margin:0 0 14px;font-size:20px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.card{background:#0e1528;border:1px solid #26325a;border-radius:12px;padding:14px}.role{color:#8fd0ff;font-size:13px}
+.bar{height:8px;background:#26325a;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:#4ade80}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;background:#26325a}
+.done{background:#14532d}.running{background:#1e3a8a}.blocked{background:#7f1d1d}.needs-jitain{background:#713f12}.held{background:#713f12}.scheduled{background:#334155}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px;border-bottom:1px solid #26325a;text-align:left;vertical-align:top}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}li{margin:6px 0}.small{color:#9aa7c7;font-size:13px}
+.org{text-align:center}.org .card{display:inline-block;min-width:200px;margin:6px}.arrow{color:#8fd0ff;font-size:20px}
+@media(max-width:640px){table{font-size:12px}td,th{padding:6px}}
+</style></head><body>
+<header><h1>🏢 Agent Ops</h1><p class="sub" id="updated">Loading…</p>
+<p class="small">Unlisted page — no homepage link. Anyone with this URL can view it, so it holds titles &amp; status only.</p></header>
+<main>
+<section><h2>Organisation</h2><div class="org" id="org"></div><div class="grid" id="agents"></div></section>
+<section><h2>☀️ Morning Brief</h2><div class="cols" id="brief"></div></section>
+<section><h2>📋 Task Board — every workstream</h2><div style="overflow:auto"><table id="board"></table></div></section>
+<section><h2>🕐 Scheduled Tasks &amp; Latest Status</h2><div style="overflow:auto"><table id="schedule"></table></div></section>
+<section><h2>❤️ Health</h2><div class="grid" id="health"></div></section>
+</main>
+<script>
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+fetch('data.json?v='+Date.now()).then(r=>r.json()).then(d=>{
+ updated.textContent='Updated '+d.updated+' · '+d.note;
+ org.innerHTML=`<div class="card"><b>Jitain</b><div class="role">CEO</div></div><div class="arrow">↓</div>
+ <div class="card"><b>Jarvis</b><div class="role">Team Lead / Orchestrator</div></div><div class="arrow">↓&nbsp;&nbsp;&nbsp;↔ other team</div>`;
+ agents.innerHTML=d.agents.map(a=>`<div class="card"><b>${esc(a.name)}</b><div class="role">${esc(a.role)}</div>
+ <p><span class="pill">${esc(a.status)}</span></p><p>${esc(a.task)}</p>
+ <div class="bar"><i style="width:${a.load}%"></i></div><p class="small">Load ${a.load}% · ${esc(a.updated)}</p></div>`).join('');
+ brief.innerHTML=[['✅ Done',d.brief.done],['⛔ Blocked',d.brief.blocked],['🙋 Needs Jitain',d.brief.needs]]
+ .map(([t,x])=>`<div class="card"><b>${t}</b><ul>${x.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`).join('');
+ board.innerHTML='<tr><th>Work</th><th>Owner</th><th>Status</th><th>Next step</th><th>Updated</th></tr>'+
+ d.board.map(t=>`<tr><td>${esc(t.title)}</td><td>${esc(t.owner)}</td><td><span class="pill ${esc(t.status)}">${esc(t.status)}</span></td><td>${esc(t.next)}</td><td>${esc(t.updated)}</td></tr>`).join('');
+ schedule.innerHTML='<tr><th>Scheduled task</th><th>When</th><th>Status</th><th>Latest</th></tr>'+
+ d.schedule.map(j=>`<tr><td>${esc(j.name)}</td><td>${esc(j.schedule)}</td><td><span class="pill ${esc(j.status)}">${esc(j.status)}</span></td><td>${esc(j.last)}</td></tr>`).join('');
+ health.innerHTML=d.health.map(h=>`<div class="card"><div class="role">${esc(h.label)}</div><b>${esc(h.value)}</b></div>`).join('');
+}).catch(e=>{updated.textContent='Could not load data.json: '+e});
+</script></body></html>
